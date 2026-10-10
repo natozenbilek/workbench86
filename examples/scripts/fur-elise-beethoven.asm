@@ -6,7 +6,7 @@
 ;
 ; PLAY: SI=half-period delay, DI=cycle count
 ; C4=900 E4=710 G#4=570 A4=535 B4=475 C5=450 D5=400 D#5=380 E5=360
-;   each value about 900 x 262 / Hz (C4 = 262 Hz)
+;   C4 to C5 as in pa24-organ-keypad.asm, the others 900 x 262 / Hz
 ;   in steps of 5
 ; Duration: s=sixteenth e=eighth q.=dotted quarter, R=rest
 ;   DI x SI = 40000 per sixteenth
