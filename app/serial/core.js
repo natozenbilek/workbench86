@@ -23,7 +23,7 @@ let lastUploadInfo = '';      // file, ORG, segments and bytes of the last uploa
 let simLockOverride = false;  // "Simulate anyway" pressed while connected
 let prolificWarned = false;   // W03 already shown on this page: it is said once
 
-const WB_VERSION = 'v19';
+const WB_VERSION = 'v4';
 const SERIAL_BAUD = 9600;
 const SERIAL_STOP_BITS = 2;
 const SERIAL_OPEN_OPTS = { baudRate: SERIAL_BAUD, dataBits: 8, stopBits: SERIAL_STOP_BITS, parity: 'none' };
@@ -388,7 +388,7 @@ async function boardGo(addrStr) {
   return 'running';
 }
 
-const NO_PROMPT_HELP = 'The board did not answer. If the last program is still running, press PAT RESET, wait for PAT:, then Upload again.';
+const NO_PROMPT_HELP = 'The board did not answer. If the last program is still running, press PAT RESET, wait for PAT:, then Upload again. If PAT RESET prints [00] instead of PAT: and the status LED stays on, the board is stuck: move to another board.';
 
 // Final status line for the result of an upload or a G.
 const BOARD_RESULT_MSG = {

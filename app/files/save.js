@@ -113,7 +113,7 @@ function fsWriteDone(puts, ok) {
 }
 
 // Storage failed after the page started (disk or quota full, site data cleared). The
-// page goes on as before v19; files already in My files stay until the page closes.
+// page goes on as before v3; files already in My files stay until the page closes.
 function fsStop(msg) {
   if (!fsKept) return;
   fsKept = false;

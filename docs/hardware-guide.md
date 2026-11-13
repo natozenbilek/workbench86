@@ -601,7 +601,7 @@ bytes).
 | C05 | Writing to the port failed | Disconnect, then Device |
 | C06 | Not connected | Click Device |
 | C07 | Windows could not open a Prolific PL2303 adapter; usually its driver refuses the chip | See "Prolific PL2303 adapters on Windows" above, or use an adapter with an FTDI, CH340 or CP2102 chip |
-| U01 | The board did not answer the first CR; usually the previous program is still running | PAT RESET, wait for `PAT:`, Upload again |
+| U01 | The board did not answer the first CR; usually the previous program is still running | PAT RESET, wait for `PAT:`, Upload again. If PAT RESET prints `[00]` instead of `PAT:` and the status LED stays on, the board is stuck: move to another board |
 | U02 | No reply to the `C` command | PAT RESET and try again; if it repeats, copy the log |
 | U03 | No `PAT:` after writing a segment | PAT RESET and try again |
 | U04 | The board left change-memory mode during the upload (PAT RESET pressed, or an error); `G` was not sent | PAT RESET, wait for `PAT:`, Upload again |

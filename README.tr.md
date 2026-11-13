@@ -13,7 +13,7 @@ Canlı demo: <https://natozenbilek.github.io/workbench86/>. Adım adım anlatım
 
 workbench86 ilk açıldığında koyu temadadır. Üst çubuktaki tema düğmesinde o anki temanın adı yazar (Dark ya da Light); düğmeye basınca öbür temaya geçilir ve seçim hatırlanır. GitHub da kendi temanıza uyan ekran görüntüsünü gösterir.
 
-Bu README v19 build'ini anlatıyor. Değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında, açık sorunlar da [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) dosyasında listeleniyor.
+Bu README v4 sürümünü anlatıyor. Değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında, açık sorunlar da [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) dosyasında listeleniyor.
 
 ## Neden var
 
@@ -56,7 +56,7 @@ Sonra <http://localhost:8000> adresini açın.
 
 ## How to use sayfası
 
-![How to use sayfasının ilk kartı. Sayfanın üst çubuğunda workbench86'ya dönüş bağlantısı, 1 / 57 kart sayacı, README ve Hardware guide bağlantıları, Present düğmesi, TR ile EN arasında dil seçimi ve tema düğmesi var. Kartta başlık, 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board' satırı, v19 sürümü ve uygulamanın bir ekran görüntüsü duruyor.](docs/screenshots/howto.png)
+![How to use sayfasının ilk kartı. Sayfanın üst çubuğunda workbench86'ya dönüş bağlantısı, 1 / 57 kart sayacı, README ve Hardware guide bağlantıları, Present düğmesi, TR ile EN arasında dil seçimi ve tema düğmesi var. Kartta başlık, 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board' satırı, sürüm numarası ve uygulamanın bir ekran görüntüsü duruyor.](docs/screenshots/howto.png)
 
 Adım adım bir anlatım [howto/](https://natozenbilek.github.io/workbench86/howto/) sayfasında; uygulamanın üst çubuğundaki How to use bağlantısı bu sayfayı açar. Pencere 1024 px ya da daha darsa bu bağlantı üst çubuktaki ⋮ menüsünün ilk maddesi olur. Sayfada hem Türkçesi hem İngilizcesi olan 57 kart var: seri iletişimin temelleri (RS-232, TX ve RX, 9600 8N2), simülatörde çalışma, karta yükleme (PAT RESET, yeni bir `PAT:`, 0080 segmentiyle `C` ve `G`), kart modu ve hata kodları.
 
@@ -84,7 +84,7 @@ Bunun kapsamadığı durumlar:
 - Ortak kullanılan bir bilgisayarda, aynı tarayıcıda workbench86'yı açan bir sonraki kişi dosyalarınızı görür. Kalkmadan önce gerekenleri indirin, gerisini My files'tan silin.
 - İki workbench86 sekmesi aynı dosyaları kullanır, ikisinde de bunu söyleyen bir not çıkar. Bir sekmede değişen dosya öbür sekmede de değişir; o sekmede de değiştirildiyse orada olduğu gibi kalır. İki sekme aynı dosyayı aşağı yukarı aynı anda değiştirirse iki metin de kaybolmaz: ikinci kaydedilen, sonuna `-2` eklenmiş yeni bir ada geçer ve editörün üstündeki bir not bunu söyler. Açık sekmeler de ortaktır; sayfa yenilenince en son kaydeden sekmenin sekmeleri açılır.
 
-Tarayıcı sayfaya hiç depo vermezse (site verileri engelliyse, bazı gizli pencerelerde) ya da depo çalışırken bozulursa (örneğin disk dolunca) sayfa v18'deki gibi çalışır: dosyalar sayfanın belleğinde durur ve sayfa yenilenince gider, bir örnekte yapılan değişiklik o sekmede kalır, değiştirilmiş bir örneği kapatırken de sayfa onay ister. Editörün üstündeki bir satır bunu bir kez söyler. Depo 3 saniye içinde cevap vermezse (örneğin yeni açılmış yavaş bir bilgisayarda) sayfa vazgeçmez: kayıtlı dosyalarınız olmadan açılır, bunu söyler, depo cevap verince de dosyaları My files'a geri getirir. Bu arada açtığınız dosyalar yerinde kalır ve o andan sonra onlar da saklanır. Depoda daha yeni bir workbench86'nın dosyaları varsa o satır sayfayı yenilemenizi ister.
+Tarayıcı sayfaya hiç depo vermezse (site verileri engelliyse, bazı gizli pencerelerde) ya da depo çalışırken bozulursa (örneğin disk dolunca) sayfa v2'deki gibi çalışır: dosyalar sayfanın belleğinde durur ve sayfa yenilenince gider, bir örnekte yapılan değişiklik o sekmede kalır, değiştirilmiş bir örneği kapatırken de sayfa onay ister. Editörün üstündeki bir satır bunu bir kez söyler. Depo 3 saniye içinde cevap vermezse (örneğin yeni açılmış yavaş bir bilgisayarda) sayfa vazgeçmez: kayıtlı dosyalarınız olmadan açılır, bunu söyler, depo cevap verince de dosyaları My files'a geri getirir. Bu arada açtığınız dosyalar yerinde kalır ve o andan sonra onlar da saklanır. Depoda daha yeni bir workbench86'nın dosyaları varsa o satır sayfayı yenilemenizi ister.
 
 Dosyalar tarayıcıdan yine indirilerek çıkar: açık dosya için Download ya da `Ctrl+S`, hepsi için Download all as zip.
 
@@ -289,7 +289,7 @@ Simülatörde istek üreten tek kaynak timer 1'dir. IR0 ve IR1 tabloda vektörle
 
 ### Modellenen çevre birimleri
 
-LED'ler, port 1 ve port 2'de sürülen bit desenleridir. DC motor, mode register'ı 0x03 iken port 2'ye yazılan DAC değerini alır, encoder'ı da `DSC` hattında darbe üretir. ADC, 0x00 modunda potansiyometre okumasını port 2'den döndürür. Girişleri değiştirecek bir kontrol v15'ten beri yok, bu yüzden sabit kalırlar: potansiyometreden hep 80H okunur, ultrasonik çiftin önüne hiçbir şey girmez, önü kapanınca ADC okumasını zayıflatacak olan optik bağlantının önü de hiç kapanmaz.
+LED'ler, port 1 ve port 2'de sürülen bit desenleridir. DC motor, mode register'ı 0x03 iken port 2'ye yazılan DAC değerini alır, encoder'ı da `DSC` hattında darbe üretir. ADC, 0x00 modunda potansiyometre okumasını port 2'den döndürür. Girişleri değiştirecek bir kontrol build 15'ten beri yok, bu yüzden sabit kalırlar: potansiyometreden hep 80H okunur, ultrasonik çiftin önüne hiçbir şey girmez, önü kapanınca ADC okumasını zayıflatacak olan optik bağlantının önü de hiç kapanmaz.
 
 Piezo bir WebAudio osilatörünü sürer; ses, sayfada herhangi bir yere bir kez tıkladıktan sonra gerçekten duyulur. `PZO`'yu set etmek sabit 1 kHz'lik bir ses çalar. Kartta sesin perdesi, `PZO`'nun ses frekansında açılıp kapatılmasından gelir; simülatör bunu yeniden üretmez, bu yüzden `examples/scripts/` klasöründeki iki şarkı ve org ödevi (pa24) burada doğru duyulmaz. `AH=TONE` ile `INT 28H` BX Hz çalar ve Run sırasında programı CX ms bekletir; ses `NOTOFF`'a, BX=0 ile `TONE`'a ya da Reset'e kadar sürer. `TONE` ve `NOTOFF` yalnızca simülatörde var: PAT monitöründe bu çağrılar yok, bu yüzden kartta piezo `UPORT1` üzerinden açılıp kapatılır.
 
@@ -464,7 +464,7 @@ workbench86/
     ├── KNOWN_ISSUES.md           hâlâ açık olanlar ve kartta henüz görülmeyenler
     ├── hardware-guide.md         kart bağlantısı ve sorun giderme, İngilizce
     ├── lab-hizli-kullanim.md     laboratuvar hızlı kullanım notu, Türkçe
-    ├── figures/                  v15'ten kalma üç SVG diyagram, belgelerde kullanılmıyor
+    ├── figures/                  build 15'ten kalma üç SVG diyagram, belgelerde kullanılmıyor
     └── screenshots/              bu README'deki görseller
 ```
 
@@ -493,11 +493,11 @@ Motor, headless bir test düzeneğiyle sınanıyor. `tests/run.sh`, `tests/stubs
 ./tests/run.sh engine    # tek bir suite
 ```
 
-İki suite var. Biri sonuçları ve flag'leri elle hesaplanmış 8086 değerleriyle karşılaştırıyor (differential); differential testin şimdiye kadar bulduğu her hata için de ayrıca sabitlenmiş bir vakası var. Diğeri örnek program kümesini baştan sona dolaşıyor ve 52 programın hepsinin assemble olmasını, en fazla 100.000 adım boyunca bilinmeyen bir opcode'a ya da uygulanmamış bir yola düşmeden çalışmasını şart koşuyor. v19'da bu iki suite sırasıyla 43 ve 54 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](tests/README.md) dosyasında.
+İki suite var. Biri sonuçları ve flag'leri elle hesaplanmış 8086 değerleriyle karşılaştırıyor (differential); differential testin şimdiye kadar bulduğu her hata için de ayrıca sabitlenmiş bir vakası var. Diğeri örnek program kümesini baştan sona dolaşıyor ve 52 programın hepsinin assemble olmasını, en fazla 100.000 adım boyunca bilinmeyen bir opcode'a ya da uygulanmamış bir yola düşmeden çalışmasını şart koşuyor. v3'te bu iki suite sırasıyla 43 ve 54 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](tests/README.md) dosyasında.
 
-`app/` altındaki kod testlerin kapsamında değil; editör, paneller ve donanım köprüsü hâlâ elle kontrol ediliyor. Otomatik bir tarayıcı test paketi yok. v19'daki dosya saklama, klasör ve zip kodu, depoya dahil olmayan betiklerle headless Chrome'da denendi.
+`app/` altındaki kod testlerin kapsamında değil; editör, paneller ve donanım köprüsü hâlâ elle kontrol ediliyor. Otomatik bir tarayıcı test paketi yok. v3'teki dosya saklama, klasör ve zip kodu, depoya dahil olmayan betiklerle headless Chrome'da denendi.
 
-workbench86 fiziksel kartta da kullanıldı. Program yükleme yolundaki bir hata, workbench86'nın yazarı olmayan bir öğrencinin yaptığı bir lab oturumunda bulundu; hata yalnızca `ORG` değeri varsayılan adresten farklı olan programlarda ortaya çıkıyordu. Nisan 2026'daki kart oturumlarında `C 0080:0100` ve `G 0080:0100` ile yapılan yüklemeler çalıştı; o build kartın piezosunda iki şarkı çaldı. Ekim 2026'nın ilk lab haftasında öğrenciler kendi dizüstü bilgisayarlarını bağladı ve yüklemeler `PAT:` isteminden sonra sürekli başarısız oldu; bir lab raporuna göre yüklemeler bir seri port hatası çıkana kadar çalışıyordu. v18 kodda bulunan sorunları düzeltiyor ve Nisan build'indeki `0080:` segment önekini geri getiriyor. Bu sürüm test paketiyle, kodu modellenmiş bir PAT monitörüne karşı çalıştıran çevrimdışı bir düzenekle ve Chrome'da sahte bir seri portla denendi; gerçek bir kartta henüz denenmedi. Doğrulanmak için hâlâ kart bekleyen maddeler [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md#not-yet-seen-on-a-board) dosyasında listeleniyor.
+workbench86 fiziksel kartta da kullanıldı. Program yükleme yolundaki bir hata, workbench86'nın yazarı olmayan bir öğrencinin yaptığı bir lab oturumunda bulundu; hata yalnızca `ORG` değeri varsayılan adresten farklı olan programlarda ortaya çıkıyordu. Nisan 2026'daki kart oturumlarında `C 0080:0100` ve `G 0080:0100` ile yapılan yüklemeler çalıştı; o build kartın piezosunda iki şarkı çaldı. Ekim 2026'nın ilk lab haftasında öğrenciler kendi dizüstü bilgisayarlarını bağladı ve yüklemeler `PAT:` isteminden sonra sürekli başarısız oldu; bir lab raporuna göre yüklemeler bir seri port hatası çıkana kadar çalışıyordu. v2 kodda bulunan sorunları düzeltiyor ve Nisan build'indeki `0080:` segment önekini geri getiriyor. Bu sürüm test paketiyle, kodu modellenmiş bir PAT monitörüne karşı çalıştıran çevrimdışı bir düzenekle ve Chrome'da sahte bir seri portla denendi; gerçek bir kartta henüz denenmedi. Doğrulanmak için hâlâ kart bekleyen maddeler [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md#not-yet-seen-on-a-board) dosyasında listeleniyor.
 
 ## Bilinen sınırlar
 

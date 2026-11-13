@@ -6,15 +6,32 @@ the project adheres to incremental versioning (v1, v2, ... vN) rather than
 semantic versioning, because each version corresponds to a single deployed
 build of the static asset.
 
-The version is the build number. It is in the `?v=N` query strings of
-`index.html`, in the first line of the terminal's Copy log and on the first
-card of the How to use page. The public git history is shorter than this file
-and has no tags: its first commit ("workbench86: the bench for the DIGIAC 2000
-lab trainer, in a browser", 2026-08-14) carries v17, the second commit
-(2026-10-10) carries v18, and the third (2026-10-17) carries v19. Builds before
-v17 are not in the public history.
+The version follows the public commits: v1 is the first commit ("workbench86: the
+bench for the DIGIAC 2000 lab trainer, in a browser", 2026-08-14), v2, v3 and v4 are
+the next three public commits (2026-10-10, 2026-10-17 and 2026-11-14). The version is in the `?v=N` query strings of `index.html`, in the
+first line of the terminal's Copy log and on the first card of the How to use page.
+Until 14 November 2026 these three were numbered v17, v18 and v19, because the count
+included the builds made before the code went public. Those earlier builds are called
+build 1 to build 16 below and are not in the public history.
 
-## v19 (2026-10-17)
+## v4 (2026-11-14)
+
+### Upload and the serial link
+- Error U01 also says what to do when the board itself is stuck: if PAT RESET
+  prints `[00]` instead of `PAT:` and the status LED stays on, move to another
+  board. A group hit this in the lab on 2026-10-23; the same program uploaded
+  on another board.
+
+### Version numbers
+- The version now follows the public commits. The builds that were v17, v18
+  and v19 are v1, v2 and v3, the builds before the first public commit are
+  build 1 to build 16, and this release is v4. The note at the top of this
+  file keeps the old numbers. The `?v=N` query strings, the first line of the
+  Copy log, the How to use page and the README carry v4.
+- The screenshot of the How to use page in the README still shows the old
+  number; it will be retaken.
+
+## v3 (2026-10-17)
 
 Your files now stay in the browser, and My files can be a folder on your
 computer. The new file code was checked in headless Chrome against the whole
@@ -22,7 +39,7 @@ page: saving and restoring, copy on edit, two tabs editing the same files,
 blocked, slow and failing storage, writes cut off by a reload, the zip round
 trip, and the folder binding, with the browser's private file system standing
 in for a folder picked from the disk. W03 was checked with stubbed serial
-ports, not with a Prolific adapter on Windows. The upload path of v18 is still
+ports, not with a Prolific adapter on Windows. The upload path of v2 is still
 to be seen on a board (`docs/KNOWN_ISSUES.md`).
 
 ### Files
@@ -45,7 +62,7 @@ to be seen on a board (`docs/KNOWN_ISSUES.md`).
   The edit, the cursor and undo stay, the example does not change, and the
   status bar names the copy. An assembler error stays in its banner.
 - When the browser gives the page no storage (site data blocked, some private
-  windows), or storage fails later (a full disk), the page works as v18 did:
+  windows), or storage fails later (a full disk), the page works as v2 did:
   edits to an example stay in its tab, and closing an edited example asks
   first. A line above the editor says once that files cannot be kept in this
   browser. If the saved files cannot all be restored, that tab does not save,
@@ -170,7 +187,7 @@ to be seen on a board (`docs/KNOWN_ISSUES.md`).
 - `CONTRIBUTING.md`: names of what the page stores in the browser, and working
   without storage.
 
-## v18 (2026-10-10)
+## v2 (2026-10-10)
 
 Board verification of the new upload path is still pending. The upload and
 serial changes below were checked with the offline harness, which runs this
@@ -194,7 +211,7 @@ port, not on a real board.
   Upload and Run, and the terminal's G button, now send `C 0080:hhhh` and
   `G 0080:hhhh`. The prefix was added on 2026-04-09 while testing on a real
   board, after the monitor's segment was seen at FFFF following some resets. It
-  was lost in the module split of 2026-04-11 and was missing from v14 to v17.
+  was lost in the module split of 2026-04-11 and was missing from build 14 to v1.
   In the offline harness the bytes sent for an ORG 0100H program are again
   identical to that build's; for another ORG only the address digits differ.
 - The terminal's T button sends `T 0080:` and the ORG of the last upload instead
@@ -308,10 +325,10 @@ port, not on a real board.
   ports on EXIT, so LEDs go off when a program exits.
 - Dashes in UI text, log lines, comments, example headers and docs were replaced
   with colons, commas or parentheses. Ranges read `0 to 255`.
-- Correction to v15: see the note under v15 below.
+- Correction to build 15: see the note under build 15 below.
 - Documentation pass of 2026-10-16. Apart from Error C07 above, the app's
-  behaviour did not change and the build is still v18:
-  - `README.md` and `README.tr.md` brought up to date with v18, with new
+  behaviour did not change and the build is still v2:
+  - `README.md` and `README.tr.md` brought up to date with v2, with new
     screenshots.
   - `docs/KNOWN_ISSUES.md`: lines the assembler accepts but encodes wrongly
     (shift and rotate counts other than 1 or `CL`, two- and three-operand
@@ -342,9 +359,9 @@ port, not on a real board.
     107FFH, 10800H), the retired name PAT-286, the example count, C++ in the
     transpiler box, and the order of the interrupt and timer steps.
   - This file: the How to use page, the welcome screen, the note on versions
-    and commits at the top, and notes on v15, v16 and v17.
+    and commits at the top, and notes on build 15, build 16 and v1.
 
-## v17 (2026-08-13)
+## v1 (2026-08-13)
 
 ### Added
 - The headless engine harness now ships in the repository as `tests/`, with a
@@ -362,9 +379,9 @@ port, not on a real board.
   PAT RESET button belong to the trainer, not to this tool, and keep their
   names.
 - Bumped the cache-busting query string on every `<link>` and `<script>` in
-  `index.html` from `?v=14` to `?v=17`. It had not been touched since v14, so
-  returning visitors kept being served the cached v14 files after the v15 and
-  v16 deploys.
+  `index.html` from `?v=14` to `?v=17`. It had not been touched since build 14, so
+  returning visitors kept being served the cached build 14 files after the build 15 and
+  build 16 deploys.
 - Renamed `examples/pratikler/` to `examples/assignments/` (28 programs), with
   the matching paths and category values in `examples/manifest.json` and the
   references in `app/files/tree.js` and `app/main/editor.js`.
@@ -417,14 +434,14 @@ User interface:
   open, with no severity scores and no metrics.
 - `CONTRIBUTING.md` updated for the new name and the current source layout.
 
-## v16 (2026-06-03)
+## Build 16 (2026-06-03)
 
 ### Changed
 - Renamed the project from "PAT-286 Workbench" to **RealMode Workbench**. The
   former name reused the trainer's local lab designation ("PAT"); the new name
   describes the tool itself, a browser-based 8086 real-mode workbench.
 
-  Correction recorded in v17: this entry originally stated that the live
+  Correction recorded in v1: this entry originally stated that the live
   deployment moved to the site root (`https://natozenbilek.github.io/`). That
   move never happened. The deployment has stayed in its subdirectory,
   `https://natozenbilek.github.io/workbench86/`, and the in-page "natozenbilek"
@@ -448,13 +465,13 @@ User interface:
 - The appendix under `docs/paper/` cleaned for layout: zero overfull boxes,
   no undefined references; 42 pages. Both PDFs recompiled.
 
-  Note recorded in v18: the paper and the appendix are kept outside the public
+  Note recorded in v2: the paper and the appendix are kept outside the public
   repository, which has no `docs/paper/`.
 - `README.md` updated for the new name and a note that the debug panel is live
   only in the simulator (it does not mirror a program running on the physical
   board after **Upload and Run**).
 
-## v15 (2026-05-27)
+## Build 15 (2026-05-27)
 
 ### Removed
 - `app/peripherals.js` (167 LOC). The SVG "applications module" panel was
@@ -487,49 +504,49 @@ User interface:
 - The appendix under `docs/paper/` (12 + 7 = 19 sections).
 - `docs/paper/*.pdf` (compiled PDFs of both).
 
-  Note recorded in v18: the paper, the appendix and their PDFs are kept outside
+  Note recorded in v2: the paper, the appendix and their PDFs are kept outside
   the public repository, which has no `docs/paper/`.
 - `docs/figures/fig1_architecture.svg`,
   `docs/figures/fig2_memory_map.svg`,
   `docs/figures/fig3_exec_pipeline.svg`.
-- `docs/ANALYSIS.md` (internal audit report; removed again in v17).
+- `docs/ANALYSIS.md` (internal audit report; removed again in v1).
 - `LICENSE` (MIT).
 - `CHANGELOG.md` (this file).
 - `CONTRIBUTING.md` (contribution guidelines).
 
 ### Verified
 - All distributed example programs (`examples/{pratikler,demos,hardware,scripts}/*.asm`,
-  the first of these folders renamed to `assignments` in v17)
-  re-assembled and re-executed on the v15 tree without modification.
+  the first of these folders renamed to `assignments` in v1)
+  re-assembled and re-executed on the build 15 tree without modification.
 - Hardware bridge re-validated against the reference PAT-286 board over
   the 9600 8N2 serial line (both `uploadHexAndRun` and `uploadViaC`
   paths).
 
-  Correction recorded in v18: there is no record of this board check. The
-  v15 tree carried the v14 serial code, and `uploadHexAndRun` has no caller
+  Correction recorded in v2: there is no record of this board check. The
+  build 15 tree carried the build 14 serial code, and `uploadHexAndRun` has no caller
   in the page, so the HEX path cannot have been exercised from the user
   interface. Do not rely on this entry.
 - Browser matrix: Chrome 121, Edge 121, Firefox 124 (sim only),
   Safari 17.4 (sim only).
 
-## Earlier versions (v1 to v14)
+## Earlier builds (1 to 14)
 
 Incremental development versions reflected in the `?v=N` query strings
 appended to script and stylesheet `<link>` tags in `index.html`. Each
 version corresponds to a deploy of the static directory. Highlights:
 
-- **v14**: feature freeze ahead of the audit; rich debugger panel with
+- **Build 14**: feature freeze ahead of the audit; rich debugger panel with
   ten collapsible cards; tab-aware editor; command palette; WebSerial
   bridge with two upload paths; transpiler accepting C / C++ / Python /
   Java / Go subsets.
-- **v10 to v13**: incremental UI polish (resize handles, keyboard
+- **Builds 10 to 13**: incremental UI polish (resize handles, keyboard
   navigation, ARIA roles, breakpoints in line gutter, execution-trace
   ring, snapshot-backed time travel with 500-entry history).
-- **v6 to v9**: assembler hardening (fixed-point convergence for forward
+- **Builds 6 to 9**: assembler hardening (fixed-point convergence for forward
   jumps, segment-override prefix detection, full ALU immediate group,
   DAA/DAS/AAA/AAS/AAM/AAD); peripheral simulation (DC motor with
   encoder, piezo via WebAudio, ultrasonic pair, potentiometer ADC,
   optical link, programmable timer with IRQ2).
-- **v1 to v5**: initial assembler-and-simulator skeleton; MUART port range
+- **Builds 1 to 5**: initial assembler-and-simulator skeleton; MUART port range
   `0x80` to `0x9E`; INT 28H PAT monitor calls; ROM-monitor-compatible
   upload path over serial.

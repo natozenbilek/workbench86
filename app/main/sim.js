@@ -124,7 +124,7 @@ function doReset() {
 // === UI INTERACTIONS ===
 // The potentiometer slider (if present in a future UI) drives the ADC value
 // read by Port-2 when UMODEREG=0. The peripheral SVG panel that used to host
-// this slider was removed in v15; the simulation still consults potValue,
+// this slider was removed in build 15; the simulation still consults potValue,
 // objectNear and opticalBlocked through ports.js, so the state lives on at
 // its reset values until a future UI re-introduces controls.
 function potChanged() {

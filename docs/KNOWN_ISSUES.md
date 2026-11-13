@@ -12,7 +12,7 @@ please open an issue with a minimal reproduction.
 
 ## Not yet seen on a board
 
-The upload path changed in v18. It was checked with an offline harness that
+The upload path changed in v2. It was checked with an offline harness that
 models the PAT monitor, not on a real board. The April 2026 build, the last one
 seen working on a board, sent only `C 0080:0100` and `G 0080:0100`. Still to be
 confirmed with a board:
@@ -76,7 +76,7 @@ confirmed with a board:
 - A folder bound to My files in one tab shows in another workbench86 tab only
   after that tab is reloaded.
 - Without storage (site data blocked, some private windows), or after storage
-  fails, the page works as v18 did and a reload loses everything; a line above
+  fails, the page works as v2 did and a reload loses everything; a line above
   the editor says so once. A tab that could not restore every saved file does
   not save until it is reloaded. Storage that has not answered after 3 seconds
   holds the page up that long; the saved files then come back when it answers.
@@ -158,7 +158,7 @@ The assembler rejects these with an error:
 - The PIC mask written to port 42H is stored but ignored: every enabled
   request is serviced. The timer clock select written to port 80H is ignored
   too.
-- The Applications Module inputs have had no controls since v15: the
+- The Applications Module inputs have had no controls since build 15: the
   potentiometer always reads 80H, nothing is ever in front of the ultrasonic
   pair, and the optical link is never blocked.
 - Only timer 1 raises an interrupt request. IR0 and IR1 have vectors, but

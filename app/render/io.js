@@ -1,6 +1,6 @@
 // ============================================================
 // workbench86 Render I/O: I/O log, timeline, port monitor
-// (The SVG "applications module" peripheral panel was removed in v15;
+// (The SVG "applications module" peripheral panel was removed in build 15;
 //  peripheral state still backs the simulation and is visible
 //  through the I/O Log, I/O Timeline and the 7-segment INT 28H
 //  display. The buttons that used to drive objectNear / opticalBlocked

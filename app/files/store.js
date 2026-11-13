@@ -27,7 +27,7 @@ let fsDomReady = new Promise(function(resolve) {
   else resolve();
 });
 
-// True while edits are saved in this browser. Otherwise the page works as before v19:
+// True while edits are saved in this browser. Otherwise the page works as before v3:
 // files live in memory only and edits to an example stay in its tab.
 function filesKept() { return fsKept; }
 

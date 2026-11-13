@@ -131,15 +131,15 @@ a documented one.
 ## Releases
 
 A release is a deploy of the static directory. Its version is the build
-number in `CHANGELOG.md` (`v17`, `v18`, and so on). The repository has no
+number in `CHANGELOG.md` (`v1`, `v2`, and so on). The repository has no
 release tags, and the public history does not have one commit per build.
 
 Bump the version in the same commit as the release, everywhere it appears:
 
 - the `?v=N` query string on every `<link>` and `<script>` tag in
-  `index.html` (45 of them at v19). If you forget, returning visitors
+  `index.html` (45 of them at v4). If you forget, returning visitors
   keep running the previously cached build, which is exactly what
-  happened between v14 and v17;
+  happened between build 14 and v1;
 - `WB_VERSION` in `app/serial/core.js`, which heads the terminal's Copy
   log;
 - in `howto/index.html`: the `?v=N` on its stylesheets and script, the

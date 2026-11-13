@@ -172,7 +172,7 @@ de ekler, onu da gönderebilirsiniz.
 | C05 | Porta yazılamadı | Disconnect, sonra Device |
 | C06 | Bağlı değilsin | Device |
 | C07 | Windows, Prolific PL2303 çipli çeviriciyi açamadı; sebep çoğunlukla sürücü | Eski Prolific sürücüsünü kur (yukarıda, önce 3.8.38.2 paketi) ya da FTDI, CH340, CP2102 çipli çevirici kullan |
-| U01 | Kart cevap vermedi; büyük ihtimalle önceki program hâlâ çalışıyor | PAT RESET, `PAT:` gelsin, tekrar Upload |
+| U01 | Kart cevap vermedi; büyük ihtimalle önceki program hâlâ çalışıyor | PAT RESET, `PAT:` gelsin, tekrar Upload. PAT RESET'ten sonra `PAT:` yerine `[00]` geliyor ve status LED'i yanık kalıyorsa kart takılmıştır: başka bir karta geç |
 | U02 | `C` komutuna cevap gelmedi | PAT RESET, tekrar dene; tekrarlarsa Copy ile kaydı gönder |
 | U03 | Bir blok yazıldıktan sonra `PAT:` gelmedi | PAT RESET, tekrar dene |
 | U04 | Yükleme sürerken kart yazma modundan çıktı (PAT RESET'e basıldı ya da hata); `G` gönderilmedi | PAT RESET, `PAT:` gelsin, tekrar Upload |

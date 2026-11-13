@@ -13,7 +13,7 @@ Live demo: <https://natozenbilek.github.io/workbench86/>. Step by step guide: <h
 
 The page opens in the dark theme on a first visit. The theme button in the header names the current theme, Dark or Light, switches to the other one, and the choice is remembered. GitHub shows the screenshot that matches your own theme.
 
-This README describes build v19. Changes are in [CHANGELOG.md](CHANGELOG.md), open problems in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+This README describes v4. Changes are in [CHANGELOG.md](CHANGELOG.md), open problems in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 
 ## Why this exists
 
@@ -56,7 +56,7 @@ Your first program:
 
 ## How to use page
 
-![The first card of the How to use page. The page header has a link back to workbench86, the card counter 1 / 57, links to the README and the hardware guide, a Present button, the TR and EN language switch and the theme button. The card shows the title, the line 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board', the version v19 and a screenshot of the app.](docs/screenshots/howto.png)
+![The first card of the How to use page. The page header has a link back to workbench86, the card counter 1 / 57, links to the README and the hardware guide, a Present button, the TR and EN language switch and the theme button. The card shows the title, the line 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board', the version number and a screenshot of the app.](docs/screenshots/howto.png)
 
 A step by step guide lives in [howto/](https://natozenbilek.github.io/workbench86/howto/) and opens from How to use in the app's header. At a window width of 1024 px or less it is the first item of the header's ⋮ menu. It has 57 cards, each in Turkish and English: serial basics (RS-232, TX and RX, 9600 8N2), working in the simulator, uploading to the board (PAT RESET, a fresh `PAT:`, `C` and `G` with the 0080 segment), board mode and the error codes.
 
@@ -84,7 +84,7 @@ What this does not cover:
 - On a shared computer, the next person who opens workbench86 in the same browser sees your files. Download what you need and delete the rest from My files before you leave.
 - Two workbench86 tabs keep the same files, and both show a notice about it. A file changed in one tab changes in the other too, unless it was changed there as well; then it stays as it is there. When both change a file at about the same time, neither text is lost: the one saved second moves to a new name, `-2` added, and a note above the editor says so. The open tabs are shared as well, so a reload opens the tabs of the tab that saved last.
 
-When the browser gives the page no storage (site data blocked, some private windows), or storage fails while you work, for example on a full disk, the page works as v18 did. The files live in the page's memory and a reload loses them, edits to an example stay in its tab, and closing an edited example asks first. A line above the editor says so once. Storage that has not answered after 3 seconds, on a slow computer just started for example, is not given up: the page starts without your saved files, says so, and brings them back into My files when the storage answers. Files made meanwhile stay, and are kept from then on. When the storage holds files from a newer workbench86, the line asks you to reload the page.
+When the browser gives the page no storage (site data blocked, some private windows), or storage fails while you work, for example on a full disk, the page works as v2 did. The files live in the page's memory and a reload loses them, edits to an example stay in its tab, and closing an edited example asks first. A line above the editor says so once. Storage that has not answered after 3 seconds, on a slow computer just started for example, is not given up: the page starts without your saved files, says so, and brings them back into My files when the storage answers. Files made meanwhile stay, and are kept from then on. When the storage holds files from a newer workbench86, the line asks you to reload the page.
 
 Files still leave the browser by download: Download or `Ctrl+S` for the open file, Download all as zip for all of them.
 
@@ -289,7 +289,7 @@ In the simulator only timer 1 raises a request. IR0 and IR1 are listed for their
 
 ### Modelled peripherals
 
-The LEDs are the bit patterns driven on port 1 and port 2. The DC motor takes the DAC value written to port 2 while the mode register holds 0x03, and its encoder produces pulses on the `DSC` line. The ADC returns the potentiometer reading on port 2 in mode 0x00. The inputs have had no controls since v15, so they stay at fixed values: the potentiometer reads 80H, nothing is ever in front of the ultrasonic pair, and the optical link, which would attenuate the ADC reading when blocked, is never blocked.
+The LEDs are the bit patterns driven on port 1 and port 2. The DC motor takes the DAC value written to port 2 while the mode register holds 0x03, and its encoder produces pulses on the `DSC` line. The ADC returns the potentiometer reading on port 2 in mode 0x00. The inputs have had no controls since build 15, so they stay at fixed values: the potentiometer reads 80H, nothing is ever in front of the ultrasonic pair, and the optical link, which would attenuate the ADC reading when blocked, is never blocked.
 
 The piezo drives a WebAudio oscillator, so it makes real sound once you have clicked somewhere on the page. Setting `PZO` plays a fixed 1 kHz tone. On the board the pitch comes from toggling `PZO` at audio rate, which the simulator does not reproduce, so the two songs in `examples/scripts/` and the organ assignment (pa24) do not sound right here. `INT 28H` with `AH=TONE` plays BX Hz and pauses the program for CX ms during Run, and the tone keeps sounding until `NOTOFF`, `TONE` with BX=0, or Reset. `TONE` and `NOTOFF` exist only in the simulator: the PAT monitor does not support them, so on the board the piezo is toggled through `UPORT1`.
 
@@ -464,7 +464,7 @@ workbench86/
     ├── KNOWN_ISSUES.md           what is still open or not yet seen on a board
     ├── hardware-guide.md         board connection and troubleshooting, English
     ├── lab-hizli-kullanim.md     lab quick start, Turkish
-    ├── figures/                  three SVG diagrams from v15, not used in the docs
+    ├── figures/                  three SVG diagrams from build 15, not used in the docs
     └── screenshots/              the images in this README
 ```
 
@@ -493,11 +493,11 @@ The engine is exercised by a headless harness. `tests/run.sh` concatenates `test
 ./tests/run.sh engine    # one suite
 ```
 
-Two suites. One is a differential check of results and flags against hand computed 8086 values, plus a pinned case for every defect that differential testing has found so far. The other walks the example corpus and requires all 52 programs to assemble and run, up to 100,000 steps each, without reaching an unknown opcode or an unimplemented path. At v19 they run 43 and 54 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](tests/README.md).
+Two suites. One is a differential check of results and flags against hand computed 8086 values, plus a pinned case for every defect that differential testing has found so far. The other walks the example corpus and requires all 52 programs to assemble and run, up to 100,000 steps each, without reaching an unknown opcode or an unimplemented path. At v3 they run 43 and 54 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](tests/README.md).
 
-Nothing under `app/` is covered, so the editor, the panels and the serial bridge are still checked by hand. There is no automated browser test suite. The file storage, folder and zip code of v19 was checked with scripted headless Chrome sessions that are not part of the repository.
+Nothing under `app/` is covered, so the editor, the panels and the serial bridge are still checked by hand. There is no automated browser test suite. The file storage, folder and zip code of v3 was checked with scripted headless Chrome sessions that are not part of the repository.
 
-workbench86 has also been used on the physical board. A lab session by a student other than the author is how a bug in the program load path was found, one that only appeared with programs whose `ORG` was not the default address. In the April 2026 board sessions, uploads with `C 0080:0100` and `G 0080:0100` worked, and that build played two songs on the board's piezo. In the first lab week of October 2026 students connected their own laptops, and uploads kept failing after the `PAT:` prompt; a lab report said they worked until a serial port error appeared. v18 fixes what was found in the code and restores the `0080:` segment prefix of the April build. It was checked with the test suite, with an offline harness that runs this code against a modelled PAT monitor, and in Chrome against a fake serial port, not yet on a real board. What still needs a board is listed in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md#not-yet-seen-on-a-board).
+workbench86 has also been used on the physical board. A lab session by a student other than the author is how a bug in the program load path was found, one that only appeared with programs whose `ORG` was not the default address. In the April 2026 board sessions, uploads with `C 0080:0100` and `G 0080:0100` worked, and that build played two songs on the board's piezo. In the first lab week of October 2026 students connected their own laptops, and uploads kept failing after the `PAT:` prompt; a lab report said they worked until a serial port error appeared. v2 fixes what was found in the code and restores the `0080:` segment prefix of the April build. It was checked with the test suite, with an offline harness that runs this code against a modelled PAT monitor, and in Chrome against a fake serial port, not yet on a real board. What still needs a board is listed in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md#not-yet-seen-on-a-board).
 
 ## Known limitations
 
