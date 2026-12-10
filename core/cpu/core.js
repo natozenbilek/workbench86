@@ -67,6 +67,22 @@ function setSeg(r,v){v&=0xFFFF;switch(r){case 0:ES=v;break;case 1:CS=v;break;cas
 // === EXECUTION STATE ===
 let halt=false, running=false, tmr=null, waitUntil=0;
 let cy=0, ic=0;
+let clk286=0, waitMs286=0;   // 80286 clocks and monitor wait time, counted by core/cpu/timing.js
+let runGen286=0;             // counts Assemble and Import, so the stopwatch knows a new run began
+
+// Registers and counters as Assemble and Import leave them: segments 0080, the
+// stack at 0080:FFF0 and IP at the entry point. runGen286 counts a new run.
+// The new program also starts with Timer 1 stopped and no interrupt request
+// (timerFresh286, core/io/state.js).
+function resetCpu286(ip) {
+  AX=BX=CX=DX=SI=DI=BP=0;
+  CS=DS=SS=ES=0x80;
+  SP=0xFFF0;
+  IP=ip;
+  FLAGS=0x0002;
+  halt=false; cy=0; ic=0; clk286=0; waitMs286=0; runGen286++;
+  timerFresh286();
+}
 let curInstr='(none)', curDesc='(none)', lastDiff='(none)';
 let stepPast=[], stepFuture=[];
 let pLen=0, labels={}, asmLines=[], asmOutput=[], instrLines=new Set();
@@ -156,7 +172,7 @@ function captureSnap() {
   return {
     jrnl: j,
     AX,BX,CX,DX,SI,DI,SP,BP,CS,DS,SS,ES,IP,FLAGS,
-    halt, cy, ic, curInstr, curDesc, lastDiff,
+    halt, cy, ic, clk286, waitMs286, curInstr, curDesc, lastDiff,
     patDisplay, ioPorts: ioPorts.slice(),
     ioLog: ioLog.slice(-50),
     motorDacVal, piezoOn, diskPulses, diskPhase, motorAngle,
@@ -172,7 +188,7 @@ function restoreSnap(s) {
   if (s.jrnl) { s.jrnl.forEach((prev, addr) => wb(addr, prev)); s.jrnl.clear(); }
   AX=s.AX;BX=s.BX;CX=s.CX;DX=s.DX;SI=s.SI;DI=s.DI;SP=s.SP;BP=s.BP;
   CS=s.CS;DS=s.DS;SS=s.SS;ES=s.ES;IP=s.IP;FLAGS=s.FLAGS;
-  halt=s.halt;cy=s.cy;ic=s.ic;curInstr=s.curInstr;curDesc=s.curDesc;lastDiff=s.lastDiff;
+  halt=s.halt;cy=s.cy;ic=s.ic;clk286=s.clk286||0;waitMs286=s.waitMs286||0;curInstr=s.curInstr;curDesc=s.curDesc;lastDiff=s.lastDiff;
   patDisplay=s.patDisplay;ioPorts.set(s.ioPorts);
   ioLog=(s.ioLog||[]).slice();
   motorDacVal=s.motorDacVal||0;piezoOn=!!s.piezoOn;diskPulses=s.diskPulses||0;

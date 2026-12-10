@@ -2,6 +2,13 @@
 // workbench86 Assembler: Instruction encoding
 // ============================================================
 
+// The string instructions, alone or after a REP prefix.
+const STRING_OP_BYTES = {
+  'MOVSB':[0xA4],'MOVSW':[0xA5],'STOSB':[0xAA],'STOSW':[0xAB],
+  'LODSB':[0xAC],'LODSW':[0xAD],'CMPSB':[0xA6],'CMPSW':[0xA7],
+  'SCASB':[0xAE],'SCASW':[0xAF]
+};
+
 function assembleInstruction(text, addr, defs, lbls, ln) {
   text = text.trim();
   if (!text) return {err:'Empty instruction'};
@@ -16,11 +23,7 @@ function assembleInstruction(text, addr, defs, lbls, ln) {
   if (mn === 'REP' || mn === 'REPE' || mn === 'REPZ' || mn === 'REPNE' || mn === 'REPNZ') {
     let prefixByte = (mn === 'REPNE' || mn === 'REPNZ') ? 0xF2 : 0xF3;
     let innerMn = operandStr.trim().toUpperCase();
-    let innerBytes = {
-      'MOVSB':[0xA4],'MOVSW':[0xA5],'STOSB':[0xAA],'STOSW':[0xAB],
-      'LODSB':[0xAC],'LODSW':[0xAD],'CMPSB':[0xA6],'CMPSW':[0xA7],
-      'SCASB':[0xAE],'SCASW':[0xAF]
-    }[innerMn];
+    let innerBytes = STRING_OP_BYTES[innerMn];
     if (innerBytes) return {bytes: [prefixByte, ...innerBytes]};
     return {err: `${mn} requires a string instruction (MOVSB/STOSB/etc.)`};
   }
@@ -30,7 +33,7 @@ function assembleInstruction(text, addr, defs, lbls, ln) {
   try {
     return encodeInstruction(mn, operands, addr, defs, lbls);
   } catch(e) {
-    return {err: String(e)};
+    return {err: (e && e.message) || String(e)};
   }
 }
 
@@ -50,15 +53,29 @@ function splitOperands(s) {
   return parts;
 }
 
+// How many operands each mnemonic takes. A line with more or fewer is an error,
+// where the extra operands used to be dropped (ADD AX,BX,CX was ADD AX,BX).
+const OPERAND_COUNTS = {
+  INT:[1,1], PUSH:[1,1], POP:[1,1], INC:[1,1], DEC:[1,1], NOT:[1,1], NEG:[1,1],
+  MUL:[1,1], DIV:[1,1], IDIV:[1,1], IMUL:[1,3], JMP:[1,1], CALL:[1,1],
+  IN:[2,2], OUT:[2,2], MOV:[2,2], ADD:[2,2], OR:[2,2], ADC:[2,2], SBB:[2,2],
+  AND:[2,2], SUB:[2,2], XOR:[2,2], CMP:[2,2], TEST:[2,2], LEA:[2,2], XCHG:[2,2],
+  ROL:[1,2], ROR:[1,2], RCL:[1,2], RCR:[1,2], SHL:[1,2], SAL:[1,2], SHR:[1,2], SAR:[1,2]
+};
+function operandCountError(mn, n, min, max) {
+  if (n >= min && n <= max) return null;
+  const words = ['no operands', 'one operand', 'two operands', 'three operands'];
+  let want = min === max ? words[min] : (min === 1 && max === 2 ? 'one or two operands' : 'one to three operands');
+  return `${mn} takes ${want}, not ${n}`;
+}
+
 function encodeInstruction(mn, operands, addr, defs, lbls) {
   const simpleOps = {
     'NOP':[0x90],'RET':[0xC3],'IRET':[0xCF],'HLT':[0xF4],
     'CLI':[0xFA],'STI':[0xFB],'CLC':[0xF8],'STC':[0xF9],'CMC':[0xF5],
     'CLD':[0xFC],'STD':[0xFD],
     'PUSHA':[0x60],'POPA':[0x61],'PUSHF':[0x9C],'POPF':[0x9D],
-    'MOVSB':[0xA4],'MOVSW':[0xA5],'STOSB':[0xAA],'STOSW':[0xAB],
-    'LODSB':[0xAC],'LODSW':[0xAD],'CMPSB':[0xA6],'CMPSW':[0xA7],
-    'SCASB':[0xAE],'SCASW':[0xAF],
+    ...STRING_OP_BYTES,
     'CBW':[0x98],'CWD':[0x99],
     'XLAT':[0xD7],'LAHF':[0x9F],'SAHF':[0x9E],
     'DAA':[0x27],'DAS':[0x2F],'AAA':[0x37],'AAS':[0x3F],
@@ -72,15 +89,21 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
     if (ops.length === 1 && optImm) {
       let v = resolveImm(ops[0], defs, lbls, addr);
       if (mn === 'RET') return {bytes: [0xC2, v & 0xFF, (v >> 8) & 0xFF]};
-      return {bytes: [mn === 'AAM' ? 0xD4 : 0xD5, v & 0xFF]};
+      return {bytes: [mn === 'AAM' ? 0xD4 : 0xD5, checkFits(v, 8, 'The base', ops[0])]};
     }
     if (ops.length) return {err: optImm ? `${mn} takes at most one immediate operand` : `${mn} takes no operands`};
-    return {bytes: simpleOps[mn]};
+    return {bytes: simpleOps[mn].slice()};   // a fresh array per line, as before STRING_OP_BYTES was shared
+  }
+
+  let counts = OPERAND_COUNTS[mn];
+  if (counts) {
+    let cerr = operandCountError(mn, operands.length, counts[0], counts[1]);
+    if (cerr) return {err: cerr};
   }
 
   if (mn === 'INT') {
     let v = resolveImm(operands[0], defs, lbls, addr);
-    return {bytes: [0xCD, v & 0xFF]};
+    return {bytes: [0xCD, checkFits(v, 8, 'The interrupt number', operands[0])]};
   }
 
   if (mn === 'PUSH' || mn === 'POP') {
@@ -106,12 +129,12 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
     let r8 = parseReg8(operands[0]);
     if (r8 !== -1) return {bytes: [mn === 'INC' ? 0xFE : 0xFE, 0xC0 | (mn === 'INC' ? 0 : 8) | r8]};
     let op = parseOperand(operands[0], defs, lbls, addr);
-    if (op) {
+    if (op && op.type === 'mem') {
       let wide = op.wide !== undefined ? op.wide : 1;
       let modrm = encodeModRM(mn === 'INC' ? 0 : 1, op);
       return {bytes: [...segPrefixBytes(op), wide ? 0xFF : 0xFE, ...modrm]};
     }
-    return {err: `Bad operand for ${mn}`};
+    return {err: needRegOrMem(mn, operands[0])};
   }
 
   const jccMap = {'JO':0x70,'JNO':0x71,'JB':0x72,'JC':0x72,'JNAE':0x72,'JNB':0x73,'JNC':0x73,'JAE':0x73,
@@ -119,6 +142,8 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
     'JS':0x78,'JNS':0x79,'JP':0x7A,'JNP':0x7B,'JL':0x7C,'JNGE':0x7C,'JGE':0x7D,'JNL':0x7D,
     'JLE':0x7E,'JNG':0x7E,'JG':0x7F,'JNLE':0x7F};
   if (jccMap[mn] !== undefined) {
+    let cerr = operandCountError(mn, operands.length, 1, 1);
+    if (cerr) return {err: cerr};
     let target = resolveLabel(operands[0], defs, lbls);
     if (target === null) return {err: `Unknown label ${operands[0]}`};
     let disp = target - (addr + 2);
@@ -128,6 +153,8 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
 
   const loopMap = {'LOOPNZ':0xE0,'LOOPNE':0xE0,'LOOPZ':0xE1,'LOOPE':0xE1,'LOOP':0xE2,'JCXZ':0xE3};
   if (loopMap[mn] !== undefined) {
+    let cerr = operandCountError(mn, operands.length, 1, 1);
+    if (cerr) return {err: cerr};
     let target = resolveLabel(operands[0], defs, lbls);
     if (target === null) return {err: `Unknown label ${operands[0]}`};
     let disp = target - (addr + 2);
@@ -155,22 +182,19 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
     return {err: `Unknown label ${operands[0]}`};
   }
 
-  if (mn === 'IN') {
-    let dstStr = operands[0], srcStr = operands[1];
-    let wide = /^AX$/i.test(dstStr) ? 1 : 0;
-    if (/^DX$/i.test(srcStr)) return {bytes: [wide ? 0xED : 0xEC]};
-    let port = resolveImm(srcStr, defs, lbls, addr);
-    return {bytes: [wide ? 0xE5 : 0xE4, port & 0xFF]};
-  }
-  if (mn === 'OUT') {
-    let dstStr = operands[0], srcStr = operands[1];
-    if (/^DX$/i.test(dstStr)) {
-      let wide = /^AX$/i.test(srcStr) ? 1 : 0;
-      return {bytes: [wide ? 0xEF : 0xEE]};
-    }
-    let port = resolveImm(dstStr, defs, lbls, addr);
-    let wide = /^AX$/i.test(srcStr) ? 1 : 0;
-    return {bytes: [wide ? 0xE7 : 0xE6, port & 0xFF]};
+  if (mn === 'IN' || mn === 'OUT') {
+    // The data goes through AL or AX only, and the port is DX or a number up
+    // to 255. IN BL,80H used to read into AL without an error.
+    let isIn = mn === 'IN';
+    let accStr = (isIn ? operands[0] : operands[1]).trim();
+    let portStr = (isIn ? operands[1] : operands[0]).trim();
+    let acc = /^AL$/i.test(accStr) ? 0 : (/^AX$/i.test(accStr) ? 1 : -1);
+    if (acc === -1) return {err: isIn ? `IN reads into AL or AX, not ${accStr}` : `OUT sends AL or AX, not ${accStr}`};
+    if (/^DX$/i.test(portStr)) return {bytes: [isIn ? (acc ? 0xED : 0xEC) : (acc ? 0xEF : 0xEE)]};
+    if (isAnyReg(portStr)) return {err: `The port of ${mn} is DX or a number from 0 to 255, not ${portStr}`};
+    let port = resolveImm(portStr, defs, lbls, addr);
+    if (!fitsBits(port, 8)) return {err: `Port ${portStr} (= ${port}) is above 255: put it in DX and write ${isIn ? 'IN ' + accStr + ',DX' : 'OUT DX,' + accStr}`};
+    return {bytes: [isIn ? (acc ? 0xE5 : 0xE4) : (acc ? 0xE7 : 0xE6), port & 0xFF]};
   }
 
   if (mn === 'MOV') {
@@ -181,24 +205,24 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
   }
 
   const aluMap = {'ADD':0,'OR':1,'ADC':2,'SBB':3,'AND':4,'SUB':5,'XOR':6,'CMP':7};
-  if (aluMap[mn] !== undefined) {
+  if (aluMap[mn] !== undefined || mn === 'TEST') {
     let dst = parseOperand(operands[0], defs, lbls, addr);
     let src = parseOperand(operands[1], defs, lbls, addr);
     if (!dst || !src) return {err: `Bad ${mn} operands`};
-    return assembleALU(mn, aluMap[mn], dst, src);
-  }
-  if (mn === 'TEST') {
-    let dst = parseOperand(operands[0], defs, lbls, addr);
-    let src = parseOperand(operands[1], defs, lbls, addr);
-    if (!dst || !src) return {err: 'Bad TEST operands'};
-    return assembleTEST(dst, src);
+    // The first operand is a register or memory. A constant or a segment register
+    // there used to be encoded as [BX+SI], so ADD COUNT,1 for a variable COUNT
+    // added to the word at [BX+SI] without an error.
+    if (dst.type !== 'reg16' && dst.type !== 'reg8' && dst.type !== 'mem') return {err: needRegOrMem(mn, operands[0], operands[1])};
+    return mn === 'TEST' ? assembleTEST(dst, src) : assembleALU(mn, aluMap[mn], dst, src);
   }
 
   if (['MUL','IMUL','DIV','IDIV','NOT','NEG'].includes(mn)) {
+    if (mn === 'IMUL' && operands.length > 1) return assembleIMUL3(operands, defs, lbls, addr);
     let op = parseOperand(operands[0], defs, lbls, addr);
-    if (!op) return {err: `Bad operand for ${mn}`};
+    if (!op || (op.type !== 'reg16' && op.type !== 'reg8' && op.type !== 'mem')) return {err: needRegOrMem(mn, operands[0])};
     let grp = {MUL:4,IMUL:5,DIV:6,IDIV:7,NOT:2,NEG:3}[mn];
-    let wide = (op.type==='reg16')?1:(op.type==='reg8'?0:(op.wide||1));
+    // BYTE PTR picks the byte form; it used to be dropped (op.wide||1 is 1 for 0).
+    let wide = (op.type==='reg16')?1:(op.type==='reg8'?0:(op.wide!==undefined?op.wide:1));
     if (op.type==='reg16'||op.type==='reg8') return {bytes:[wide?0xF7:0xF6, 0xC0|(grp<<3)|op.reg]};
     let modrm = encodeModRM(grp, op);
     return {bytes: [...segPrefixBytes(op), wide ? 0xF7 : 0xF6, ...modrm]};
@@ -207,15 +231,25 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
   const shiftMap = {'ROL':0,'ROR':1,'RCL':2,'RCR':3,'SHL':4,'SAL':4,'SHR':5,'SAR':7};
   if (shiftMap[mn] !== undefined) {
     let op = parseOperand(operands[0], defs, lbls, addr);
-    if (!op) return {err: `Bad operand for ${mn}`};
-    let cnt = operands.length > 1 ? operands[1].trim() : '1';
+    if (!op || (op.type !== 'reg16' && op.type !== 'reg8' && op.type !== 'mem')) return {err: needRegOrMem(mn, operands[0], operands[1])};
     let grp = shiftMap[mn];
-    let wide = (op.type==='reg16'?1:(op.type==='reg8'?0:(op.wide||1)));
-    let useCL = /^CL$/i.test(cnt);
-    let base = useCL ? (wide?0xD3:0xD2) : (wide?0xD1:0xD0);
-    if (op.type==='reg16'||op.type==='reg8') return {bytes:[base, 0xC0|(grp<<3)|op.reg]};
+    let wide = (op.type==='reg16'?1:(op.type==='reg8'?0:(op.wide!==undefined?op.wide:1)));
+    let base = wide ? 0xD1 : 0xD0, tail = [];
+    if (operands.length > 1) {
+      let cnt = operands[1].trim();
+      if (/^CL$/i.test(cnt)) base = wide ? 0xD3 : 0xD2;
+      else if (isAnyReg(cnt)) return {err: `The count of ${mn} is 1, CL or a number, not ${cnt}`};
+      else {
+        let n = resolveImm(cnt, defs, lbls, addr);
+        if (n < 0 || n > 0xFF) return {err: `Shift count ${n} is outside 0 to 255`};
+        // A count other than 1 is the 80186 form C0/C1 with the count as a byte,
+        // which the board's 80286 runs. Every count used to become 1.
+        if (n !== 1) { base = wide ? 0xC1 : 0xC0; tail = [n]; }
+      }
+    }
+    if (op.type==='reg16'||op.type==='reg8') return {bytes:[base, 0xC0|(grp<<3)|op.reg, ...tail]};
     let modrm = encodeModRM(grp, op);
-    return {bytes: [...segPrefixBytes(op), base, ...modrm]};
+    return {bytes: [...segPrefixBytes(op), base, ...modrm, ...tail]};
   }
 
   if (mn === 'LEA') {
@@ -240,126 +274,31 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
   return {err: `Unknown instruction: ${mn}`};
 }
 
-// === RESOLVE HELPERS ===
-function resolveLabel(name, defs, lbls) {
-  if (!name) return null;
-  let u = name.toUpperCase();
-  if (lbls[u] !== undefined) return lbls[u];
-  if (defs[u] !== undefined) return defs[u];
-  // Numeric literal fallback, limited to the number syntax the rest of the
-  // assembler uses: decimal digits, or hex digits + H with a leading digit
-  // (0FFH / 1A90H / 100). parseInt(name, 16) stopped at the first invalid
-  // character, so a typo'd label like DONE1 silently became 0x0D.
-  let hm = u.match(/^([0-9][0-9A-F]*)H$/);
-  if (hm) return parseInt(hm[1], 16) & 0xFFFF;
-  if (/^[0-9]+$/.test(u)) return parseInt(u, 10) & 0xFFFF;
-  return null;
-}
-
-function resolveImm(s, defs, lbls, addr) {
-  if (!s) return 0;
-  s = s.trim().replace(/,$/, '');
-  if ((s.startsWith("'") && s.endsWith("'")) || (s.startsWith('"') && s.endsWith('"')))
-    return s.charCodeAt(1);
-  return parseNum(s, defs, lbls, addr) || 0;
-}
-
-function parseReg16(s) {
-  if (!s) return -1;
-  s = s.toUpperCase().replace(/,/g, '').trim();
-  return {'AX':0,'CX':1,'DX':2,'BX':3,'SP':4,'BP':5,'SI':6,'DI':7}[s] ?? -1;
-}
-function parseReg8(s) {
-  if (!s) return -1;
-  s = s.toUpperCase().replace(/,/g, '').trim();
-  return {'AL':0,'CL':1,'DL':2,'BL':3,'AH':4,'CH':5,'DH':6,'BH':7}[s] ?? -1;
-}
-
-// === OPERAND PARSING ===
-function parseOperand(s, defs, lbls, addr) {
-  if (!s) return null;
-  s = s.trim().replace(/,$/, '').trim();
-
-  if (/^['"][^'"]['"]$/.test(s)) return {type:'imm', val: s.charCodeAt(1)};
-
-  let r16 = parseReg16(s);
-  if (r16 !== -1) return {type:'reg16', reg:r16};
-  let r8 = parseReg8(s);
-  if (r8 !== -1) return {type:'reg8', reg:r8};
-  let sr = {'ES':0,'CS':1,'SS':2,'DS':3}[s.toUpperCase()];
-  if (sr !== undefined) return {type:'seg', reg:sr};
-
-  let wide = undefined;
-  let ms = s;
-  if (/^BYTE\s+PTR\s*/i.test(ms)) { wide = 0; ms = ms.replace(/^BYTE\s+PTR\s*/i, ''); }
-  if (/^WORD\s+PTR\s*/i.test(ms)) { wide = 1; ms = ms.replace(/^WORD\s+PTR\s*/i, ''); }
-
-  let segOvr = undefined;
-  let sm = ms.match(/^(CS|DS|SS|ES):\s*(.*)/i);
-  if (sm) { segOvr = {'ES':0,'CS':1,'SS':2,'DS':3}[sm[1].toUpperCase()]; ms = sm[2]; }
-
-  let bm = ms.match(/^\[(.+)\]$/);
-  if (bm) return parseMemExpr(bm[1], wide, segOvr, defs, lbls, addr);
-
-  if (segOvr !== undefined || wide !== undefined || /^\w+\[/i.test(ms)) {
-    let idxm = ms.match(/^(\w+)\[(.+)\]$/i);
-    if (idxm) {
-      let base = resolveLabel(idxm[1], defs, lbls);
-      if (base === null) return null;
-      return parseMemExpr(idxm[2] + '+' + base, wide, segOvr, defs, lbls, addr);
-    }
-    let val = parseNum(ms, defs, lbls, addr);
-    if (val !== null) return {type:'mem', mod:0, rm:6, disp:val, wide, segOvr};
-  }
-
-  if (/^OFFSET\s+/i.test(s)) {
-    let sym = s.replace(/^OFFSET\s+/i, '').trim();
-    let v = resolveLabel(sym, defs, lbls);
-    if (v !== null) return {type:'imm', val:v, wide:1};
-  }
-
-  let v = parseNum(s, defs, lbls, addr);
-  if (v !== null) return {type:'imm', val:v, wide: (v > 0xFF || v < -128) ? 1 : undefined};
-
-  return null;
-}
-
-function parseMemExpr(expr, wide, segOvr, defs, lbls, addr) {
-  expr = expr.trim();
-  let base = -1, idx = -1, disp = 0;
-  let parts = expr.split(/(?=[+-])/);
-  for (let p of parts) {
-    p = p.trim().replace(/^\+/, '');
-    let r = parseReg16(p);
-    if (r !== -1) {
-      if (r === 3 || r === 5) base = r;
-      else if (r === 6 || r === 7) idx = r;
-      else { if (base === -1) base = r; else idx = r; }
-    } else {
-      let v = parseNum(p, defs, lbls, addr);
-      if (v !== null) disp = (disp + v) & 0xFFFF;
+// IMUL reg16,r/m16,constant and IMUL reg16,constant (the same as
+// IMUL reg16,reg16,constant) are 80186 additions, 69 with a word or 6B with a
+// sign-extended byte, which the board's 80286 runs. IMUL reg16,r/m16 without a
+// constant is an 80386 instruction, so it is an error here.
+function assembleIMUL3(operands, defs, lbls, addr) {
+  let dst = parseOperand(operands[0], defs, lbls, addr);
+  if (!dst || dst.type !== 'reg16') return {err: 'IMUL with more than one operand starts with a 16-bit register'};
+  let src = dst;
+  if (operands.length === 3) src = parseOperand(operands[1], defs, lbls, addr);
+  else {
+    let second = parseOperand(operands[1], defs, lbls, addr);
+    if (!second || second.type !== 'imm') {
+      let a = operands[0].trim(), b = operands[1].trim();
+      return {err: `IMUL ${a},${b} is an 80386 instruction, which the board's 80286 does not have: multiply by a number (IMUL ${a},${b},10) or use IMUL ${b}`};
     }
   }
-
-  let rm = -1, mod = 0;
-  if (base === 3 && idx === 6) rm = 0;
-  else if (base === 3 && idx === 7) rm = 1;
-  else if (base === 5 && idx === 6) rm = 2;
-  else if (base === 5 && idx === 7) rm = 3;
-  else if (idx === 6 && base === -1) rm = 4;
-  else if (idx === 7 && base === -1) rm = 5;
-  else if (base === 5 && idx === -1) { rm = 6; mod = disp === 0 ? 1 : (disp >= -128 && disp <= 127 ? 1 : 2); }
-  else if (base === 3 && idx === -1) rm = 7;
-  else if (base === -1 && idx === -1) { rm = 6; mod = 0; }
-  else return null;
-
-  if (rm !== 6 || base !== -1) {
-    if (disp === 0 && rm !== 6) mod = 0;
-    else if (disp >= -128 && disp <= 127 && !(mod === 0 && rm === 6 && base === -1)) mod = 1;
-    else mod = 2;
-  }
-
-  return {type:'mem', mod, rm, disp, wide, segOvr};
+  if (!src || !(src.type === 'reg16' || (src.type === 'mem' && src.wide !== 0))) return {err: 'The second operand of IMUL is a 16-bit register or a word in memory'};
+  let imm = parseOperand(operands[operands.length - 1], defs, lbls, addr);
+  if (!imm || imm.type !== 'imm') return {err: 'The last operand of IMUL is a number'};
+  let v = checkFits(imm.raw, 16, 'Constant', imm.text);
+  let sv = (v & 0x8000) ? v - 0x10000 : v;
+  let small = sv >= -128 && sv <= 127;
+  let modrm = src.type === 'reg16' ? [0xC0 | (dst.reg << 3) | src.reg] : encodeModRM(dst.reg, src);
+  let pfx = src.type === 'mem' ? segPrefixBytes(src) : [];
+  return {bytes: [...pfx, small ? 0x6B : 0x69, ...modrm, ...(small ? [sv & 0xFF] : [v & 0xFF, (v >> 8) & 0xFF])]};
 }
 
 function segPrefixBytes(op) {
@@ -390,6 +329,9 @@ function encodeModRM(reg, op) {
 
 // === MOV ENCODING ===
 function assembleMOV(dst, src, defs, lbls, addr) {
+  if (dst.type === 'seg' && dst.reg === 1) return {err: 'MOV cannot load CS; the 80286 rejects it'};
+  checkSizes('MOV', dst, src);
+  checkImmFor(dst, src);
   if (dst.type === 'seg') {
     if (src.type === 'reg16') return {bytes: [0x8E, 0xC0 | (dst.reg << 3) | src.reg]};
     if (src.type === 'mem') { let modrm = encodeModRM(dst.reg, src); return {bytes: [...segPrefixBytes(src), 0x8E, ...modrm]}; }
@@ -439,6 +381,8 @@ function assembleMOV(dst, src, defs, lbls, addr) {
 
 // === ALU ENCODING ===
 function assembleALU(mn, grp, dst, src) {
+  checkSizes(mn, dst, src);
+  checkImmFor(dst, src);
   if ((dst.type === 'reg8' && dst.reg === 0 || dst.type === 'reg16' && dst.reg === 0) && src.type === 'imm') {
     let wide = dst.type === 'reg16' ? 1 : 0;
     let base = (grp << 3) | 4 | wide;
@@ -476,6 +420,8 @@ function assembleALU(mn, grp, dst, src) {
 
 // === TEST ENCODING ===
 function assembleTEST(dst, src) {
+  checkSizes('TEST', dst, src);
+  checkImmFor(dst, src);
   if ((dst.type==='reg8'&&dst.reg===0||dst.type==='reg16'&&dst.reg===0)&&src.type==='imm') {
     let wide=dst.type==='reg16'?1:0;
     if(wide)return{bytes:[0xA9,src.val&0xFF,(src.val>>8)&0xFF]};

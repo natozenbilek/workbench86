@@ -185,6 +185,11 @@
     "category": "demos"
   },
   {
+    "name": "Array sum",
+    "file": "demos/array-sum.asm",
+    "category": "demos"
+  },
+  {
     "name": "HW: LED Knight Rider",
     "file": "hardware/hw-led-knight-rider.asm",
     "category": "hardware"

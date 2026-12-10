@@ -8,6 +8,8 @@
 ; C4=900 E4=710 G#4=570 A4=535 B4=475 C5=450 D5=400 D#5=380 E5=360
 ;   C4 to C5 as in pa24-organ-keypad.asm, the others 900 x 262 / Hz
 ;   in steps of 5
+;   The names give the steps: at 8 MHz every note sounds about six
+;   semitones higher (the board's clock is not confirmed yet).
 ; Duration: s=sixteenth e=eighth q.=dotted quarter, R=rest
 ;   DI x SI = 40000 per sixteenth
 ; Two notes of the same pitch in a row have a 25 ms WTNMS pause between them.

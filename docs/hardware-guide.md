@@ -9,8 +9,8 @@ cabling, browser requirements, the first connection, what the terminal output
 means, and what to do when a step fails.
 
 For a step-by-step walkthrough with screenshots, see the How to use page,
-<https://natozenbilek.github.io/workbench86/howto/>, which the app header also
-links to (Turkish: add `?lang=tr`).
+<https://natozenbilek.github.io/workbench86/howto/>, which the app's ⋮ menu
+also links to (Turkish: add `?lang=tr`).
 
 Everything below was checked against the code in `app/serial/core.js`,
 `app/serial/upload.js`, `app/editor/features.js`, `core/cpu/core.js`,
@@ -109,9 +109,9 @@ Do not go past it.
 6. The **browser**, not the page, now shows its own port picker. Pick the port
    belonging to your adapter and grant permission. You are granting permission
    to exactly one port.
-7. On success the status bar logs `Board connected (9600 8N2)`, the dot beside the
-   button turns to its connected state, the button label changes to
-   **Disconnect**, and the terminal prints:
+7. On success the status bar logs `Board connected (9600 8N2)`, the dot at the
+   left of the status bar turns to its connected state, the button label changes to
+   **Disconnect**, and the terminal opens under the editor and prints:
    `Connected. Press PAT RESET, wait for "PAT:" prompt, then use buttons.`
    The debug panel locks at the same moment (see "Board mode" in section 4).
 8. Press the **PAT RESET** button on the board. The ROM monitor restarts and
@@ -142,10 +142,12 @@ which is why step 8 is a physical button press.
    editor at that moment, so the board gets exactly what you see; you do not need
    to press Assemble first. If the assembler reports an error, nothing is sent
    and the status bar shows `Error A02: Upload cancelled. Fix the assembler errors first:`
-   followed by the error. Upload works from an `.asm` tab only; for a C or other
-   language tab, use Translate to ASM first.
+   followed by how many errors there are and the first; the banner above the
+   editor and the terminal show all of them. The Problems tab under the editor
+   lists the errors; a click on one goes to its line. Upload works from an
+   `.asm` tab only; for a C or other language tab, use Translate to ASM first.
 4. While the upload runs, the button shows a counter such as `Uploading 31/142`,
-   then `Waiting for PAT:`, and the header pill shows **UPLOADING**. A second
+   then `Waiting for PAT:`, and the status bar pill shows **UPLOADING**. A second
    Upload, the terminal's **G**, **T** and **Send**, and **Simulate anyway** are
    refused until it ends. **Disconnect** stays available and stops the upload at
    once.
@@ -203,7 +205,7 @@ after `C` and `G` differ.
 | `TX: G 0080:0100` | Start execution at that address |
 | `=== SUCCESS ===` | The `PAT:` prompt returned within 8 seconds, so the program handed control back to the monitor (normally through `INT 28H` with `AH=4`, EXIT) |
 | `=== FAILED: the board reported ERROR 30 ... ===` | The monitor printed an `ERROR` line after `G`, for example `ERROR 30` and a register dump. The status bar repeats the line |
-| `--- Program is running on the board. Press PAT RESET before the next upload.` | No prompt within 8 seconds. **Expected** for any program ending in an endless loop (`JMP $`, machine code `EB FE`), which is how the LED examples keep their pattern lit. The header pill shows **BOARD RUNNING** and the page keeps listening |
+| `--- Program is running on the board. Press PAT RESET before the next upload.` | No prompt within 8 seconds. **Expected** for any program ending in an endless loop (`JMP $`, machine code `EB FE`), which is how the LED examples keep their pattern lit. The status bar pill shows **BOARD RUNNING** and the page keeps listening |
 | `[OK] Board is back at PAT: (the program returned, or PAT RESET was pressed).` | A `PAT:` arrived after that message. The board is ready for the next upload |
 
 Non-printable bytes are shown, not hidden. Characters 32 to 126 appear as text,
@@ -235,6 +237,17 @@ so treat it as a fixed part of that sequence rather than something to tune.
 
 ### The terminal controls
 
+The terminal sits under the editor, in a panel it shares with the Problems tab,
+the list of the errors found in the code. It opens when the board connects and
+closes on Disconnect; with Problems in front, Disconnect leaves the panel open on
+Problems. It opens by itself for every coded message (section 8) except U05,
+which follows your own Disconnect, and A02, which opens Problems instead: the
+assembler errors, one row each, and a click on a row goes to its line. The
+terminal button at the left of the status bar, beside the board dot, shows or
+hides it at any time; with Problems in front it brings the terminal forward. The
+log is kept while the terminal is hidden or behind Problems, and its tab then
+gets a dot when new text comes.
+
 | Control | Behaviour |
 |---|---|
 | Input box plus **Send** | Sends what you type followed by CR LF, one character every 2 ms |
@@ -249,7 +262,7 @@ their commands never mix with an upload on the line.
 
 While a board is connected, **the right-hand debug panel is locked. That is
 correct.** A banner reads **Board connected**, and Step, Run, Reset and the speed
-menu are disabled. The header pill shows **BOARD**, **UPLOADING** during an
+menu are disabled. The status bar pill shows **BOARD**, **UPLOADING** during an
 upload and **BOARD RUNNING** after a `G` until the board is back at `PAT:`. The
 program runs on the board's own CPU, and no register or memory state comes back
 over the link, so the panel cannot show it. The editor, Assemble and the Explorer
@@ -386,7 +399,7 @@ different problems: "my program is wrong" and "the link is wrong". If the probe
 works, the cable, the adapter, the monitor and the upload protocol are all fine,
 and you can go back to your own code with confidence.
 
-In this build the **Ports** dialog holds only the MUART register table with
+In this build the **Ports** tab of Settings holds only the MUART register table with
 **Read Current** and **Write**. Those buttons act on the simulator's port array,
 not on the board (there is no live port bridge; see section 9). The probe
 routines are loaded on the page but have no buttons, so run them from the
@@ -608,7 +621,7 @@ bytes).
 | U05 | The connection closed during the upload | Reconnect with Device, Upload again |
 | U06 | Another job (upload, G, T) is still running | Wait for it to finish |
 | U09 | Unexpected result | Copy the log and report it |
-| A01 | The active tab is not an `.asm` file | Translate to ASM, open the `.asm` tab |
+| A01 | The active tab is not an `.asm` file, or no file is open | Translate to ASM, open the `.asm` tab |
 | A02 | The code does not assemble; nothing was sent | Fix the assembler errors |
 | A03 | The program is empty | Write or open a program |
 | B01 | The board printed an `ERROR` line after `G`, for example `ERROR 30 : Invalid Opcode Exception` or `ERROR 33 : Uninitialized Interrupt Vector` | ERROR 30: check that `TX: C 0080:xxxx` matches your ORG and that interrupt vectors point at loaded code (section 6). ERROR 33: see the troubleshooting table |
@@ -651,7 +664,7 @@ Stated plainly, so you do not spend a lab session rediscovering them.
    the display, such as writing to `KYDBUF`, has not been confirmed.
 4. **No live per-port bridge.** The supported hardware path is program upload
    only: assemble, then Upload and Run. There is no mirroring of individual
-   `IN`/`OUT` operations to the board while the simulator runs. The Ports dialog
+   `IN`/`OUT` operations to the board while the simulator runs. The Ports tab
    reads and writes the simulator's port array, never the board.
 5. **The upload path of this build is verified offline only.** The April 2026
    build was seen working on a board with `C 0080:0100` and `G 0080:0100`.

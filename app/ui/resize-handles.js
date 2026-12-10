@@ -25,6 +25,8 @@
   function applyGrid(mn, left, editor, right) {
     mn.style.gridTemplateColumns =
       left + 'px 5px ' + editor + 'px 5px ' + right + 'px';
+    mn.style.setProperty('--rp-w', right + 'px');   // the debug panel's width while the files are hidden (utilities.css)
+    mn.style.setProperty('--lp-w', left + 'px');    // the files' width while the debug panel is hidden
   }
 
   function saveToStorage(left, editor, right) {
@@ -133,24 +135,34 @@
     handle.classList.add('dragging');
     document.body.classList.add('resizing');
 
+    // A hidden column's room is the editor's (utilities.css .lp-hidden, .rp-hidden),
+    // so the other edge can go into it, as far as leaves the hidden column and the
+    // editor their minimums for when it comes back. The two share what the edge
+    // took, as their widths were, so neither comes back squeezed.
+    var lpHidden = mn.classList.contains('lp-hidden');
+    var rpHidden = mn.classList.contains('rp-hidden');
+    function share(rest, a, b, minA) {   // a's part of rest, as a was to b
+      return Math.max(minA, Math.min(Math.round(rest * a / (a + b)), rest - MIN_EDITOR));
+    }
+
     function onMove(ev) {
       var dx = ev.clientX - startX;
-      var left, editor, right;
+      var left, editor, right, rest;
 
       if (which === 'h1') {
         // Moving left ↔ editor boundary
-        left   = Math.max(MIN_LEFT, origLeft + dx);
-        var maxLeft = origLeft + origEditor - MIN_EDITOR;
-        left   = Math.min(left, maxLeft);
-        editor = origEditor - (left - origLeft);
-        right  = origRight;
+        var room = rpHidden ? origEditor + origRight - MIN_RIGHT : origEditor;
+        left   = Math.max(MIN_LEFT, Math.min(origLeft + dx, origLeft + room - MIN_EDITOR));
+        rest   = origEditor + origRight - (left - origLeft);
+        right  = rpHidden ? share(rest, origRight, origEditor, MIN_RIGHT) : origRight;
+        editor = rest - right;
       } else {
         // Moving editor ↔ right boundary
-        left   = origLeft;
-        editor = Math.max(MIN_EDITOR, origEditor + dx);
-        var maxEditor = origEditor + origRight - MIN_RIGHT;
-        editor = Math.min(editor, maxEditor);
-        right  = origRight - (editor - origEditor);
+        var room2 = lpHidden ? origEditor + origLeft - MIN_LEFT : origEditor;
+        right  = Math.max(MIN_RIGHT, Math.min(origRight - dx, origRight + room2 - MIN_EDITOR));
+        rest   = origLeft + origEditor - (right - origRight);
+        left   = lpHidden ? share(rest, origLeft, origEditor, MIN_LEFT) : origLeft;
+        editor = rest - left;
       }
 
       applyGrid(mn, left, editor, right);

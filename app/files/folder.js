@@ -6,20 +6,33 @@
 // ============================================================
 
 // A file of the folder is in dynamicFiles with folder 'disk' and a `disk` record:
-//   name   its name in the folder. The key is the same name, unless the page already
-//          uses that one (a sample, a file kept in this browser); then it is folder/name.
+//   name   its path in the folder: odev1.asm, or lab3/odev1.asm in its folder lab3. The
+//          key is the same path, unless the page already uses that one (a sample, a file
+//          kept in this browser); then it is folder/path.
 //   text   the folder's copy when it was last read or written, with \n line ends; null
 //          while the folder does not have the file (new here, or deleted there while it
 //          had changes here)
 //   mtime, size   of that copy, so an unchanged file is not read again
 //   crlf, bom, enc   how the file is stored; a save keeps them
 //   rev    counts changes to the record, so app/files/save.js knows to write it
-// Edits stay in the page and in the database until Ctrl+S writes them to the folder.
-// Nothing else writes there, except Rename. Deleting a file there is left to the file
-// manager: this API has no recycle bin.
-const FD_TYPES = /\.(asm|inc|c|cpp|py|java|go|txt)$/i;   // what Open accepts
+// Edits stay in the page and in the database until Ctrl+S writes them to the folder,
+// making the file's folders if need be. Nothing else writes there, except Rename and a
+// move (the same file under a new path), and New folder, which makes an empty folder.
+// Deleting a file or a folder there, and renaming or moving a folder, is left to the
+// file manager: this API has no recycle bin.
+
+// The files Open, a bound folder and a zip take. The Open button's file picker
+// gets its list from here too, and .hex and .bin besides, which go to memory as
+// Import (app/main/editor.js), not to My files. A .md file opens read-only
+// (app/editor/mdview.js).
+const OPEN_TYPES = ['asm', 'inc', 'c', 'cpp', 'py', 'java', 'go', 'txt', 'md'];
+const FD_TYPES = new RegExp('\\.(' + OPEN_TYPES.join('|') + ')$', 'i');
+if (document.getElementById('openFile')) document.getElementById('openFile').accept = OPEN_TYPES.concat(['hex', 'bin']).map(t => '.' + t).join(',');
 const FD_MAX_SIZE = 1024 * 1024;
 const FD_MAX_FILES = 300;
+const FD_MAX_DEPTH = 4;      // folders inside the folder that are read (app/files/folder-io.js)
+const FD_MAX_DIRS = 200;
+const FD_MAX_SCAN = 3000;    // entries of every kind looked at in one reading
 const FD_BROWSER = 'In this browser';   // where My files of this browser show meanwhile
 
 let fdDir = null;                  // the folder's handle while My files shows it
@@ -27,6 +40,7 @@ let fdState = 'off';               // 'ready', 'locked' (permission to ask again
 let fdQueue = Promise.resolve();   // reads and writes of the folder run one at a time
 let fdSyncQueued = false, fdPicking = false;
 let fdTold = new Set();            // changes in both places already reported (name@date)
+let fdDirs = new Set();            // the folder's folders, empty ones too (paths)
 let fdCp1254 = null;
 
 FB_ICONS.folderLink = '<path d="M1.5 3.5h4.5l1.5 1.5h7v8.5h-13z" fill="none" stroke="currentColor"/><path d="M5 9.5h5.5M8.5 7.5l2 2-2 2" fill="none" stroke="currentColor"/>';
@@ -42,7 +56,7 @@ function folderEntry(key) { return key ? dynamicFiles.find(f => f.disk && f.name
 function isFolderFile(key) { return !!folderEntry(key); }
 function folderOnDisk(key) { let f = folderEntry(key); return !!fdDir && !!f && f.disk.text !== null; }
 // A file of the folder is named so, whatever its key. Windows and macOS ignore case.
-function folderHas(name) { return dynamicFiles.some(f => f.disk && f.disk.name.toLowerCase() === name.toLowerCase()); }
+function folderHas(name) { return dynamicFiles.some(f => f.disk && pathSame(f.disk.name, name)); }
 
 // The text here differs from the folder's copy: the dot on its tab and its row.
 function folderUnsaved(key) {
@@ -82,18 +96,12 @@ function fdKey(name, self) {
   return taken(name) ? uniqueName(fdDir.name + '/' + name, taken) : name;
 }
 
-function fdRekey(f, key) {
-  let old = f.name;
-  if (key === old) return;
-  f.name = key;
-  openTabs.forEach(t => { if (t.key === old) t.key = key; });
-  if (activeTabKey === old) activeTabKey = key;
-}
+function fdRekey(f, key) { fileRekey(f, key); }   // app/files/dirs.js
 
 // Back to a file kept in this browser, under its own name (-2, -3 ... if that is taken).
 function fdToBrowser(f) {
   dynamicFiles = dynamicFiles.filter(x => x !== f);
-  let key = uniqueName(f.disk.name);
+  let key = uniqueName(f.disk.name, n => nameTaken(n) || nameClash('local', n));   // in any case, and not a folder's name
   f.folder = 'local';
   delete f.disk;
   dynamicFiles.push(f);
@@ -132,6 +140,7 @@ async function folderPick() {
   } finally { fdPicking = false; }
   if (fdDir) return;
   fdDir = dir;
+  fdDirs = new Set();
   fdState = (await fdPermission(false)) ? 'ready' : 'locked';
   fdStoreHandle();
   buildExDropdown();
@@ -163,12 +172,17 @@ async function folderDisconnect() {
   let msg = 'Stop using the folder ' + name + '?\nThe folder and its files stay as they are. My files shows the files kept in this browser again.';
   if (keep.length) msg += reach
     ? '\n\nNot saved in the folder: ' + keep.map(f => f.disk.name).join(', ') + '. They stay in My files, in this browser.'
-    : '\n\nThe folder cannot be reached now, so its ' + keep.length + ' file(s) stay in My files, in this browser.';
+    : '\n\nThe folder cannot be reached now, so its ' + (keep.length === 1 ? 'file stays' : keep.length + ' files stay') + ' in My files, in this browser.';
   if (!confirm(msg)) return;
-  files.forEach(f => { if (!keep.includes(f)) closeTab(f.name); });   // the folder has their text
+  files.forEach(f => {
+    if (keep.includes(f)) return;
+    closeTab(f.name);
+    if (typeof bpLetGo === 'function') bpLetGo(f.name);   // its breakpoints stay stored for the folder (app/main/editor.js)
+    fileKeyForget(f.name);   // the folder has their text
+  });
   dynamicFiles = dynamicFiles.filter(f => !f.disk || keep.includes(f));
   keep.forEach(fdToBrowser);
-  fdDir = null; fdState = 'off';
+  fdDir = null; fdState = 'off'; fdDirs = new Set();
   fdStoreHandle();
   buildExDropdown(); renderTabs();
   if (activeTabKey && typeof updateBreadcrumb === 'function') updateBreadcrumb(activeTabKey);
@@ -280,6 +294,6 @@ function folderMenuItems(addItem) {
     else addItem('Read the folder ' + fdDir.name + ' again', folderRefresh);
     addItem('Stop using the folder ' + fdDir.name, folderDisconnect);
   } else if (folderCanBind()) {
-    addItem('Use a folder on this computer...', folderPick);
+    addItem('Use a folder on this computer…', folderPick);
   }
 }

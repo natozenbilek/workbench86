@@ -59,22 +59,39 @@ const TIMER_CYCLES_PER_TICK = 50;
 // Interrupt system
 let irqPending=0, irqMask=0xFF;
 
-// Keyboard input queue
-// keypress takes printable characters only. Enter also fires keypress, with e.key
-// "Enter"; it is queued as 0DH by the keydown handler below, so taking the first
-// letter here would add a stray 'E' (45H) after it.
+// Keyboard input queue: the keys a program reads with GETIN. One rule for every
+// way a key typed on the page gets here (keypress and keydown below, the clock
+// list in app/render/core.js), as README says:
+// - a printable ASCII character, 20H to 7EH, as its code, and Enter as 0DH.
+//   Nothing else: no control character (Safari on a Mac can name Shift+F10
+//   "\u0010"), no DEL, no letter outside ASCII (the low byte of ı was 31H, the
+//   digit 1, and of ğ 1FH);
+// - nothing with Ctrl or Cmd held: Ctrl+Enter is Assemble. AltGr, which Windows
+//   reports as Ctrl with Alt, types its character (@ on a Turkish keyboard);
+// - nothing while the focus is in the editor, a text box or the speed list, or a
+//   menu or a dialog is open: the key is theirs (the clock list gives its letters
+//   to the program, app/render/core.js);
+// - ? while a program runs; with none running it opens the shortcut list
+//   (app/main/editor.js), which takes its keypress away.
+// Enter also fires keypress, with e.key "Enter"; it is queued by keydown alone.
 let keyQueue = [];
+function keyQueueSkips() {
+  let a = document.activeElement;
+  if (a && (a.id === 'ed' || a.id === 'spd' || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return true;
+  return !!document.querySelector('.ctx-menu, #overflowMenu.open, .exp-ov:not([hidden]), .guide-ov:not([hidden])');
+}
+// The code a key event puts in the queue, or -1 for none.
+function keyQueueCode(e) {
+  if (!e.key || e.metaKey || (e.ctrlKey && !e.altKey) || keyQueueSkips()) return -1;
+  if (e.key === 'Enter') return e.altKey ? -1 : 0x0D;
+  return e.key.length === 1 && e.key >= ' ' && e.key <= '~' ? e.key.charCodeAt(0) : -1;
+}
 document.addEventListener('keypress', function(e) {
-  if (document.activeElement && document.activeElement.id === 'ed') return;
-  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-  if (!e.key || e.key.length !== 1) return;
-  keyQueue.push(e.key.charCodeAt(0) & 0xFF);
+  let c = keyQueueCode(e);
+  if (c >= 0 && e.key !== 'Enter') keyQueue.push(c);
 });
 document.addEventListener('keydown', function(e) {
-  if (document.activeElement && document.activeElement.id === 'ed') return;
-  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-  if (e.key === 'Escape' || e.key === 'F1' || e.key === 'F2') return;
-  if (e.key === 'Enter') keyQueue.push(0x0D);
+  if (e.key === 'Enter' && keyQueueCode(e) >= 0) keyQueue.push(0x0D);
 });
 
 // Audio context for piezo
@@ -94,6 +111,13 @@ function stopPiezo(){
   if(piezoOsc){try{piezoOsc.stop()}catch(e){}piezoOsc=null}
 }
 
+// A new program (Assemble, Import, Reset: resetCpu286, core/cpu/core.js) starts
+// with Timer 1 stopped and no interrupt request, as the ports it reads, cleared
+// with it, say. Before, the last program's timer went on and its request stayed
+// pending: UIRQEN read 00H, yet a STI took that request at once and a HLT woke
+// and ran on into the bytes after it.
+function timerFresh286() { timerValue = 0; timerReload = 0; timerCount = 0; timerEnabled = 0; irqPending = 0; }
+
 // === TIMER TICK ===
 function timerTick() {
   if (!(timerEnabled & 1)) return;
@@ -106,6 +130,19 @@ function timerTick() {
       irqPending |= IRQ_IR2;
     }
   }
+}
+
+// The interrupt a request bit goes to, and whether a pending request has a
+// vector: then checkInterrupts takes it before the next instruction (with IF
+// set). HLT waits only for such a request (core/cpu/exec.js).
+function irqIntNum(i) { return i === 0 ? INT_VEC_IR0 : i === 1 ? INT_VEC_IR1 : i === 2 ? INT_VEC_IR2 : INT_VEC_IR0 + i; }
+function irqTakeable() {
+  for (let i = 0; i < 8; i++) {
+    if (!((irqPending >> i) & 1)) continue;
+    let v = irqIntNum(i) * 4;
+    if (mem[v] | mem[v + 1] | mem[v + 2] | mem[v + 3]) return true;
+  }
+  return false;
 }
 
 // === CHECK PENDING INTERRUPTS ===

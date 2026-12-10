@@ -1,0 +1,13 @@
+core/cpu/core.js
+core/cpu/decode.js
+core/cpu/alu.js
+core/io/state.js
+core/io/ports.js
+core/cpu/int28.js
+core/cpu/exec.js
+core/assembler/expr.js
+core/assembler/operands.js
+core/assembler/parser.js
+core/assembler/encoder.js
+core/cpu/timing.js
+core/cpu/warnings.js

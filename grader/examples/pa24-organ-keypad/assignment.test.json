@@ -1,0 +1,36 @@
+{
+  "format": "workbench86-test/1",
+  "title": "PA24: An organ on the keypad",
+  "solution": "../../../examples/assignments/pa24-organ-keypad.asm",
+  "_time": "Over the eight keys, half periods run from 0.68 to 1.35 ms. In this test a note sounds only for keys 3 (E4, about 1.07 ms) and 7 (B4, about 0.71 ms); the test also presses 9 (no note) and 0 (stop). Against the solution's, a half period is allowed a 5% error plus 0.005 ms (floor); 5% is under one semitone step (about 6%). A key is answered in time if the line first moves no more than 20 ms (react) after it.",
+  "time": {
+    "until": 400,
+    "tolerance": 5,
+    "floor": 0.005,
+    "react": 20
+  },
+  "inputs": [],
+  "outputs": [
+    { "name": "piezo", "lines": "90H", "mask": "20H" }
+  ],
+  "cases": [
+    {
+      "name": "a key it ignores, then 3 (E), then 0",
+      "events": [
+        { "at": 1, "key": "9" },
+        { "at": 3, "key": "3" },
+        { "at": 200, "key": "0" }
+      ]
+    },
+    {
+      "name": "7 (B), then 0",
+      "events": [
+        { "at": 2, "key": "7" },
+        { "at": 190, "key": "0" }
+      ]
+    }
+  ],
+  "random": {
+    "trials": 0
+  }
+}

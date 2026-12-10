@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- Content Security Policy: everything comes from this site. Inline scripts stay
+     allowed for now (index.html still has onclick= handlers); fetches, images, frames,
+     plugins, <base> and form posts to other hosts are blocked. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>workbench86</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -12,56 +16,48 @@
 <meta property="og:url" content="https://natozenbilek.github.io/workbench86/">
 <meta property="og:image" content="https://natozenbilek.github.io/workbench86/docs/screenshots/overview.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles/variables.css?v=4">
-<link rel="stylesheet" href="styles/base.css?v=4">
-<link rel="stylesheet" href="styles/editor.css?v=4">
-<link rel="stylesheet" href="styles/panels.css?v=4">
-<link rel="stylesheet" href="styles/modals.css?v=4">
-<link rel="stylesheet" href="styles/terminal.css?v=4">
-<link rel="stylesheet" href="styles/utilities.css?v=4">
+<link rel="stylesheet" href="fonts/fonts.css?v=5">
+<link rel="stylesheet" href="styles/variables.css?v=5">
+<link rel="stylesheet" href="styles/base.css?v=5">
+<link rel="stylesheet" href="styles/editor.css?v=5">
+<link rel="stylesheet" href="styles/panels.css?v=5">
+<link rel="stylesheet" href="styles/modals.css?v=5">
+<link rel="stylesheet" href="styles/terminal.css?v=5">
+<link rel="stylesheet" href="styles/utilities.css?v=5">
 </head>
 <body>
 <header class="hd" role="banner">
+  <button type="button" class="b hd-files" id="filesBtn" onclick="toggleExplorer()" aria-label="Hide the files" data-tip="Hide or show the files (Alt+1 shows them)"><span data-icon="sidebar"></span></button>
   <h1>work<b>bench</b>86</h1>
   <nav class="hd-r" aria-label="Main actions">
     <button class="b b-upload" id="uploadBtn" onclick="uploadProgram()" data-tip="Upload and run on physical device">Upload and Run</button>
-    <span class="pill p-rdy" id="st" role="status">READY</span>
+    <button class="b b-serial" id="serialBtn" onclick="serialConnect()" data-tip="Connect, then PAT RESET > Assemble > Upload and Run">Device</button>
     <div class="sep"></div>
-    <span class="serial-dot" id="serialDot"></span>
-    <button class="b b-serial" id="serialBtn" onclick="serialConnect()" data-tip="USB serial connection">Device</button>
-    <div class="sep"></div>
-    <button class="b b-out" id="themeBtn" onclick="toggleTheme()" data-tip="Toggle light/dark theme">Dark</button>
-    <span class="hd-overflow-group">
-      <button class="b b-out" onclick="openPorts()" data-tip="MUART Port Settings">Ports</button>
-      <button class="b b-out" onclick="openExport()" data-tip="Export/Import hex">Export</button>
-      <button class="b b-out" onclick="openGuide()" data-tip="ISA Reference (F1)">Guide</button>
-      <a href="howto/" class="b b-out hd-home-link" data-tip="Step by step guide">How to use</a>
-    </span>
+    <button class="b b-out hd-settings" onclick="openSettings286()" data-tip="Theme, view, ports, export and import">Settings</button>
     <span class="hd-overflow">
-      <button class="b b-out hd-overflow-btn" onclick="toggleOverflowMenu()" data-tip="More actions" aria-label="More actions">&#8942;</button>
+      <button class="b b-out hd-overflow-btn" onclick="toggleOverflowMenu()" data-tip="How to use, Guide, theme, source code" aria-label="More actions">&#8942;</button>
       <div class="hd-overflow-menu" id="overflowMenu">
         <a href="howto/" class="b hd-home-link">How to use</a>
-        <button class="b" onclick="openPorts();toggleOverflowMenu()">Ports</button>
-        <button class="b" onclick="openExport();toggleOverflowMenu()">Export / Import</button>
-        <button class="b" onclick="openGuide();toggleOverflowMenu()">ISA Guide</button>
+        <button class="b" onclick="openGuide();toggleOverflowMenu()">ISA Guide <span class="menu-key">F1</span></button>
+        <button class="b" id="themeBtn" onclick="toggleTheme();toggleOverflowMenu();document.querySelector('.hd-overflow-btn').focus()">Theme: Dark</button>
+        <a href="https://github.com/natozenbilek/workbench86" class="b" target="_blank" rel="noopener noreferrer" onclick="toggleOverflowMenu();document.querySelector('.hd-overflow-btn').focus()">Source code (AGPL)</a>
       </div>
     </span>
     <a href="../index.html" class="b hd-home-link" data-tip="Back to main site">natozenbilek</a>
   </nav>
+  <button type="button" class="b hd-debug" id="debugBtn" onclick="toggleDebugPanel()" aria-label="Hide the debug panel" aria-controls="rp" data-tip="Hide or show the debug panel (Alt+3 shows it)"><span data-icon="sidebarRight"></span></button>
 </header>
-<div class="mn" role="main">
+<!-- Not a landmark: the editor is the main one (app/ui/keyboard-nav.js), beside the files and the debug panel -->
+<div class="mn">
   <!-- LEFT PANEL: FILE BROWSER -->
   <aside class="lp" role="navigation" aria-label="File browser">
     <div class="file-browser">
       <div class="file-browser-hd">Explorer</div>
       <div class="fb-toolbar" role="toolbar" aria-label="File actions">
-        <button type="button" class="fb-tool" onclick="newEmptyFile()" title="Create a new .asm file in My files"><span data-icon="newFile"></span>New</button>
+        <button type="button" class="fb-tool" onclick="newEmptyFile()" title="Create a new file in My files (.asm when the name has no extension)"><span data-icon="newFile"></span>New</button>
         <button type="button" class="fb-tool" onclick="document.getElementById('openFile').click()" title="Open a file from this computer"><span data-icon="folderOpen"></span>Open</button>
         <button type="button" class="fb-tool" id="fbDownloadBtn" onclick="downloadCurrent()" title="Download the open file to this computer (Ctrl+S)" disabled><span data-icon="download"></span>Download</button>
-        <input type="file" id="openFile" accept=".asm,.inc,.c,.cpp,.py,.java,.go,.txt" hidden onchange="openLocalFile(this)">
+        <input type="file" id="openFile" hidden onchange="openLocalFile(this)">
         <input type="file" id="openZip" accept=".zip" hidden onchange="loadZipFile(this)">
       </div>
       <div class="fb-tree" id="fbTree" role="tree" aria-label="Files"></div>
@@ -74,10 +70,25 @@
       <div class="tab-bar" id="tabBar" role="tablist"></div>
     </div>
     <div class="breadcrumb" id="breadcrumb" hidden aria-label="File path"></div>
-    <div class="error-banner" id="errorBanner" hidden role="alert">
-      <span id="errorMsg"></span>
-      <span class="error-banner-close" onclick="document.getElementById('errorBanner').hidden=true" aria-label="Dismiss">&times;</span>
+    <!-- A new version: where the one before it still is (versionNote, app/serial/core.js).
+         Closed with the button, it stays closed in this browser until the next version. -->
+    <div class="import-note" id="versionNote" hidden>
+      <span id="versionNoteMsg"></span>
+      <button type="button" class="error-banner-close" onclick="versionNoteClose()" aria-label="Dismiss the new version note">&times;</button>
     </div>
+    <div class="error-banner" id="errorBanner" hidden>
+      <span id="errorMsg" tabindex="-1" role="region" aria-label="Errors"></span>
+      <button type="button" class="error-banner-close" onclick="errorBannerClose()" aria-label="Dismiss the errors">&times;</button>
+    </div>
+    <span class="sr-only" id="errorSay" role="status"></span>
+    <!-- While an imported program is in memory (app/main/editor.js, importNote).
+         Not a live region: the status bar (#log) says the Import to a screen
+         reader, and #importSay, not seen, the rest of the note. -->
+    <div class="import-note" id="importNote" hidden>
+      <span id="importNoteMsg"></span>
+      <button type="button" class="error-banner-close" onclick="document.getElementById('importNote').hidden=true" aria-label="Dismiss the import note">&times;</button>
+    </div>
+    <div class="sr-only" id="importSay" aria-live="polite"></div>
     <div class="ew">
       <div class="ln" id="lns" aria-hidden="true"></div>
       <div class="ed-wrap">
@@ -101,16 +112,27 @@
         </div>
       </div>
     </div>
-    <!-- Terminal (always open) -->
-    <div class="term open" id="termPanel">
-      <div class="term-pane" id="termSerial">
-        <div class="term-serial-ctrls">
+    <!-- The panel under the editor, with two tabs (app/panels/bottom.js). Terminal:
+         shown while a board is connected and on every coded message but A02
+         (app/serial/core.js); the terminal button in the status bar shows or hides it.
+         Problems: the errors the button at the right of the tabs counts, or those of
+         the last Assemble where the check does not run; that button opens it, and A02. -->
+    <div class="term" id="termPanel" hidden>
+      <div class="term-hd">
+        <div class="term-tabs" role="tablist" aria-label="Panel under the editor">
+          <button type="button" class="term-tab active" role="tab" id="termTabTerminal" data-term-tab="terminal" aria-selected="true" aria-controls="termSerial">Terminal</button>
+          <button type="button" class="term-tab" role="tab" id="termTabProblems" data-term-tab="problems" aria-selected="false" aria-controls="termProblems" tabindex="-1">Problems</button>
+        </div>
+        <div class="term-serial-ctrls" id="termSerialCtrls">
           <span class="serial-dot-sm" id="serialDot2"></span>
           <button class="b" onclick="sendGo()">G</button>
           <button class="b" onclick="sendTrace()">T</button>
           <span class="flex-spacer"></span>
           <button class="b" onclick="copySerialLog()">Copy</button>
         </div>
+        <button type="button" class="term-close" onclick="setTermPanelShown286(false)" aria-label="Hide the panel" data-tip="Hide the panel">&times;</button>
+      </div>
+      <div class="term-pane" id="termSerial" role="tabpanel" aria-labelledby="termTabTerminal">
         <div class="term-output" id="serialLog">Connect > PAT RESET > Assemble > Upload &amp; Run</div>
         <div class="term-input-row">
           <span class="term-prompt">&gt;</span>
@@ -118,39 +140,52 @@
           <button class="b" onclick="serialTermSend()">Send</button>
         </div>
       </div>
+      <div class="term-pane" id="termProblems" role="tabpanel" aria-labelledby="termTabProblems" hidden>
+        <p class="prob-note" id="probNote" hidden></p>
+        <ul class="prob-list" id="probList" role="list" hidden></ul>
+        <p class="prob-empty" id="probEmpty"></p>
+      </div>
     </div>
     <div class="status-bar" role="contentinfo">
+      <div class="sb-state">
+        <span class="pill p-rdy" id="st" role="status">READY</span>
+        <span class="serial-dot" id="serialDot" title="Board connection"></span>
+        <button type="button" class="sb-term" id="termBtn" onclick="toggleTerminal286()" aria-controls="termSerial" aria-expanded="false" aria-label="Show the terminal" data-tip="Terminal (opens by itself when the board connects)"><span data-icon="terminal"></span></button>
+      </div>
       <div class="sb-left">
-        <span class="sb-item sb-log" id="log">Ready.</span>
+        <span class="sb-item sb-log" id="log" role="status" aria-live="polite" aria-atomic="true">Ready.</span>
       </div>
       <div class="sb-right">
         <span class="sb-item" id="sbPos">Ln 1, Col 1</span>
         <span class="sb-item" id="sbFileType">ASM</span>
-        <span class="sb-item sb-clickable" onclick="openGuide()" data-tip="Ctrl+Shift+P">workbench86</span>
+        <button type="button" class="sb-item sb-clickable sb-brand" onclick="openGuide()" data-tip="ISA Guide (F1)">workbench86</button>
       </div>
     </div>
   </section>
 
   <!-- RIGHT PANEL -->
-  <aside class="rp" role="complementary" aria-label="Debug panel">
-    <div class="sim-bar">
-      <div class="sim-ctrls">
-        <button class="b bp" id="asmBtn" onclick="assembleWithLoading()" data-tip="Assemble (Ctrl+Enter)">&#9654; Assemble</button>
-        <div class="sep"></div>
-        <button class="b b-out" id="stepBackBtn" onclick="doStepBack()" data-tip="Step back (undo one instruction)" aria-label="Step back">&#8592;</button>
-        <button class="b b-out" id="stepBtn" onclick="doStep()" data-tip="Execute one instruction">Step</button>
-        <button class="b b-out" id="stepFwdBtn" onclick="doStepForward()" data-tip="Redo a step undone with Back" aria-label="Fwd, redo step">&#8594;</button>
-        <button class="b bg" id="runBtn" onclick="doToggleRun()" data-tip="Run/Pause">Run</button>
-        <button class="b b-out" id="simResetBtn" onclick="doReset()" data-tip="Reset CPU">Reset</button>
+  <aside class="rp" id="rp" role="complementary" aria-label="Debug panel">
+    <!-- The run bar and the lock banner stay at the top while the cards scroll (styles/panels.css) -->
+    <div class="rp-top" id="rpTop">
+      <div class="sim-bar">
+        <div class="sim-ctrls">
+          <button class="b bp" id="asmBtn" onclick="assembleWithLoading()" data-tip="Assemble (Ctrl+Enter)">&#9654; Assemble</button>
+          <div class="sep"></div>
+          <button class="b b-out" id="stepBackBtn" onclick="doStepBack()" data-tip="Undo the last Step or Run" aria-label="Step back">&#8592;</button>
+          <button class="b b-out" id="stepBtn" onclick="doStep()" data-tip="Execute one instruction">Step</button>
+          <button class="b b-out" id="stepFwdBtn" onclick="doStepForward()" data-tip="Redo a step undone with Back" aria-label="Fwd, redo step">&#8594;</button>
+          <button class="b bg" id="runBtn" onclick="doToggleRun()" data-tip="Run/Pause">Run</button>
+          <button class="b b-out" id="simResetBtn" onclick="doReset()" data-tip="Reset CPU">Reset</button>
+        </div>
+        <select id="spd" autocomplete="off" onchange="updSpd()" aria-label="Execution speed">
+          <option value="5">5 Hz</option><option value="20" selected>20 Hz</option>
+          <option value="100">100 Hz</option><option value="500">500 Hz</option><option value="9999">Max</option>
+        </select>
       </div>
-      <select id="spd" onchange="updSpd()" aria-label="Execution speed">
-        <option value="5">5 Hz</option><option value="20" selected>20 Hz</option>
-        <option value="100">100 Hz</option><option value="500">500 Hz</option><option value="9999">Max</option>
-      </select>
-    </div>
-    <div class="sim-lock-banner" id="simLockBanner" role="status" aria-live="polite" hidden>
-      <span><b>Board connected.</b> Your program runs on the board, not in this panel. The simulator is paused and does not show the board's registers or memory.</span>
-      <button class="b" onclick="simulateAnyway()">Simulate anyway</button>
+      <div class="sim-lock-banner" id="simLockBanner" role="status" aria-live="polite" hidden>
+        <span><b>Board connected.</b> Your program runs on the board, not in this panel. The simulator is paused and does not show the board's registers or memory.</span>
+        <button class="b" onclick="simulateAnyway()">Simulate anyway</button>
+      </div>
     </div>
     <div class="ci" id="rpContent"></div>
   </aside>
@@ -158,24 +193,40 @@
 <!-- hidden select for backward compat -->
 <select id="ex" style="display:none"></select>
 
-<!-- Export Modal -->
-<div id="expOv" class="exp-ov" hidden role="dialog" aria-label="Export/Import">
-  <div class="exp-pan">
-    <div class="exp-hd"><h3>Export / Import</h3><button class="b" onclick="closeExport()">Close</button></div>
+<!-- Settings: General and View are drawn by app/panels/settings.js, Ports by
+     app/editor/features.js; Export / Import is here (app/main/editor.js) -->
+<div id="setOv" class="exp-ov" hidden role="dialog" aria-label="Settings">
+  <div class="exp-pan set-pan">
+    <div class="exp-hd"><h3>Settings</h3><button class="b" data-set="close">Close</button></div>
+    <div class="set-tabs" role="tablist" aria-label="Settings">
+      <button type="button" class="set-tab" role="tab" data-tab="general" data-set="tab-general" data-label="General">General</button>
+      <button type="button" class="set-tab" role="tab" data-tab="view" data-set="tab-view" data-label="View">View</button>
+      <button type="button" class="set-tab" role="tab" data-tab="ports" data-set="tab-ports" data-label="Ports">Ports</button>
+      <button type="button" class="set-tab" role="tab" data-tab="export" data-set="tab-export" data-label="Export / Import">Export / Import</button>
+    </div>
+    <div class="exp-body set-pane" data-pane="general" id="setGeneral" role="tabpanel"></div>
+    <div class="exp-body set-pane" data-pane="view" id="setView" role="tabpanel" hidden></div>
+    <div class="set-pane" data-pane="ports" role="tabpanel" hidden>
+      <div class="exp-body" id="setPorts"></div>
+      <div class="exp-foot" id="setPortsFoot"><button class="b" onclick="readPortValues()">Read Current</button><button class="b b-blu" onclick="writePortValues()">Write</button></div>
+    </div>
+    <div class="set-pane" data-pane="export" role="tabpanel" hidden>
     <div class="exp-body">
-      <div class="exp-sub">Assembled hex dump:</div>
+      <div class="exp-sub" id="expHead">Hex dump of the assembled program, code and data:</div>
       <pre class="exp-out" id="expOut">No program assembled.</pre>
-      <div class="exp-sub">Import hex (paste or load file):</div>
+      <div class="exp-sub">Import (paste Export's text or Intel HEX, or load a .hex, .txt or .bin file):</div>
       <textarea id="hexIn" class="exp-in" spellcheck="false" placeholder="0300: B0 80 2A 06 00 10 ..." aria-label="Hex input"></textarea>
       <div class="hex-import-actions">
         <button class="b" onclick="loadHexImport()">Load Hex</button>
         <input type="file" id="hexFile" accept=".hex,.txt,.bin" style="display:none" onchange="loadHexFile(this)">
-        <button class="b" onclick="document.getElementById('hexFile').click()">Browse...</button>
+        <button class="b" onclick="document.getElementById('hexFile').click()">Browse…</button>
+        <span id="hexMsg" class="hex-msg" role="alert" hidden></span>
       </div>
     </div>
     <div class="exp-foot">
-      <button class="b b-blu" onclick="copyExport()">Copy</button>
       <button class="b" onclick="dlExport()">Download</button>
+      <button class="b b-blu" onclick="copyExport()">Copy</button>
+    </div>
     </div>
   </div>
 </div>
@@ -192,49 +243,68 @@
   </div>
 </div>
 
-<!-- Ports Modal (generated by app/editor.js) -->
-<div id="portsOv" class="exp-ov" hidden role="dialog" aria-label="Port settings"></div>
 
 <!-- Core -->
-<script src="core/cpu/core.js?v=4"></script>
-<script src="core/cpu/int28.js?v=4"></script>
-<script src="core/cpu/decode.js?v=4"></script>
-<script src="core/cpu/alu.js?v=4"></script>
-<script src="core/cpu/exec.js?v=4"></script>
-<script src="core/assembler/parser.js?v=4"></script>
-<script src="core/assembler/encoder.js?v=4"></script>
-<script src="core/io/state.js?v=4"></script>
-<script src="core/io/ports.js?v=4"></script>
-<script src="core/transpiler/compiler.js?v=4"></script>
-<script src="core/transpiler/bridge.js?v=4"></script>
+<script src="core/cpu/core.js?v=5"></script>
+<script src="core/cpu/int28.js?v=5"></script>
+<script src="core/cpu/decode.js?v=5"></script>
+<script src="core/cpu/alu.js?v=5"></script>
+<script src="core/cpu/exec.js?v=5"></script>
+<script src="core/assembler/expr.js?v=5"></script>
+<script src="core/assembler/operands.js?v=5"></script>
+<script src="core/assembler/parser.js?v=5"></script>
+<script src="core/assembler/encoder.js?v=5"></script>
+<script src="core/io/state.js?v=5"></script>
+<script src="core/io/ports.js?v=5"></script>
+<script src="core/cpu/timing.js?v=5"></script>
+<script src="core/cpu/warnings.js?v=5"></script>
+<script src="core/transpiler/compiler.js?v=5"></script>
+<script src="core/transpiler/bridge.js?v=5"></script>
 <!-- App -->
-<script src="app/examples.js?v=4"></script>
-<script src="app/files/core.js?v=4"></script>
-<script src="app/files/tree.js?v=4"></script>
-<script src="app/files/store.js?v=4"></script>
-<script src="app/files/save.js?v=4"></script>
-<script src="app/files/sync.js?v=4"></script>
-<script src="app/files/folder.js?v=4"></script>
-<script src="app/files/folder-io.js?v=4"></script>
-<script src="app/files/zip.js?v=4"></script>
-<script src="app/guide/data.js?v=4"></script>
-<script src="app/guide/ui.js?v=4"></script>
-<script src="app/serial/core.js?v=4"></script>
-<script src="app/serial/upload.js?v=4"></script>
-<script src="app/highlighter/constants.js?v=4"></script>
-<script src="app/highlighter/render.js?v=4"></script>
-<script src="app/panels/layout.js?v=4"></script>
-<script src="app/panels/display.js?v=4"></script>
-<script src="app/render/core.js?v=4"></script>
-<script src="app/render/io.js?v=4"></script>
-<script src="app/main/sim.js?v=4"></script>
-<script src="app/main/editor.js?v=4"></script>
-<script src="app/editor/tooltips.js?v=4"></script>
-<script src="app/editor/features.js?v=4"></script>
+<script src="app/examples.js?v=5"></script>
+<script src="app/files/paths.js?v=5"></script>
+<script src="app/files/core.js?v=5"></script>
+<script src="app/files/tree.js?v=5"></script>
+<script src="app/files/store.js?v=5"></script>
+<script src="app/files/save.js?v=5"></script>
+<script src="app/files/sync.js?v=5"></script>
+<script src="app/files/folder.js?v=5"></script>
+<script src="app/files/folder-io.js?v=5"></script>
+<script src="app/files/zip.js?v=5"></script>
+<script src="app/files/dirs.js?v=5"></script>
+<script src="app/files/drag.js?v=5"></script>
+<script src="app/guide/data.js?v=5"></script>
+<script src="app/guide/ui.js?v=5"></script>
+<script src="app/serial/core.js?v=5"></script>
+<script src="app/serial/upload.js?v=5"></script>
+<script src="app/highlighter/constants.js?v=5"></script>
+<script src="app/highlighter/render.js?v=5"></script>
+<script src="app/panels/layout.js?v=5"></script>
+<script src="app/panels/display.js?v=5"></script>
+<script src="app/panels/board.js?v=5"></script>
+<script src="app/ui/dialog-keys.js?v=5"></script>
+<script src="app/panels/settings.js?v=5"></script>
+<script src="app/render/core.js?v=5"></script>
+<script src="app/render/io.js?v=5"></script>
+<script src="app/main/sim.js?v=5"></script>
+<script src="app/panels/stepfx.js?v=5"></script>
+<script src="app/panels/stepbytes.js?v=5"></script>
+<script src="app/main/editor.js?v=5"></script>
+<script src="app/editor/tooltips.js?v=5"></script>
+<script src="app/editor/features.js?v=5"></script>
+<script src="app/render/markdown.js?v=5"></script>
+<script src="app/editor/mdview.js?v=5"></script>
+<script src="app/editor/analysis.js?v=5"></script>
+<script src="app/editor/problems.js?v=5"></script>
+<script src="app/panels/bottom.js?v=5"></script>
+<script src="app/editor/patcalls-inc.js?v=5"></script>
+<script src="app/editor/symbols.js?v=5"></script>
+<script src="app/files/virtual.js?v=5"></script>
+<script src="app/editor/goto.js?v=5"></script>
 <!-- UI enhancements -->
-<script src="app/ui/resize-handles.js?v=4"></script>
-<script src="app/ui/keyboard-nav.js?v=4"></script>
-<script src="app/ui/command-palette.js?v=4"></script>
-<script src="app/ui/search-replace.js?v=4"></script>
+<script src="app/ui/resize-handles.js?v=5"></script>
+<script src="app/ui/keyboard-nav.js?v=5"></script>
+<script src="app/ui/command-palette.js?v=5"></script>
+<script src="app/ui/search-replace.js?v=5"></script>
 </body>
 </html>

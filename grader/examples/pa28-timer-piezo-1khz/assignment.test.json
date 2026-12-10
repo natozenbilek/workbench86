@@ -1,0 +1,20 @@
+{
+  "format": "workbench86-test/1",
+  "title": "PA28: The timer drives the piezo",
+  "solution": "../../../examples/assignments/pa28-timer-piezo-1khz.asm",
+  "_time": "A run ends once the piezo has made its 20 changes, and at 6 ms at the latest: until (5 ms) plus the default 1 ms floor, with no tolerance to add. Those 20 changes are compared by value and order only. The tolerance is null since MUART timing in the simulator follows executed instructions, not board time.",
+  "time": {
+    "until": 5,
+    "tolerance": null
+  },
+  "inputs": [],
+  "outputs": [
+    { "name": "piezo", "lines": "90H", "mask": "20H", "count": 20 }
+  ],
+  "cases": [
+    { "name": "the first 20 changes of the piezo line" }
+  ],
+  "random": {
+    "trials": 0
+  }
+}

@@ -8,13 +8,14 @@
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  container-type: inline-size;   /* the cards tighten in a narrow panel (below) */
   background: var(--bg);
   min-height: 0;
   min-width: 0;
   scrollbar-width: thin;
   scrollbar-color: var(--brd) transparent;
 }
-.ci { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-4); }
+.ci { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-5); }
 
 /* === CARD SYSTEM === */
 .cd {
@@ -30,8 +31,8 @@
   font-weight: 600;
   letter-spacing: -.01em;
   color: var(--text2);
-  padding: var(--sp-3) var(--sp-5);
-  border-bottom: 1px solid var(--brd);
+  padding: var(--sp-3) var(--sp-6);
+  border-bottom: 1px solid transparent;   /* the header's own background parts it from the body */
   background: var(--bg3);
   cursor: pointer;
   user-select: none;
@@ -41,6 +42,7 @@
   transition: background var(--tr-fast);
 }
 .ch:hover { background: var(--bg4); }
+.ch:focus-visible { outline: 2px solid var(--blu); outline-offset: -2px; }   /* a header opens and closes its card from the keyboard */
 .ch::after {
   content: '\25BE';
   font-size: var(--fs-xs);
@@ -55,12 +57,25 @@
   color: var(--text3);
   font-size: var(--fs-sm);
   margin-left: var(--sp-2);
+  margin-right: auto;   /* beside the title, not in the middle of the header (space-between); the arrow stays right */
   font-family: var(--mono);
 }
-.cb { padding: var(--sp-5) var(--sp-5); }
+.cb { padding: var(--sp-6); }
+/* A closed card's header says what it holds: the set flags, the Memory address */
+.cd:not(.collapsed) .ch-sum { display: none; }
+.ch-sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* one line, cut with … in a narrow panel */
+/* The closed cards' headers, in a row at the bottom of the panel (app/panels/settings.js) */
+.cd-strip { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.cd-strip:empty { display: none; }
+.cd-strip > .cd { flex: 0 1 auto; min-width: 0; }
+.cd-strip .ch-sub:not([id]) { display: none; }   /* the name and what it holds (the set flags, the address, SS:SP, the
+                                                    number of trace lines), not a fixed label such as "last 30" */
+.cd-strip .ch { padding-left: var(--sp-4); padding-right: var(--sp-4); }   /* tighter than an open card's: SS:SP and the
+                                                                            trace count make the row longer */
+.cd-strip .ch::after { margin-left: var(--sp-3); }   /* the arrow apart from the name */
 
 /* === REGISTER GRID === */
-.rg { display: grid; gap: 3px; }
+.rg { display: grid; gap: var(--sp-2); }
 .rg-gp { grid-template-columns: repeat(4, 1fr); }
 .rg-seg { grid-template-columns: repeat(4, 1fr); }
 .rg-ctl { grid-template-columns: repeat(3, 1fr); }
@@ -75,10 +90,9 @@
   border: 1px solid transparent;
 }
 .rc:hover { border-color: var(--brd); }
-.rc.chg { background: var(--blu-l); border-color: rgba(91,164,230,.2); }
 .rc-flash { animation: regflash .5s ease-out; }
 @keyframes regflash {
-  0% { background: var(--amb); box-shadow: inset 0 0 8px rgba(229,192,123,.3); }
+  0% { background: var(--amb-l); box-shadow: inset 0 0 8px var(--amb-glow); }   /* a light tint and a glow: name and value stay readable while it changes every tick */
   40% { background: var(--amb-l); }
   100% { background: transparent; }
 }
@@ -88,7 +102,8 @@
 .rd { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text3); }
 
 /* === FLAGS === */
-.fr { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; padding: var(--sp-1) 0; }
+.fr { display: flex; gap: var(--sp-2); justify-content: center; flex-wrap: wrap; padding: var(--sp-1) 0; }
+.fr-ctl { margin-top: var(--sp-3); }   /* the flags under IP, FLAGS and PHYSADDR in the Control card */
 .flb {
   font-family: var(--mono);
   font-size: var(--fs-sm);
@@ -96,18 +111,18 @@
   padding: 2px var(--sp-3);
   border-radius: var(--r);
   background: var(--bg);
-  border: 1px solid var(--brd);
+  border: 1px solid transparent;   /* a set flag gets its amber border below */
   color: var(--text3);
   transition: all var(--tr-slow);
   min-width: 30px;
   text-align: center;
 }
-.flb.fs { background: var(--amb-l); border-color: var(--amb); color: var(--amb); box-shadow: 0 0 8px rgba(229,192,123,.15); }
+.flb.fs { background: var(--amb-l); border-color: var(--amb); color: var(--amb); box-shadow: 0 0 8px var(--amb-soft); }
 
 /* === MEMORY GRID === */
 .mem-input {
   font-family: var(--mono);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   padding: 3px 5px;
   border: 1px solid var(--brd);
   border-radius: var(--r);
@@ -115,7 +130,7 @@
   color: var(--text);
   width: 85px;
 }
-.mem-view-wrap { display: flex; gap: var(--sp-4); align-items: flex-start; }
+.mem-view-wrap { display: flex; gap: var(--sp-4); align-items: flex-start; overflow-x: auto; container: mem-dump / inline-size; }   /* (a narrow debug panel has 4 bytes a row, below) */
 .mem-view-wrap .mg { flex: 1; }
 .mg {
   display: grid;
@@ -138,9 +153,36 @@
 .mv.pc-m { background: var(--grn-l); color: var(--grn); font-weight: 600; }
 .mv.sp-m { background: var(--amb-l); color: var(--amb); font-weight: 600; }
 .mv.chg { animation: memflash .6s ease-out; }
-@keyframes memflash { 0% { background: var(--amb); color: #fff; } 100% { background: transparent; } }
+/* What a Step wrote (app/panels/stepfx.js): the value's register and the
+   bytes it wrote in purple, the address registers and the bytes they point at
+   in blue. The line under the card says the same in words. */
+.mv.wr { background: var(--pur-l); color: var(--pur); font-weight: 600; box-shadow: inset 0 0 0 1px var(--pur); }
+.mv[data-p] { position: relative; }
+.mem-view-wrap.mg-ptr { padding-top: 4px; }   /* room for the first row's badges (the wrap scrolls, so it clips), while What a Step wrote is shown; the ASCII column moves with the dump */
+.mv[data-p]::after { content: attr(data-p); position: absolute; top: -4px; right: -3px; z-index: 1; padding: 1px 2px; border-radius: 3px; background: var(--blu); color: var(--bg); font-size: 7px; line-height: 1; font-weight: 700; pointer-events: none; }   /* a badge on the cell's top edge, clear of the digits */
+.mv.ptr-hi { box-shadow: inset 0 0 0 2px var(--blu); }
+.rc.lk-val { box-shadow: inset 0 0 0 2px var(--pur); }
+.rc.lk-adr { box-shadow: inset 0 0 0 2px var(--blu); }
+/* Three lines in a narrow panel, two in a wide one, always: the cards below stay
+   put. A longer line is cut short; its title holds the whole of it. */
+.mem-link { margin-top: var(--sp-2); font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.5; color: var(--text2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; height: 4.5em; }
+@container (min-width: 480px) { .mem-link { -webkit-line-clamp: 2; height: 3em; } }
+.ml-nb { white-space: nowrap; }
+.mem-link[hidden] { display: none; }
+.ml-dim { color: var(--text3); }
+.ml-val { color: var(--pur); font-weight: 600; }
+.ml-adr { color: var(--blu); font-weight: 600; }
+.ml-place { font: inherit; color: var(--pur); font-weight: 600; background: none; border: 0; padding: 0; min-height: 0; text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
+@keyframes memflash { 0% { background: var(--amb); color: var(--bg); } 100% { background: transparent; } }   /* dark text on the light amber, light on the dark one */
 .mem-follow { display: flex; gap: var(--sp-1); }
 .mem-follow .b { font-size: var(--fs-xs); padding: var(--sp-1) var(--sp-4); min-width: 0; min-height: 22px; }
+/* One height for the address box and every button beside it: the tallest one's,
+   so the cards below do not move (touch screens keep their larger buttons) */
+@media (min-width: 769px) {
+  .mem-toolbar .b { min-height: 0; height: 28px; padding-top: 0; padding-bottom: 0; }
+  .mem-toolbar .mem-input { height: 28px; box-sizing: border-box; }
+}
 .mem-follow .b.active { background: var(--acc); color: var(--bg); border-color: var(--acc); }
 
 /* Memory ASCII column */
@@ -154,13 +196,22 @@
 }
 .ma-ascii { display: block; line-height: var(--mem-row); letter-spacing: 2px; }
 .ma-dot { color: var(--text3); opacity: .4; }
+/* Where 8 bytes and their text do not fit beside each other (a debug panel under 320 px, a
+   screen under 328 px), 4 bytes a row, each half row with its address (app/render/core.js)
+   and its text (app/panels/display.js): all of it in sight, where the text scrolled out of it. */
+.mg .ma-half { display: none; }
+@container mem-dump (max-width: 277.9px) {
+  .mg { grid-template-columns: auto repeat(4, 1fr); }
+  .mg .ma-half { display: block; }
+  .ma-ascii > .ma-h { display: block; }
+}
 
 /* === PAT DISPLAY === */
 .pat-disp {
   font-family: var(--mono);
   font-size: var(--fs-xl);
   letter-spacing: 3px;
-  background: #080a0e;
+  background: #0c0c0b;
   color: var(--grn);
   padding: var(--sp-4) var(--sp-6);
   border-radius: var(--r-md);
@@ -173,9 +224,68 @@
 .pat-disp-lbl { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text3); text-align: center; margin-top: var(--sp-1); }
 .seg7-wrap { display: flex; gap: var(--sp-2); justify-content: center; padding: var(--sp-3) 0; background: var(--bg); border-radius: var(--r); }
 .seg7-wrap svg { flex-shrink: 0; }
+/* Alignment: in a panel too narrow for the eight digits (200% on a phone), they get smaller,
+   not cut at the card's edges */
+.seg7-wrap svg { flex-shrink: 1; min-width: 0; height: auto; }
+
+/* === LED BARS (app/panels/board.js) === */
+.led-bars { display: flex; flex-direction: column; gap: var(--sp-4); }
+.led-row { display: flex; align-items: flex-start; gap: var(--sp-4); }
+.led-port { display: flex; flex-direction: column; gap: var(--sp-2); width: 48px; flex-shrink: 0; font-family: var(--mono); font-size: var(--fs-sm); color: var(--text2); line-height: 14px; }   /* the same two lines as the LED and its bit, and the latch and its value */
+.led-addr { font-size: var(--fs-xs); color: var(--text3); line-height: 18px; }
+.led-cells { display: flex; flex: 1; justify-content: space-between; min-width: 0; }
+.led-cell { display: grid; grid-template-rows: 14px auto; place-items: center; gap: var(--sp-2); width: 12.5%; }   /* the LED centred on a 14 px line, also when it is smaller */
+.led-bit { font-family: var(--mono); font-size: var(--fs-xs); color: var(--text3); line-height: 18px; }
+.led-hex { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--mono); font-size: var(--fs-sm); color: var(--text); flex-shrink: 0; line-height: 14px; gap: var(--sp-2); }
+.led-hex-lbl { font-size: var(--fs-xs); color: var(--text3); line-height: 18px; }
+/* Port 1 shows signal names; when the card is too narrow for them, bit numbers. */
+.led-bars { container-type: inline-size; }
+.led-bit-named .led-num { display: none; }
+@container (max-width: 340px) {
+  .led-bit-named .led-name { display: none; }
+  .led-bit-named .led-num { display: inline; }
+}
+/* Too narrow for eight 14 px LEDs as far apart as on a line of their own (7.25 px at the
+   least) between the port and its latch: a debug panel under 312 px. The LEDs and their bits go
+   on a line of their own under them, full size. */
+@container (max-width: 269.9px) {
+  .led-row { flex-wrap: wrap; row-gap: var(--sp-2); }
+  .led-cells { order: 1; flex: 1 0 100%; }
+  .led-hex { margin-left: auto; }
+}
+.led {
+  display: inline-block; width: min(14px, 100% - 1px); aspect-ratio: 1; border-radius: 50%;   /* 1 px apart at least: smaller in a narrow panel, where 8 of them at 14 px overlapped */
+  background: var(--bg); border: 1px solid var(--text3); box-sizing: border-box;
+}
+.led.led-on { background: var(--red); border-color: var(--red); box-shadow: 0 0 6px var(--red); }
+.led.led-in { width: calc(min(14px, 100% - 1px) * 5 / 7); margin: calc(min(14px, 100% - 1px) / 7);   /* 10 px and 2 px around it, and as much smaller as an output LED */ background: transparent; border: 1px dashed var(--text3); }
+.led-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-6); margin-top: var(--sp-5); font-size: var(--fs-xs); color: var(--text3); }
+.led-key { display: inline-flex; align-items: center; gap: var(--sp-3); white-space: nowrap; }
+.led-legend .led { width: 10px; height: 10px; margin: 0; box-shadow: none; }
+.led-legend .led.led-in { width: 8px; height: 8px; margin: 1px; }
+
+/* === KEYPAD (app/panels/board.js) === */
+.kp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-3); }
+.kp-key {
+  font-family: var(--mono); font-size: var(--fs-base); color: var(--text);
+  background: var(--bg3); border: 1px solid var(--brd2); border-radius: var(--r);
+  padding: var(--sp-3) 0; cursor: pointer;
+}
+.kp-key:hover { background: var(--bg4); border-color: var(--text3); }
+.kp-key:active { background: var(--bg5); }
+.kp-key:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.kp-queue-row { display: flex; align-items: center; gap: var(--sp-4); margin-top: var(--sp-5); }
+.kp-queue-lbl { font-size: var(--fs-xs); color: var(--text3); }
+.kp-queue { flex: 1; min-width: 0; font-family: var(--mono); font-size: var(--fs-sm); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kp-queue.kp-queue-empty { color: var(--text3); }
+/* Alignment: "empty" (five characters) whole; Clear goes under it in a panel too narrow for the three */
+.kp-queue-row { flex-wrap: wrap; }
+.kp-queue { min-width: 5ch; }
+.kp-note { margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--text3); }
 
 /* === STACK VIEW === */
 .stk {
+  margin: 0 calc(-1 * var(--sp-2));   /* the rows' text at the title's edge; their lines and hover reach 4 px into the card's padding, as Trace's and Watch's */
   font-family: var(--mono);
   font-size: var(--fs-sm);
   max-height: 200px;
@@ -187,23 +297,22 @@
   display: flex;
   gap: var(--sp-3);
   padding: 1px var(--sp-2);
-  border-bottom: 1px solid rgba(255,255,255,.02);
+  border-bottom: 1px solid rgba(255,255,255,.03);   /* as Trace's and Watch's */
   transition: background var(--tr-fast);
 }
 .stk-row:hover { background: rgba(255,255,255,.04); }
 .stk-addr { color: var(--text3); min-width: 36px; }
 .stk-val { color: var(--text); font-weight: 500; }
-.stk-cur { color: var(--amb); font-weight: 700; background: var(--amb-l); padding: 0 var(--sp-2); border-radius: var(--r-sm); }
+.stk-cur { color: var(--amb); font-weight: 600; background: var(--amb-l); padding: 0 var(--sp-2); margin: 0 calc(-1 * var(--sp-2)); border-radius: var(--r-sm); }   /* the tint around the value, the value in the column */
 .stk-nz { color: var(--text); }
 
 /* === INSTRUCTION INFO === */
 .ir-box {
   font-family: var(--mono);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   padding: var(--sp-3) var(--sp-4);
   background: var(--bg);
   border-radius: var(--r);
-  border-left: 3px solid var(--acc);
   color: var(--acc);
   font-weight: 600;
   white-space: nowrap;
@@ -219,6 +328,19 @@
   border-radius: var(--r);
   line-height: 1.5;
 }
+/* Warnings and notes from core/cpu/warnings.js */
+.warn-box {
+  font-size: var(--fs-sm); line-height: 1.45; color: var(--text);
+  padding: var(--sp-3) var(--sp-4); border-radius: var(--r);
+  background: var(--amb-l); border: 1px solid var(--amb-line);
+}
+.warn-box b { color: var(--amb); font-weight: 600; }
+.warn-box.warn-note { background: var(--bg); border-color: var(--brd); }
+.warn-box.warn-note b { color: var(--text2); }
+/* The 1 px border takes a pixel of the padding all round: the box keeps its
+   size, and its text starts where the other boxes' does */
+.warn-box { padding: calc(var(--sp-3) - 1px) calc(var(--sp-4) - 1px); }
+.warn-count { display: block; margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--text2); }
 .diff-box {
   font-family: var(--mono);
   font-size: var(--fs-sm);
@@ -227,11 +349,64 @@
   background: var(--bg);
   border-radius: var(--r);
 }
-.cyc { display: flex; gap: var(--sp-6); font-family: var(--mono); font-size: var(--fs-sm); color: var(--text3); padding: var(--sp-3) 0; }
-.cyc b { color: var(--text); font-weight: 600; letter-spacing: .02em; }
+/* The last instruction's bytes, each under its field's name, and under them
+   the ModRM byte's three parts, bits over meaning (app/panels/stepbytes.js),
+   with the bytes column on. Two rows always, so the cards below stay put. */
+.sb-box {
+  display: flex; flex-direction: column; row-gap: var(--sp-2);
+  font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.5; color: var(--text2);
+  padding: var(--sp-2) var(--sp-4); background: var(--bg); border-radius: var(--r);
+}
+.sb-box[hidden] { display: none; }
+.sb-row { display: flex; column-gap: var(--sp-8); min-height: calc(1.5em + var(--fs-sm) * 1.5); align-items: flex-start; overflow: hidden; }
+@container (max-width: 380px) { .sb-row { column-gap: var(--sp-4); } }   /* a panel dragged narrow */
+.sb-f { display: inline-flex; flex-direction: column; white-space: nowrap; font-size: var(--fs-sm); }   /* the bytes' size, so the min-width in ch the script gives fits them */
+.sb-f b { font-weight: 600; color: var(--text); }
+.sb-f i { font-size: var(--fs-xs); font-style: normal; color: var(--text3); overflow: hidden; text-overflow: ellipsis; }
+.sb-f.sb-m b { color: var(--cyn); }   /* the ModRM byte and its three parts */
+.sb-note { color: var(--text3); min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }   /* two lines fit the row; an ellipsis after that */
+.sb-f.sb-none b { font-weight: 400; }
+/* A panel dragged too narrow for a row shortens the names with an ellipsis, the
+   last one first; the bytes stay whole, and the box's title has it all. */
+.sb-f:last-child { flex-shrink: 100000; }   /* so much faster that the others give way only when it is at its bytes */
+/* Run and Pause are one width, so nothing after the button moves, or takes a new
+   row, when a Run starts: the hidden "Pause" above the label sets the width. */
+#runBtn { display: inline-grid; justify-items: center; align-content: center; }
+#runBtn::before { content: 'Pause'; height: 0; overflow: hidden; visibility: hidden; }
+/* Time and Stopwatch; Cycle and Instr are in the Current instruction header (.ch-count) */
+.cyc { display: flex; gap: var(--sp-6); font-family: var(--sans); font-size: var(--fs-sm); color: var(--text3); padding: var(--sp-2) 0; }
+.cyc b { font-family: var(--mono); color: var(--text); font-weight: 600; letter-spacing: .02em; }
+.cyc { flex-wrap: wrap; align-items: center; row-gap: var(--sp-2); }
+.cyc-time { display: inline-flex; align-items: center; gap: var(--sp-3); }
+.cyc-clk {
+  font-family: var(--mono); font-size: var(--fs-xs); color: var(--text2);
+  background: var(--bg3); border: 1px solid var(--brd2); border-radius: var(--r); padding: 1px var(--sp-2);
+  height: 24px;
+}
+/* Zero and the clock list are one height: 24 px, a tap big enough (they were 22). */
+.cyc-zero { font-size: var(--fs-xs); padding: 1px var(--sp-4); min-height: 0; height: 24px; }
+/* Fixed width, so the button does not move while the value changes during Run:
+   the longest time, "999.999 ms" or "9999.999 s", is 10 characters, each with the
+   letter spacing of .cyc b (.02em, .2em in all, and a little for rounding), so the
+   row does not wrap or jump as the time grows. */
+#tmN, #swN { display: inline-block; min-width: calc(10ch + .25em); white-space: nowrap; }
+/* Current instruction: its header does not open or close, and holds the counts */
+.cd-hero .ch { cursor: default; white-space: nowrap; flex-wrap: wrap; column-gap: var(--sp-4); }
+.cd-hero .ch:hover { background: var(--bg3); }
+.cd-hero .ch::after { display: none; }
+/* Cycle and Instr at the right of the title. In a narrow panel they have a line
+   of their own, from the start, so a count that grows during Run is not cut and
+   does not move the cards down. */
+.ch-count { display: flex; flex-wrap: wrap; column-gap: var(--sp-6); margin-left: auto;
+  font-family: var(--sans); font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; color: var(--text3); }
+@container (max-width: 399px) { .ch-count { flex-basis: 100%; margin-left: 0; } }
+@container (max-width: 299px) { .ch-count { flex-direction: column; } }   /* one under the other */
+.ch-count b { font-family: var(--mono); color: var(--text); font-weight: 600; letter-spacing: .02em; }
+.cyc-time { flex-wrap: wrap; }
 
 /* === EXECUTION TRACE === */
 .trace {
+  margin: 0 calc(-1 * var(--sp-2));   /* as .stk, with the rows' 4 px below */
   font-family: var(--mono);
   font-size: var(--fs-sm);
   max-height: 120px;
@@ -240,33 +415,196 @@
 }
 .trace-row {
   display: flex;
-  gap: var(--sp-3);
-  padding: 1px var(--sp-1);
+  flex-wrap: wrap;   /* in a narrow panel the changes go under, not the instruction's words */
+  gap: 0 var(--sp-3);
+  padding: 1px var(--sp-2);
   border-bottom: 1px solid rgba(255,255,255,.03);
   transition: background var(--tr-fast);
 }
 .trace-row:hover { background: rgba(255,255,255,.04); }
 .trace-addr { color: var(--text3); min-width: 36px; }
-.trace-op { color: var(--text); flex: 1; }
-.trace-diff { color: var(--amb); font-size: var(--fs-xs); }
+.trace-op { color: var(--text); flex: 1 1 auto; max-width: calc(100% - 36px - var(--sp-3)); min-width: 0; overflow-wrap: anywhere; }   /* stays beside its address; split only if longer than the line */
+.trace-diff { color: var(--amb); font-size: var(--fs-xs); margin-left: auto; min-width: 0; overflow-wrap: anywhere; text-align: right; }   /* at the right, on a line of its own too, also when they take two: there in columns (app/render/core.js) */
+.trace-chg { display: inline-block; white-space: nowrap; }   /* boxes in the line, a space apart: copied, a row's changes are one line */
+.trace-sep { font-size: 0; }   /* the comma: copied as before ("AX:FFFF→0001, DX:0000→FFFE"), not drawn */
+/* Alignment: in a panel 264 px wide or more, a line of changes of its own keeps right of the
+   addresses' column, so they stay a column (a line that nearly filled the row began a few px
+   inside it); narrower, it takes the row's width, or most rows there would take a line more
+   (at 250 and 262 px, where a row is 228 px wide, 16 of 24 rows of a test program did) */
+@container (min-width: 264px) { .trace-diff { max-width: calc(100% - 36px - var(--sp-3)); } }
 
 /* Light theme overrides */
 :root[data-theme='light'] .pat-disp { background: #f0f0ea; color: var(--grn); border-color: var(--brd); }
 :root[data-theme='light'] .ir-box { color: var(--acc); }
 :root[data-theme='light'] .trace-row:hover { background: rgba(0,0,0,.04); }
 :root[data-theme='light'] .trace-row { border-bottom: 1px solid rgba(0,0,0,.06); }
+:root[data-theme='light'] .stk-row:hover { background: rgba(0,0,0,.04); }   /* Stack's as Trace's: the white tints above do not show on the light theme's white */
+:root[data-theme='light'] .stk-row { border-bottom-color: rgba(0,0,0,.06); }
+
+/* === RUN BAR AND LOCK BANNER: one block that stays at the top while the cards
+   scroll. The banner is not sticky on its own, or it would slide over the bar.
+   --rp-top-h (app/main/editor.js) is its height, so a card header reached with
+   Tab or moved into view stops below it. Once the cards have scrolled, a shadow
+   under it shows that there is more above. === */
+.rp-top { position: sticky; top: 0; z-index: 4; flex-shrink: 0; transition: box-shadow var(--tr-base); }
+.rp { scroll-padding-top: var(--rp-top-h, 40px); }
+.rp.rp-scrolled .rp-top { box-shadow: var(--shadow-sm); }
+/* On a phone the panel does not scroll on its own: the whole column (.mn) does,
+   and the block sticks to its top (base.css, utilities.css at 640 px). */
+@media (max-width: 640px) { .mn { scroll-padding-top: var(--rp-top-h, 40px); } }
+/* Alignment: a short window (a phone at 200%, a laptop at 400 to 500%; app/main/editor.js says
+   which). Where the header and this block would take more than half its height, the header
+   scrolls away with the page (at 640 px and less; the page scrolls, not the column); where
+   this block alone would, it scrolls with the cards too. The cards keep half the window. */
+@media (max-width: 640px) {
+  html.wb-short-hd body { height: auto; overflow: visible; }
+  html.wb-short-hd .mn { overflow-x: clip; overflow-y: visible; }   /* nothing wider than the window makes the page scroll sideways */
+  html.wb-short-hd { scroll-padding-top: var(--rp-top-h, 40px); }
+  /* and the Explorer's list keeps three rows and its padding: 30% of the window, less its
+     title and buttons (70 px), left it a few px (4 px at 400% on a 1366x768 laptop) */
+  html.wb-short-hd .lp { max-height: none; }
+  html.wb-short-hd .fb-tree { flex: 0 1 auto; max-height: max(30vh - 70px, 92px); }
+  /* and the editor five lines, or the whole window: 60% of it, less the tabs and the status
+     line (61 px), left it less than a line at 500% on a 1366x650 laptop */
+  html.wb-short-hd .ep { height: max(60vh, min(100vh, 176px)); }
+}
+html.wb-short-bar .rp-top { position: relative; }
+html.wb-short-bar, html.wb-short-bar .rp, html.wb-short-bar .mn { scroll-padding-top: 0; }
+/* A narrow panel (125% zoom on a 1366 px screen, or dragged narrow): less room
+   around the run bar's buttons, so the bar stays one row. */
+@container (max-width: 489px) {
+  .sim-bar { column-gap: var(--sp-2); }
+  .sim-bar .sim-ctrls { gap: var(--sp-1); }
+  .sim-ctrls .b { padding-left: 3px; padding-right: 3px; }   /* Run is as wide as Pause (#runBtn) */
+  .sim-bar select { padding-left: var(--sp-1); padding-right: var(--sp-1); }
+}
 
 /* === SIM LOCK: board connected === */
 .sim-lock-banner {
-  position: sticky; top: 0; z-index: 3;
   display: flex; align-items: center; gap: var(--sp-4);
-  padding: var(--sp-4) var(--sp-5);
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-6);   /* its text 12 px from the edge, as the file notice's */
   font-family: var(--sans); font-size: var(--fs-sm); line-height: 1.45;
   color: var(--text);
   background: linear-gradient(var(--amb-l), var(--amb-l)), var(--bg3);
   border-bottom: 1px solid var(--brd);
-  border-left: 3px solid var(--amb);
 }
 .sim-lock-banner[hidden] { display: none; }
 .sim-lock-banner .b { margin-left: auto; flex-shrink: 0; font-size: var(--fs-sm); }
 .rp.sim-locked .ci { opacity: .4; filter: grayscale(1); transition: opacity var(--tr-slow); }
+
+/* === VIEWS (app/panels/settings.js): drawn only when chosen in Settings, View === */
+.mem-viewsel { display: inline-flex; gap: var(--sp-1); }
+.mem-viewsel[hidden] { display: none; }
+.mem-viewsel .b { font-size: var(--fs-xs); padding: var(--sp-1) var(--sp-4); min-width: 0; min-height: 22px; }
+.mem-viewsel .b.active { background: var(--acc); color: var(--bg); border-color: var(--acc); }
+.mem-focus { display: none; font-family: var(--mono); font-size: var(--fs-sm); }
+.mem-focus-on .mem-focus { display: block; }
+.mem-focus-on .mem-view-wrap,
+.mem-focus-on .mem-toolbar > :not(.mem-viewsel) { display: none; }
+.mf-row { display: flex; gap: var(--sp-3); padding: 2px 0; align-items: baseline; flex-wrap: wrap; }   /* the text at the title's edge, as the All memory rows */
+.mf-name { color: var(--blu); font-weight: 600; min-width: 7ch; }
+.mf-written .mf-name { color: var(--text3); font-weight: 400; }
+.mf-addr { color: var(--text3); }
+.mf-val { color: var(--text); word-break: break-all; }
+.mf-chg { color: var(--amb); font-weight: 600; }
+.mf-more { color: var(--text3); }
+.stk-mark { color: var(--text3); margin-left: auto; font-size: var(--fs-xs); }
+.stk-free .stk-val, .stk-out .stk-val { color: var(--text3); }
+.stk-pushed { box-shadow: inset 3px 0 0 var(--amb); }
+.stk-at .stk-mark { color: var(--amb); font-weight: 600; }
+/* The Settings button in the header, as tall as the buttons beside it */
+.hd-settings { font-size: var(--fs-sm); padding: var(--sp-2) var(--sp-4); min-height: 30px; border-radius: var(--r-md); }
+.set-pan h4 { margin: var(--sp-4) 0 var(--sp-2); }
+.set-pan h4.set-h { margin-top: 0; }
+/* Settings' tabs: General, View, Ports, Export / Import */
+.set-tabs { display: flex; gap: var(--sp-1); padding: 0 var(--sp-4); border-bottom: 1px solid var(--brd); flex-wrap: wrap; }   /* the labels (8 px in) at the title's edge */
+.set-tab { background: none; border: none; border-bottom: 2px solid transparent; color: var(--text2); font: inherit; font-size: var(--fs-sm); padding: var(--sp-3) var(--sp-4); cursor: pointer; margin-bottom: -1px; }
+/* A tab is as wide as its label in bold (a copy under it, not shown, as Pause under Run), so no
+   label moves when another tab is chosen (index.html gives each its data-label) */
+.set-tab { display: inline-grid; justify-items: start; }
+.set-tab::after { content: attr(data-label); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; }
+.set-tab:hover { color: var(--text); }
+.set-tab.active { color: var(--text); border-bottom-color: var(--acc); font-weight: 600; }
+.set-tab:focus-visible { outline: 2px solid var(--blu); outline-offset: -2px; border-radius: var(--r-sm); }
+.set-pane[hidden] { display: none; }
+.set-pane { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow: hidden; }
+.set-pane > .exp-body { overflow-y: auto; }
+/* The window stays where it is when a tab of another height is chosen, so
+   the tabs do not move under the pointer: from the top, not centred. */
+#setOv { align-items: flex-start; padding-top: 10vh; }
+#setOv .exp-pan { max-height: 80vh; }
+.set-note { color: var(--text3); font-size: var(--fs-sm); margin-bottom: var(--sp-3); }
+.set-row { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-2) 0; cursor: pointer; }
+.set-row input { margin-top: 3px; }
+.set-sub { display: block; color: var(--text3); font-size: var(--fs-sm); }
+.set-field { display: flex; gap: var(--sp-4); align-items: center; justify-content: space-between; padding: var(--sp-2) 0; }
+.set-field select {
+  flex: 0 0 14rem; max-width: 50%; min-height: 26px; padding: var(--sp-1) var(--sp-2);
+  font-family: var(--sans); font-size: var(--fs-sm); color: var(--text);
+  background: var(--bg3); border: 1px solid var(--brd2); border-radius: var(--r);
+}
+/* A list and a button under it (View: Cards) */
+.set-ctl { display: flex; flex-direction: column; gap: var(--sp-2); flex: 0 0 14rem; max-width: 50%; }
+.set-ctl select { flex: none; max-width: none; }
+@media (max-width: 640px) { .set-field { flex-wrap: wrap; } .set-field select, .set-ctl { flex: 1 1 100%; max-width: none; } .set-ctl select { flex: none; } }   /* after the rules above, so it wins on a phone */
+/* Alignment: a list (and Cards' button) as narrow as the pane, not as its longest choice: at 150%
+   on a 320 px phone they ran 45 px past it and were cut. The list shows the start of a longer
+   choice; the button's words go on two lines. */
+@media (max-width: 640px) { .set-field select, .set-ctl { min-width: 0; } .set-ctl .b { white-space: normal; } }
+/* ... and a choice longer than its list ends in "…", not in half a letter (200% on a phone) */
+@media (max-width: 640px) { .set-field select { text-overflow: ellipsis; } }
+
+/* === I/O LOG === */
+/* Its card body has no padding (cb--flush): the rows 12 px from the card's edge, as the title (8 px in a narrow panel, at the end of this file) */
+.io-log { padding: var(--sp-4) var(--sp-6); }
+
+/* === TIGHTER CARDS: more of the debug panel in a 768 px high window ===
+   Less room around and inside the cards on a desktop; touch screens (768 px wide
+   and less) keep the taller headers. The 8 px around the cards is the run bar's,
+   so Assemble lines up with them. */
+@media (min-width: 769px) {
+  .ci { padding: var(--sp-4); gap: var(--sp-4); }
+  .ch { padding: var(--sp-2) var(--sp-6); line-height: 1.35; }
+  .cb { padding: var(--sp-4) var(--sp-6); }
+  .rc { padding: var(--sp-1); line-height: 1.25; }
+  .fr { padding: 0; }
+  .flb { padding: 0 var(--sp-3); line-height: 1.45; }
+  .ir-box { padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+  .warn-box { padding-top: calc(var(--sp-2) - 1px); padding-bottom: calc(var(--sp-2) - 1px); }   /* less its border, as above */
+  .desc-box, .diff-box { padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
+}
+
+/* The eight general registers on one row when the panel is wide enough for them */
+@container (min-width: 420px) {
+  .rg-gp { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+
+/* A narrow debug panel (dragged to its minimum, or a 641 px window): less padding,
+   no side padding in a register cell and a smaller split value, so every cell
+   fits; a row that still does not fit scrolls sideways. Last in the file, so it
+   wins over the rules above. */
+@container (max-width: 260px) {
+  .ci { padding: var(--sp-3); }
+  .cb { padding: var(--sp-4); }
+  .ch { padding-left: var(--sp-4); padding-right: var(--sp-4); }   /* the title at the body's edge */
+  .io-log { padding-left: var(--sp-4); padding-right: var(--sp-4); }   /* I/O Log's rows (its body has no padding) at that edge too */
+  .rc { padding-left: 0; padding-right: 0; }
+  .rv-split { font-size: var(--fs-xs); }
+  .rg { overflow-x: auto; }
+}
+
+/* Alignment: a narrow panel (200% on a phone 375 px wide or less), where a card's registers did
+   not fit a row and scrolled sideways: two a row, the physical address under IP and FLAGS; each
+   card from the width where it scrolled. Watch's columns 4 px apart there, and a value split
+   only where it does not fit. Memory's dump, four bytes and their characters a row, still
+   scrolls in a panel of 192 px or less (164 px wide). */
+@container (max-width: 192.9px) { .rg-gp { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 187.9px) { .rg-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 177.9px) {
+  .rg-ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rg-ctl > .rc:nth-child(3) { grid-column: span 2; }
+}
+@container (max-width: 166.9px) {
+  .watch-row { column-gap: var(--sp-2); }
+  .watch-val { overflow-wrap: anywhere; }   /* (its least width is then one character's) */
+}

@@ -28,19 +28,13 @@
   background: linear-gradient(to top, var(--bg), transparent);
 }
 .rp { --scroll-bg: var(--bg); }
-.rp::before,
-.rp::after {
-  content: '';
-  position: sticky;
-  display: block;
-  height: 6px;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-.rp::before { top: 0; background: linear-gradient(to bottom, var(--bg), transparent); }
-.rp::after { bottom: 0; background: linear-gradient(to top, var(--bg), transparent); }
+/* The debug panel had 6 px shadows at its top and bottom as flex items. They
+   shrank to nothing while the cards ran past the bottom, so they never showed
+   while it scrolled, and took 6 px each while the cards fit: the run bar moved
+   6 px each time a card opening or closing crossed that line, which the row of
+   closed cards (app/panels/settings.js) makes common. The panel has none; the
+   shadow under the run bar (styles/panels.css) shows once the cards have scrolled. */
+.rp::before, .rp::after { display: none; }
 
 /* === RESIZE HANDLES === */
 .resize-handle {
@@ -94,7 +88,7 @@ body.resizing * { cursor: col-resize !important; }
 .sb-item.sb-clickable:hover { color: var(--text); }
 .sb-error { color: var(--red); }
 .sb-success { color: var(--grn); }
-.sb-log { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sb-log { display: block; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }   /* block: an ellipsis needs it */
 .sb-left { flex: 1; min-width: 0; }   /* long messages end in an ellipsis instead of pushing the right items out */
 
 /* === BREADCRUMB === */
@@ -118,12 +112,12 @@ body.resizing * { cursor: col-resize !important; }
 .bc-item:hover { color: var(--text); }
 
 /* === HEADER OVERFLOW MENU === */
+/* ⋮: How to use, Ports, Export / Import, ISA Guide and the theme, at every width */
 .hd-overflow {
   position: relative;
-  display: none;
 }
 .hd-overflow-btn {
-  font-size: 16px;
+  font-size: var(--fs-xl);
   line-height: 1;
   padding: var(--sp-2) var(--sp-3);
   letter-spacing: 2px;
@@ -149,10 +143,63 @@ body.resizing * { cursor: col-resize !important; }
   text-align: left;
   border-radius: 0;
   padding: var(--sp-3) var(--sp-6);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
 }
 .hd-overflow-menu .b:hover { background: var(--bg4); }
-.hd-overflow-menu a.b { line-height: normal; }
+.hd-overflow-menu a.b { display: flex; align-items: center; line-height: normal; text-decoration: none; }   /* a link item reads as the buttons around it */
+.menu-key { float: right; margin-left: var(--sp-6); color: var(--text3); font-family: var(--mono); font-size: var(--fs-xs); }
+/* The files button, left of the title */
+.hd-files { display: inline-flex; align-items: center; min-height: 30px; padding: var(--sp-2); margin-right: var(--sp-2); color: var(--text2); }
+.hd-files.on { color: var(--blu); }
+/* Files hidden: the editor takes their room; the debug panel keeps its width.
+   display: none, so they come back at once (Alt+1 focuses a row right away). */
+.mn.lp-hidden { grid-template-columns: 0 0 minmax(0, 1fr) 5px var(--rp-w, 1fr) !important; }
+.mn.lp-hidden > .lp, .mn.lp-hidden > .resize-handle[data-handle-id="h1"] { display: none; }
+.mn.lp-hidden > .ep { grid-column: 3; }
+.mn.lp-hidden > .resize-handle[data-handle-id="h2"] { grid-column: 4; }
+.mn.lp-hidden > .rp { grid-column: 5; }
+/* The debug panel button, at the right end of the header; .on while the panel is hidden */
+.hd-debug { display: inline-flex; align-items: center; min-height: 30px; padding: var(--sp-2); margin-left: calc(var(--sp-2) - var(--sp-6)); color: var(--text2); }
+.hd-debug.on { color: var(--blu); }
+/* Debug panel hidden: the editor takes its room; the files keep their width
+   (--lp-w, set with the grid in resize-handles.js). display: none, so it comes
+   back at once. */
+.mn.rp-hidden { grid-template-columns: var(--lp-w, 220px) 5px minmax(0, 1fr) 0 0 !important; }
+.mn.rp-hidden > .rp, .mn.rp-hidden > .resize-handle[data-handle-id="h2"] { display: none; }
+.mn.rp-hidden > .ep { grid-column: 3; }   /* also before the handles are put in (resize-handles.js, at DOMContentLoaded) */
+.mn.lp-hidden.rp-hidden { grid-template-columns: 0 0 minmax(0, 1fr) 0 0 !important; }
+.hd-r:has(.menu-open) [data-tip]::after { display: none; }   /* no header tooltip beside the open menu */
+/* A tooltip in the debug panel exists only while shown: a hidden one at the
+   panel's edge made the panel scroll sideways. The first run bar button's opens
+   to the right, inside the panel. */
+.rp [data-tip]:not(:hover)::after { display: none; }
+[data-tip]:hover { z-index: 30; }   /* its tooltip above the next row of buttons */
+[data-tip].tip-l::after { left: 0; right: auto; transform: none; }
+[data-tip].tip-wrap::after { left: var(--tip-left); right: auto; transform: none; white-space: normal; width: max-content; max-width: var(--tip-max); box-sizing: border-box; }
+[data-tip].tip-r::after { left: auto; right: 0; transform: none; }
+/* READY and the board dot at the left of the status bar: they never shrink.
+   The message goes first, then the right-hand items, then the less needed of
+   them (the status bar is as wide as the editor column, not the window). */
+.status-bar { container-type: inline-size; }
+.sb-state { display: flex; align-items: center; gap: var(--sp-3); flex-shrink: 0; }
+.status-bar .pill { font-size: var(--fs-xs); padding: 1px var(--sp-4) 1px var(--sp-3); }
+/* As wide as RUNNING whatever the state, so the items after it stay put when a Run starts and stops:
+   a hidden second row holds the word (as Pause does for Run, #runBtn) */
+.status-bar .pill { display: inline-grid; grid-template-columns: auto auto; gap: 0 var(--sp-2); }
+.status-bar .pill::after { content: 'RUNNING'; grid-area: 2 / 2; height: 0; overflow: hidden; visibility: hidden; }
+.sb-right { min-width: 0; }
+.status-bar.sb-tight .sb-brand { display: none; }   /* a message that would be cut takes its room (fitStatusBar, editor.js) */
+@container (max-width: 520px) { .sb-brand { display: none; } }   /* the least needed of the right-hand items goes first */
+@container (max-width: 420px) { #sbFileType { display: none; } }
+@container (max-width: 330px) { #sbPos { display: none; } }
+/* Buttons in the status bar: its text, not a button's look */
+.status-bar button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; }
+.status-bar button:focus-visible { outline: 2px solid var(--blu); outline-offset: 1px; border-radius: var(--r); }
+/* The terminal button, right of the board dot: blue while the terminal shows */
+.sb-term { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; color: var(--text3); cursor: pointer; border-radius: var(--r); }
+.status-bar .sb-term:hover { color: var(--text); background: var(--bg4); }
+.status-bar .sb-term.on { color: var(--blu); }
+.sb-term .ico { width: 14px; height: 14px; }
 
 /* === COMMAND PALETTE === */
 .cmd-palette {
@@ -221,8 +268,12 @@ body.resizing * { cursor: col-resize !important; }
 }
 
 /* === SEARCH BAR === */
+/* Two rows, find above and replace below, so every button stays inside the
+   editor column; × closes it at the top right, as in the dialogs. */
 .search-bar {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--sp-2);
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-2) var(--sp-5);
@@ -233,27 +284,34 @@ body.resizing * { cursor: col-resize !important; }
 .search-bar[hidden] { display: none; }
 .search-input {
   font-family: var(--mono);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   padding: var(--sp-2) var(--sp-4);
   border: 1px solid var(--brd);
   border-radius: var(--r);
   background: var(--bg3);
   color: var(--text);
   outline: none;
-  min-width: 160px;
+  min-width: 0;
+  flex: 1 1 80px;
+  min-height: 26px;
+  box-sizing: border-box;
 }
 .search-input:focus { border-color: var(--blu); }
 .search-count {
   font-family: var(--mono);
   font-size: var(--fs-xs);
   color: var(--text3);
-  min-width: 50px;
+  min-width: 50px;   /* room for "3 of 12", so the bar does not reflow as you type */
 }
+.sr-mark { position: absolute; z-index: 0; pointer-events: none; background: var(--amb-l); outline: 1px solid var(--amb); border-radius: var(--r-sm); }
+.sr-mark[hidden] { display: none; }
 .search-btn {
   font-size: var(--fs-sm);
   padding: var(--sp-1) var(--sp-3);
-  min-height: 22px;
+  min-height: 26px;
 }
+#srClose { margin-left: auto; }
+.search-break { flex-basis: 100%; height: 0; }
 .search-btn.active { background: var(--blu-l); border-color: var(--blu); color: var(--blu); }
 
 /* === CUSTOM TOOLTIPS === */
@@ -283,29 +341,46 @@ body.resizing * { cursor: col-resize !important; }
    top or by the debug panel's scroll box. The last header item opens to the left. */
 .hd [data-tip]::after, .sim-bar [data-tip]::after { bottom: auto; top: calc(100% + 6px); }
 .hd-r > [data-tip]:last-child::after { left: auto; right: 0; transform: none; }
+.hd-files::after { left: 0; transform: none; }
+.hd-debug::after { left: auto; right: 0; transform: none; }
+.hd-overflow-btn::after { left: auto; right: 0; transform: none; }
 
 /* === LOADING SPINNER === */
-.bp.loading { position: relative; color: transparent; pointer-events: none; }
-.bp.loading::after {
+/* Assemble has a tooltip on the same ::after: the spinner takes its place and
+   none of its look (the tooltip rules hid it, so it was never drawn). */
+/* The label goes at once (assembling takes some 20 ms); the button keeps its
+   hover look under the pointer, so nothing blinks. It is disabled meanwhile. */
+.bp.loading { position: relative; color: transparent; cursor: progress; transition: none; }
+#asmBtn { transition-property: background-color, border-color, box-shadow; }   /* and comes back at once, with no fade-in after each Assemble */
+.bp.loading::after, .bp.loading[data-tip]::after {
   content: '';
+  display: block;
+  box-sizing: border-box;   /* 14 px with its border, so the margin centres it */
   position: absolute;
   top: 50%;
   left: 50%;
+  bottom: auto;
   width: 14px;
   height: 14px;
   margin: -7px 0 0 -7px;
+  padding: 0;
   border: 2px solid transparent;
   border-top-color: #111;
   border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
   animation: spin .6s linear infinite;
 }
+:root[data-theme='light'] .bp.loading::after { border-top-color: #fff; background: none; box-shadow: none; }   /* white as the light theme's filled labels; not the light tooltip's fill */
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* === ERROR BANNER === */
 .error-banner {
   background: var(--red-l);
-  border-bottom: 1px solid rgba(242,139,130,.2);
-  padding: var(--sp-2) var(--sp-5);
+  border-bottom: 1px solid var(--red-line);
+  padding: var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-6);   /* its text 12 px from the column's edge, as the tabs */
   font-family: var(--mono);
   font-size: var(--fs-sm);
   color: var(--red);
@@ -315,15 +390,39 @@ body.resizing * { cursor: col-resize !important; }
   flex-shrink: 0;
 }
 .error-banner[hidden] { display: none; }
+/* An error a line. Hundreds of errors: the message scrolls in five and a half
+   lines, so the editor, Problems (which lists them all) and the status bar
+   stay in the window, and the cut line shows that the list goes on. It is not
+   a Tab stop (tabindex -1, index.html): Problems has the same errors for the
+   keyboard. A click focuses it, to select and copy; it is a region named
+   "Errors", so a screen reader that follows the focus says that, not the
+   whole list. */
+#errorMsg { max-height: 8.25em; overflow-y: auto; overflow-wrap: anywhere; white-space: pre-line; }
 .error-banner-close {
+  background: none; border: 0; color: inherit; font-family: inherit; line-height: 1;
   cursor: pointer;
   margin-left: auto;
   padding: 0 var(--sp-2);
   font-size: var(--fs-lg);
-  opacity: .6;
-  transition: opacity var(--tr-fast);
 }
-.error-banner-close:hover { opacity: 1; }
+
+/* === IMPORT NOTE: an imported program is in memory, not the editor's (app/main/editor.js) === */
+.import-note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-shrink: 0;
+  padding: var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-6);   /* its text 12 px from the column's edge, as the error banner's */
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text);
+  background: linear-gradient(var(--blu-l), var(--blu-l)), var(--bg3);
+  border-bottom: 1px solid var(--brd);
+}
+.import-note[hidden] { display: none; }
+.import-note a { color: var(--blu); }   /* the new version note's link: the page's blue, in both themes */
+#importNoteMsg { flex: 1; min-width: 0; overflow-wrap: anywhere; }   /* a long file name wraps */
 
 /* === FILE NOTICE: files not kept, another tab open, one line each (app/files/store.js) === */
 .file-notice {
@@ -331,17 +430,18 @@ body.resizing * { cursor: col-resize !important; }
   align-items: center;
   gap: var(--sp-3);
   flex-shrink: 0;
-  padding: var(--sp-2) var(--sp-5);
+  padding: var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-6);   /* its text 12 px from the column's edge, as the error banner's */
   font-family: var(--sans);
   font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--text);
   background: linear-gradient(var(--amb-l), var(--amb-l)), var(--bg3);
   border-bottom: 1px solid var(--brd);
-  border-left: 3px solid var(--amb);
 }
 .file-notice[hidden] { display: none; }
-.file-notice-line { display: block; }
+.file-notice-msg { flex: 1; min-width: 0; max-height: 7.3em; overflow-y: auto; }   /* five lines at most; the rest scroll (fsNotice brings the new one into view) */
+.file-notice-line { display: block; overflow-wrap: anywhere; }   /* a long name breaks to the next line (it is cut to 120 characters, pathSay) */
+.file-notice-line--one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* the other-tab notice: one line, the full text in its tooltip */
 .file-notice-line + .file-notice-line { margin-top: var(--sp-1); }
 .file-notice-close {
   margin-left: auto;
@@ -361,6 +461,36 @@ body.resizing * { cursor: col-resize !important; }
 /* Buttons on the My files row, like the file rows: on hover and keyboard focus. */
 .fb-folder-hd .fb-acts { margin-left: auto; }
 .fb-folder-hd:hover .fb-acts, .fb-folder-hd:focus-within .fb-acts { display: flex; }
+/* and while the zip button's menu is open (app/files/zip.js) */
+.fb-acts.fb-acts-held { display: flex; }
+/* not while a folder's Rename box is in the row (app/files/dirs.js) */
+.fb-folder-hd.fb-editing .fb-acts { display: none; }
+/* A row deep in folders of yours in a narrow Explorer: its indent (--fb-pad, app/files/tree.js)
+   gives way as far as needed for its name to keep 40 px; on a touch screen, where the buttons
+   always show, for them too. A row that has the room keeps its indent.
+   Alignment: it is the same on hover and keyboard focus, so no row moves (the buttons take
+   their room from the end of the name, styles/base.css); a file's gives way 20 px further in than
+   its folder's, so its name stays at its folder's name; and it gives way by whole 16 px steps,
+   so the rows it stops stand in the column of a folder above them, not a few px off it (the
+   second line of each; a browser without round() keeps the first). */
+.fb-file.fb-indent {
+  padding-left: min(var(--fb-pad), calc(26px + max(0px, 100% - 90px))) !important;
+  padding-left: min(var(--fb-pad), calc(26px + max(0px, round(down, 100% - 90px, 16px)))) !important;
+}
+.fb-folder-hd.fb-indent {
+  padding-left: min(var(--fb-pad), calc(6px + max(0px, 100% - 90px))) !important;
+  padding-left: min(var(--fb-pad), calc(6px + max(0px, round(down, 100% - 90px, 16px)))) !important;
+}
+@media (hover: none) {
+  .fb-file.fb-indent {
+    padding-left: min(var(--fb-pad), calc(26px + max(0px, 100% - 168px))) !important;
+    padding-left: min(var(--fb-pad), calc(26px + max(0px, round(down, 100% - 168px, 16px)))) !important;
+  }
+  .fb-folder-hd.fb-indent {
+    padding-left: min(var(--fb-pad), calc(6px + max(0px, 100% - 168px))) !important;
+    padding-left: min(var(--fb-pad), calc(6px + max(0px, round(down, 100% - 168px, 16px)))) !important;
+  }
+}
 .fb-folder-hd:has(.fb-src) > .fb-name { flex: 0 1 auto; }
 /* With the buttons shown, a narrow Explorer shortens the names instead of wrapping them,
    the bound folder's name first. */
@@ -369,7 +499,7 @@ body.resizing * { cursor: col-resize !important; }
 .fb-src::before { content: '\00B7\00A0'; }
 .fb-src-off { color: var(--amb); }
 .fb-file.fb-unsaved .fb-name::after { content: ' \2022'; color: var(--amb); }
-.fb-reconnect { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4) var(--sp-2) 26px; font-family: var(--sans); font-size: var(--fs-sm); line-height: 1.45; color: var(--text2); white-space: normal; }
+.fb-reconnect { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4) var(--sp-2) calc(26px + 16px + var(--sp-2)); font-family: var(--sans); font-size: var(--fs-sm); line-height: 1.45; color: var(--text2); white-space: normal; }
 
 /* === EMPTY STATES === */
 .empty-state {
@@ -383,11 +513,12 @@ body.resizing * { cursor: col-resize !important; }
 
 /* === INLINE STYLE REPLACEMENTS === */
 .desc-gap { margin-top: 6px; }
-.mem-toolbar { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+@media (min-width: 769px) { .desc-gap { margin-top: var(--sp-2); } }   /* the tighter cards (styles/panels.css) */
+.mem-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: center; }   /* wraps in a narrow debug panel */
 .cb--flush { padding: 0 !important; }
 .flex-spacer { flex: 1; }
 .hd-home-link { text-decoration: none; display: inline-flex; align-items: center; }
-.hex-import-actions { display: flex; gap: 6px; margin-top: 4px; align-items: center; }
+.hex-import-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center; }   /* the message goes under the buttons when it needs the room */
 .trace-empty { color: var(--text3); font-size: var(--fs-xs); }
 
 /* === FILE BROWSER ICONS === */
@@ -410,27 +541,137 @@ body.resizing * { cursor: col-resize !important; }
 
 /* === RESPONSIVE IMPROVEMENTS === */
 @media (max-width: 1024px) {
-  .hd-overflow-group { display: none; }
-  .hd-overflow { display: block !important; }
   .status-bar { padding: 0 var(--sp-4); }
 }
 @media (max-width: 768px) {
   .hd { height: 44px; padding: 0 var(--sp-4); gap: var(--sp-3); }
   .hd h1 { font-size: var(--fs-base); }
-  .hd-r .b { min-height: 36px; padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); }
+  .hd-r .b, .hd .hd-files, .hd .hd-debug { min-height: 36px; padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); }   /* the two icon buttons too: .b's 44 px below is not for the header */
+  .hd-debug { margin-left: calc(var(--sp-2) - var(--sp-3)); }   /* 4 px from the button before it, as between those in .hd-r (the header's gap is 6 px here) */
+  /* A tap 44 px tall on the header's buttons, which stay 36 px: out to the header's edge, or to
+     the middle of the gap between two rows; and at least 24 px wide (⋮ is 21 px at 310 px) */
+  .hd > .b, .hd-r > .b, .hd-overflow > .b { position: relative; }
+  .hd > .b::before, .hd-r > .b::before, .hd-overflow > .b::before { content: ''; position: absolute; left: min(0px, calc((100% - 24px) / 2)); right: min(0px, calc((100% - 24px) / 2)); top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); }
   .b { min-height: 44px; }
   .sim-ctrls .b { min-height: 36px; }
   .tab { height: 36px; }
+  /* Touch: the boxes as tall as the buttons beside them */
+  .search-input, .mem-toolbar .mem-input, .mem-toolbar .b, .watch-input { min-height: 44px; box-sizing: border-box; }
   .breadcrumb { display: none; }
 }
+/* Watch's Add and x take a tap 44 px wide (Add is 44 px tall here, 28 above 768 px), the x as
+   tall as its row: on a phone, and on any touch screen (a tablet held sideways is wider than
+   768 px). They stay the size they are. */
+@media (max-width: 768px), (pointer: coarse) {
+  .watch-input-row .b, .watch-del { position: relative; }
+  .watch-input-row .b::before { content: ''; position: absolute; top: 0; bottom: 0; left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
+  .watch-del { align-self: stretch; }
+  .watch-del::before { content: ''; position: absolute; top: calc(-1 * var(--sp-1)); bottom: calc(-1 * var(--sp-1) - 1px); right: calc(-1 * var(--sp-2)); left: min(0px, calc(100% + var(--sp-2) - 44px)); }   /* to the row's edges (its padding and the line under it; past them the list would scroll sideways), and left over the value */
+}
+/* One row, its line at the foot of the 44 px header: the buttons sit 0.5 px above its middle, so
+   their taps go from its top to its foot, not 0.5 px above the window */
+@media (min-width: 641px) and (max-width: 768px) {
+  .hd > .b::before, .hd-r > .b::before, .hd-overflow > .b::before { top: calc(min(0px, calc((100% - 44px) / 2)) + .5px); bottom: calc(min(0px, calc((100% - 44px) / 2)) - .5px); }
+}
+@media (max-width: 400px) {
+  .sim-ctrls .b { padding-left: var(--sp-3); padding-right: var(--sp-3); }   /* the six buttons on one row on a phone 375px wide or more */
+}
 @media (max-width: 640px) {
-  .mn { grid-template-columns: 1fr !important; grid-template-rows: auto 1fr auto; }
+  /* One column that scrolls: files, then the editor, at least 60 % of the
+     window high, then the whole debug panel. A grid row of 1fr left the editor
+     no height at all. */
+  .mn { display: block; overflow-y: auto; }
   .lp { max-height: 30vh; border-right: none; border-bottom: 1px solid var(--brd); }
-  .ep { max-height: 45vh; border-right: none; }
-  .rp { max-height: none; border-top: 1px solid var(--brd); }
+  .ep { height: auto; min-height: 60vh; max-height: none; border-right: none; }
+  /* The editor's status line stays in sight while the editor is: at the foot of the
+     window when the editor goes on below it. clip, unlike hidden, leaves the column the
+     box that scrolls, so the line sticks to it. */
+  .ep { overflow: clip; }
+  .ep > .status-bar { position: sticky; bottom: 0; }
+  /* Six lines of code at least, with the panel under it open and a banner
+     above: the editor's part grows instead (a basis of 0 px, not 0 %, so its
+     height is not that of every line number). 17 px more for a horizontal
+     scrollbar where scrollbars take room (Windows): the lines are wider than
+     the column there. */
+  .ew { flex-basis: 0px; min-height: calc(6 * var(--lh-code) + 2 * var(--sp-4) + 17px); }
+  .rp { max-height: none; overflow: visible; border-top: 1px solid var(--brd); }
+  .rp::before, .rp::after { display: none; }
+  /* The header wraps: the name and the site link on the first row, the board's
+     buttons on the second, instead of running into the panel under it. */
+  .hd { height: auto; min-height: 44px; padding-top: var(--sp-2); padding-bottom: var(--sp-2); row-gap: var(--sp-2); }
+  .hd-r { display: contents; }
+  .hd > .hd-files { order: -3; }
+  .hd > h1 { order: -2; }
+  .hd-r > .hd-home-link { order: -1; margin-left: auto; }
+  .hd-debug { order: -1; margin-left: 0; }   /* on the first row, at its right end after the site link, as at every other width; the header's gap before it */
+  /* Alignment: the debug panel button never stands alone on a row. The button before it (the
+     site link; ⋮ where it follows ⋮, below) keeps room at its end for it, its width (16 px icon,
+     padding, 1 px borders) and the gap, which it takes back: the two wrap together. */
+  .hd { --hd-glue: calc(16px + 2 * var(--sp-4) + 2px + var(--sp-3)); }
+  .hd-r > .hd-home-link { margin-right: var(--hd-glue); }
+  .hd .hd-debug { margin-left: calc(-1 * var(--hd-glue)); }
+  .hd::after { content: ''; order: -1; flex-basis: 100%; }
+  [data-tip]::after { display: none; }   /* no hover on a phone, and they widened the page */
   .resize-handle { display: none; }
   .hd-r .sep { display: none; }
   .hd h1 em { display: none; }
+}
+/* A short window, 600 px high or less, as a laptop at 150 to 200 % zoom: a
+   1366x768 laptop at 200 % is 683x384 full screen, and about 683x310 to
+   683x325 in a browser window (its tabs and address bar, the taskbar). The
+   banner is one and a half lines high (2.25em at a line height of 1.5em: one
+   line and the top half of the next, cut, so it shows that the list goes on),
+   in one column too. In three columns the panel under the editor is lower; at
+   380 px or less, it has what four lines of code leave (a line and a half of
+   Problems' list, which scrolls, at least), and Problems no longer takes the
+   header's second row of a narrow column. So the editor keeps four lines with
+   the banner and Problems open, and the status bar stays in the window.
+   Problems lists every error. */
+@media (max-height: 600px) {
+  #errorMsg { max-height: 2.25em; }
+}
+@media (min-width: 641px) and (max-height: 600px) {
+  .term-pane { height: max(4rem, 18vh); }
+  @container (max-width: 370px) { #termProblems { height: calc(max(4rem, 18vh) + 34px); } }   /* the header's second row (styles/terminal.css) */
+}
+@media (min-width: 641px) and (max-height: 380px) {
+  .term-pane { height: max(2rem, 100vh - 17.25rem); }
+  @container (max-width: 370px) { #termProblems { height: max(2rem, 100vh - 17.25rem); } }
+}
+
+/* 125% on a phone 360 or 375 px wide: the header's buttons 2 px tighter on each side and 4 px
+   apart (the run bar's are tighter from 400 px), so its two rows still hold them (the second
+   takes 300 px, 278 px here). Narrower (125% on a 320 px phone) the second row cannot hold
+   its four: the debug panel button goes after the last of them, on a third row with it.
+   With a board connected, Disconnect is wider than Device: up to 326 px. */
+@media (max-width: 310px) {
+  .hd { column-gap: var(--sp-2); --hd-glue: calc(16px + 2 * var(--sp-3) + 2px + var(--sp-2)); }
+  .hd > .b, .hd-r > .b, .hd-overflow > .b { padding-left: var(--sp-3); padding-right: var(--sp-3); }
+}
+@media (max-width: 326px) {
+  .hd:has(.b-serial.connected) { column-gap: var(--sp-2); --hd-glue: calc(16px + 2 * var(--sp-3) + 2px + var(--sp-2)); }
+  .hd:has(.b-serial.connected) > .b, .hd:has(.b-serial.connected) .hd-r > .b, .hd:has(.b-serial.connected) .hd-overflow > .b { padding-left: var(--sp-3); padding-right: var(--sp-3); }
+}
+@media (max-width: 277.9px) { .hd-debug { order: 0; } .hd-r > .hd-home-link { margin-right: 0; } .hd-overflow { margin-right: var(--hd-glue); } }
+/* With a board connected, three rows from 304 px: the same, so ⋮ is not alone on the third */
+@media (max-width: 304.9px) { .hd:has(.b-serial.connected) .hd-debug { order: 0; } .hd:has(.b-serial.connected) .hd-r > .hd-home-link { margin-right: 0; } .hd:has(.b-serial.connected) .hd-overflow { margin-right: var(--hd-glue); } }
+
+/* Alignment: a dialog in a window 300 px wide or less (Settings at 150% and 200% on a phone):
+   4 px around it, not 20, and as tall as the window; 8 px inside, the title, the tabs' labels,
+   the text and the buttons at one edge; its buttons wrap. Before, Settings' lists ran past
+   its pane at 150% on a 320 px phone and were cut, and at 200% Close and Read Current were. */
+@media (max-width: 300px) {
+  .exp-ov { padding: var(--sp-2); }
+  .exp-ov .exp-pan, #setOv .exp-pan { max-height: 100%; }
+  .exp-hd, .exp-body, .exp-foot { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+  .set-tabs { padding-left: 0; padding-right: 0; }
+  .exp-foot { flex-wrap: wrap; }
+}
+/* ... and 500 px tall or less (200% on a phone, 150% on a 320 px phone): Settings scrolls as a
+   whole, its title, tabs and buttons too, so a pane is not left a few px between them */
+@media (max-width: 300px) and (max-height: 500px) {
+  #setOv .exp-pan { overflow-y: auto; }
+  #setOv .set-pane, #setOv .set-pane .exp-body, #setOv .set-pane.exp-body { flex: none; overflow: visible; }
 }
 
 /* === LIGHT THEME OVERRIDES === */
@@ -442,3 +683,6 @@ body.resizing * { cursor: col-resize !important; }
 :root[data-theme='light'] .cmd-palette-box { background: var(--bg2); }
 :root[data-theme='light'] [data-tip]::after { background: var(--bg5); color: var(--text); }
 :root[data-theme='light'] .error-banner { background: var(--red-l); }
+
+/* Placeholders as readable as the other faint text */
+input::placeholder, textarea::placeholder { color: var(--text3); opacity: 1; }

@@ -1,0 +1,68 @@
+{
+  "format": "workbench86-test/1",
+  "title": "PA09: Copy a string",
+  "solution": "../../../examples/assignments/pa09-copy-string.asm",
+  "steps": 10000,
+  "inputs": [
+    {
+      "name": "string",
+      "memory": "1000H",
+      "type": "string",
+      "length": [
+        0,
+        40
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "copy",
+      "memory": "2000H",
+      "type": "string",
+      "count": 64,
+      "after": 4
+    }
+  ],
+  "cases": [
+    {
+      "name": "HELLO",
+      "inputs": {
+        "string": "HELLO"
+      },
+      "expect": {
+        "copy": "HELLO"
+      }
+    },
+    {
+      "name": "empty string",
+      "inputs": {
+        "string": ""
+      },
+      "expect": {
+        "copy": ""
+      }
+    },
+    {
+      "name": "one character",
+      "inputs": {
+        "string": "A"
+      },
+      "expect": {
+        "copy": "A"
+      }
+    },
+    {
+      "name": "40 characters, the longest",
+      "inputs": {
+        "string": "THE QUICK BROWN FOX JUMPS OVER A LAZY DO"
+      },
+      "expect": {
+        "copy": "THE QUICK BROWN FOX JUMPS OVER A LAZY DO"
+      }
+    }
+  ],
+  "random": {
+    "trials": 100,
+    "seed": 1
+  }
+}

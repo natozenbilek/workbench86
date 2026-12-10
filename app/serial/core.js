@@ -22,8 +22,14 @@ let lastSerialCode = '';      // code of the last error or warning (C01, U01, ..
 let lastUploadInfo = '';      // file, ORG, segments and bytes of the last upload; goes in the Copy header
 let simLockOverride = false;  // "Simulate anyway" pressed while connected
 let prolificWarned = false;   // W03 already shown on this page: it is said once
+let termShownConnected = false;   // the connection state the terminal last followed (setTerminalShown286)
 
-const WB_VERSION = 'v4';
+const WB_VERSION = 'v5';
+// The version before this one and its dated copy, next to this page: the note above the
+// editor links to it, so that work that goes wrong here can go on there, with the same
+// files (they are kept in the browser, for every build of this site). The dated copy is
+// named for the day of the deploy; tests/run.sh fails while it is not filled in.
+const WB_PREVIOUS = { name: 'v4.1', path: '2026-12-10/' };
 const SERIAL_BAUD = 9600;
 const SERIAL_STOP_BITS = 2;
 const SERIAL_OPEN_OPTS = { baudRate: SERIAL_BAUD, dataBits: 8, stopBits: SERIAL_STOP_BITS, parity: 'none' };
@@ -158,7 +164,7 @@ async function serialDisconnect() {
 }
 
 // The read side is gone (unplugged adapter, closed stream, fatal read error) but nobody
-// pressed Disconnect: do not leave the header saying "connected" while nothing is read.
+// pressed Disconnect: do not leave the page saying "connected" while nothing is read.
 async function serialLinkLost(why) {
   if (!serialConnected) return;
   await serialDisconnect();
@@ -169,11 +175,20 @@ async function serialLinkLost(why) {
 // of "it did not work". docs/hardware-guide.md and docs/lab-hizli-kullanim.md list them
 // with what to do. C = connection, U = upload, B = the board reported an error,
 // A = upload refused before anything was sent, W = warning.
+// Every code opens the terminal, a hidden one too, except U05: that one follows the
+// student's own Disconnect during a job. W01 (a line error, startSerialRead)
+// opens it too. C04 (link lost) comes right after
+// serialDisconnect hid the terminal, so the terminal opens again to show it.
+// A02 (assembler errors) opens Problems instead, which lists them as rows that
+// go to their lines (app/panels/bottom.js); the terminal's tab gets its dot.
 function serialCode(code, msg, err = 1) {
   lastSerialCode = code;
   let tag = codeTag(code);
   serialRxLog += '\n[' + tag + '] ' + msg + '\n';
+  let problems = code === 'A02' && typeof showProblems286 === 'function';
+  if (problems) showProblems286(true);
   updateSerialTerminal();
+  if (code !== 'U05' && !problems) setTerminalShown286(true);
   sLog(tag + ': ' + msg, err);
 }
 // "Error U01" / "Warning W01": letters and digits, so it is never read as the board's own "ERROR 30".
@@ -228,11 +243,14 @@ async function startSerialRead() {
       }
     } catch (e) {
       if (SERIAL_SOFT_ERRORS.includes(e.name)) {
-        // Every line error goes in the terminal; after 10 in a row with no data, one summary line.
+        // Every line error goes in the terminal; after 10 in a row with no
+        // data, one summary line. Each opens the terminal, a hidden one too, as
+        // every code but U05 and A02 does (serialCode).
         softErrors++;
         lastSerialCode = 'W01';
         if (softErrors <= 10) serialRxLog += '\n[Warning W01] Serial line error (' + e.name + '). Still listening.\n';
         else if (softErrors === 11) serialRxLog += '\n[Warning W01] Serial line errors keep coming (' + e.name + '). Still listening. Check the cable and that nothing else is using the port.\n';
+        if (softErrors <= 11) setTerminalShown286(true);
         updateSerialTerminal();
       } else if (serialConnected && gen === serialGen) {
         lost = (e.name && e.name !== 'Error' ? e.name + ': ' : '') + (e.message || 'read error');
@@ -245,19 +263,24 @@ async function startSerialRead() {
   if (serialConnected && gen === serialGen) await serialLinkLost(lost || 'no readable stream');
 }
 
+// An ERROR line the board printed: kept for the status bar, marked in the terminal.
+function noteBoardError(err) {
+  boardErrorLine = err[0].trim();
+  serialRxLog += '\n=== FAILED: the board reported ' + boardErrorLine + ' ===\n';
+}
+
 // A PAT: after a G that timed out: the program returned, or PAT RESET was pressed.
 function boardBackAtPrompt() {
   let err = rxSince(boardRunningMark).match(/ERROR[^\n]*/);
   boardRunning = false;
   if (err) {
-    boardErrorLine = err[0].trim();
-    serialRxLog += '\n=== FAILED: the board reported ' + boardErrorLine + ' ===\n';
+    noteBoardError(err);
     serialCode('B01', 'The board reported "' + boardErrorLine + '". See the terminal.');
   } else {
     serialRxLog += '\n[OK] Board is back at PAT: (the program returned, or PAT RESET was pressed).\n';
     if (!serialBusy) sLog('Board back at the PAT prompt. Ready to upload.', 0);
   }
-  updateSerialUI();                              // header pill: BOARD RUNNING -> BOARD
+  updateSerialUI();                              // status bar pill: BOARD RUNNING -> BOARD
 }
 
 // --- Received text, by absolute position ---
@@ -371,8 +394,7 @@ async function boardGo(addrStr) {
   if (serialTxError) return 'write-error';
   let err = rxSince(mark).match(/ERROR[^\n]*/);
   if (err) {
-    boardErrorLine = err[0].trim();
-    serialRxLog += '\n=== FAILED: the board reported ' + boardErrorLine + ' ===\n';
+    noteBoardError(err);
     updateSerialTerminal();
     return 'error';
   }
@@ -494,8 +516,11 @@ function updateSerialUI() {
   if (btn) {
     btn.textContent = serialConnected ? 'Disconnect' : 'Device';
     btn.classList.toggle('connected', serialConnected);
-    btn.setAttribute('data-tip', serialBusy ? 'Stop and disconnect' : 'USB serial connection');
+    btn.setAttribute('data-tip', serialBusy ? 'Stop and disconnect' : serialConnected ? 'USB serial connection' : 'Connect, then PAT RESET > Assemble > Upload and Run');
   }
+  // The terminal shows when the board connects and hides when it disconnects. This
+  // runs for every uploaded byte, so only a change of the connection acts.
+  if (serialConnected !== termShownConnected) { termShownConnected = serialConnected; setTerminalShown286(serialConnected); }
   if (dot) dot.classList.toggle('connected', serialConnected);
   if (dot2) dot2.classList.toggle('connected', serialConnected);
   let btn2 = document.getElementById('serialBtn2');
@@ -530,8 +555,8 @@ function applySimLock() {
   if (state === _simLockState) return;        // updateSerialUI runs per uploaded byte; only act on changes
   _simLockState = state;
   if (locked && typeof running !== 'undefined' && running) stopRun();
-  if (locked && typeof stopPiezo === 'function') stopPiezo();
-  if (locked && typeof closePorts === 'function') closePorts();
+  if (locked) { if (typeof hushPiezo === 'function') hushPiezo(); else if (typeof stopPiezo === 'function') stopPiezo(); }   // the next Run or Step sounds it again (app/main/sim.js)
+  if (typeof refreshPortsTab286 === 'function') refreshPortsTab286();   // Settings stays open; its Ports tab shows its note while locked, or the ports again
   let rp = document.querySelector('.rp');
   if (rp) rp.classList.toggle('sim-locked', locked);
   let content = document.getElementById('rpContent');
@@ -550,8 +575,70 @@ function applySimLock() {
 function updateSerialTerminal() {
   let el = document.getElementById('serialLog');
   if (!el) return;
+  // Behind Problems the log still grows; its tab gets a dot (app/panels/bottom.js).
+  if (serialRxLog && el.textContent !== serialRxLog && typeof termNewOutput286 === 'function') termNewOutput286();
   el.textContent = serialRxLog;
   el.scrollTop = el.scrollHeight;
+}
+
+// --- Terminal under the editor: hidden until it has something to show ---
+// Shown while a board is connected (updateSerialUI) and on every coded message but A02
+// (serialCode); the terminal button in the status bar shows or hides it at any
+// time. Hiding keeps the log. The panel's other tab, Problems
+// (app/panels/bottom.js), gives way when the terminal shows, and stays when the
+// terminal would hide. The editor gives the panel its 200 px (234 in a narrow
+// column, styles/terminal.css), so a caret line that was in view stays in view.
+function setTerminalShown286(on) {
+  let problems = typeof termTab286 === 'string' && termTab286 !== 'terminal';
+  if (problems && !on) return;
+  if (problems) showTermTab286('terminal');
+  setTermPanelShown286(on);
+}
+// The panel with whichever tab is in front; its × hides it too.
+function setTermPanelShown286(on) {
+  let panel = document.getElementById('termPanel'), btn = document.getElementById('termBtn');
+  if (!panel) return;
+  if (panel.hidden === !on) { termBtnState286(); return; }
+  let caret = termCaretInView();
+  if (!on && panel.contains(document.activeElement) && btn) btn.focus();   // the focus does not vanish with the panel
+  panel.hidden = !on;
+  termBtnState286();
+  if (on) {
+    let out = document.getElementById('serialLog');
+    if (serialRxLog) updateSerialTerminal();   // an empty log keeps the hint the page starts with
+    else if (out) out.scrollTop = out.scrollHeight;
+  }
+  if (caret) termCaretBack(caret);
+}
+// The terminal button is on while the terminal shows, not while Problems does.
+function termBtnState286() {
+  let panel = document.getElementById('termPanel'), btn = document.getElementById('termBtn');
+  if (!panel || !btn) return;
+  let on = !panel.hidden && (typeof termTab286 !== 'string' || termTab286 === 'terminal');
+  btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  btn.setAttribute('aria-label', on ? 'Hide the terminal' : 'Show the terminal');
+  btn.classList.toggle('on', on);
+}
+function toggleTerminal286() {
+  let panel = document.getElementById('termPanel');
+  if (panel) setTerminalShown286(panel.hidden || (typeof termTab286 === 'string' && termTab286 !== 'terminal'));
+}
+// The caret's line, if the editor shows it now: [line, line height, padding].
+function termCaretInView() {
+  let ed = document.getElementById('ed');
+  if (!ed || !ed.clientHeight) return null;
+  let cs = getComputedStyle(ed), lineH = parseFloat(cs.lineHeight) || 20, pad = parseFloat(cs.paddingTop) || 0;
+  let line = ed.value.slice(0, ed.selectionStart).split('\n').length;
+  let top = (line - 1) * lineH + pad, bottom = top + lineH;
+  return top >= ed.scrollTop && bottom <= ed.scrollTop + ed.clientHeight ? [line, lineH, pad] : null;
+}
+function termCaretBack([line, lineH, pad]) {
+  let ed = document.getElementById('ed');
+  let bottom = line * lineH + pad;
+  if (bottom > ed.scrollTop + ed.clientHeight) {
+    ed.scrollTop = bottom - ed.clientHeight;
+    if (typeof syncScroll === 'function') syncScroll();
+  }
 }
 
 // One line in front of the copied log, so a report from the lab says where it stopped.
@@ -594,3 +681,24 @@ if (!('serial' in navigator)) {
     if (serialConnected && e.target === serialPort) serialLinkLost('adapter unplugged');
   });
 }
+
+// === NEW VERSION NOTE ===
+// Shown until it is closed in this browser for this version (workbench86_version_note).
+function versionNoteShow() {
+  let seen = null;
+  try { seen = localStorage.getItem('workbench86_version_note'); } catch (_) {}
+  let note = document.getElementById('versionNote'), msg = document.getElementById('versionNoteMsg');
+  if (!note || !msg || seen === WB_VERSION) return;
+  let a = document.createElement('a');
+  a.href = WB_PREVIOUS.path;
+  a.textContent = 'the previous version, ' + WB_PREVIOUS.name + ',';
+  msg.textContent = 'This is ' + WB_VERSION + ', a new version. If something goes wrong in it, ';
+  msg.appendChild(a);
+  msg.appendChild(document.createTextNode(' is still there, with your files.'));
+  note.hidden = false;
+}
+function versionNoteClose() {
+  document.getElementById('versionNote').hidden = true;
+  try { localStorage.setItem('workbench86_version_note', WB_VERSION); } catch (_) {}
+}
+versionNoteShow();

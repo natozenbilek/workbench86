@@ -10,7 +10,7 @@ function doALU(grp, a, b, wide) {
     case 0: res = a + b; wide ? setFlagsArith16(res, a, b, false) : setFlagsArith8(res, a, b, false); break;
     case 1: res = a | b; wide ? setFlagsLogic16(res) : setFlagsLogic8(res); break;
     // ADC/SBB pass the carry-in as its own operand: b+gf(CF) leaves the operand
-    // width when b is 0FFH/0FFFFH, which used to lose CF and AF.
+    // width when b is 0FFH/0FFFFH, and CF and AF would come out wrong.
     case 2: { let ci = gf(CF); res = a + b + ci; wide ? setFlagsArith16(res, a, b, false, ci) : setFlagsArith8(res, a, b, false, ci); break; }
     case 3: { let ci = gf(CF); res = a - b - ci; wide ? setFlagsArith16(res, a, b, true, ci) : setFlagsArith8(res, a, b, true, ci); break; }
     case 4: res = a & b; wide ? setFlagsLogic16(res) : setFlagsLogic8(res); break;

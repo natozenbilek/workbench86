@@ -1,0 +1,348 @@
+[
+  {
+    "test": "pa04-add-4-bytes",
+    "file": "pa04-add-4-bytes/adc-instead-of-add.asm",
+    "expect": "wrong",
+    "what": "ADC in place of ADD: a carry from one addition is added to the next."
+  },
+  {
+    "test": "pa04-add-4-bytes",
+    "file": "pa04-add-4-bytes/three-bytes-only.asm",
+    "expect": "wrong",
+    "what": "Adds only three of the four bytes."
+  },
+  {
+    "test": "pa04-add-4-bytes",
+    "file": "pa04-add-4-bytes/stored-one-byte-early.asm",
+    "expect": "wrong",
+    "what": "Stores the sum at 4003H, not 4004H."
+  },
+  {
+    "test": "pa04-add-4-bytes",
+    "file": "pa04-add-4-bytes/hard-coded-answer.asm",
+    "expect": "wrong",
+    "what": "Writes the answer for the lab sheet values (0AH) without adding."
+  },
+  {
+    "test": "pa04-add-4-bytes",
+    "file": "pa04-add-4-bytes/divides-by-zero.asm",
+    "expect": "fault",
+    "what": "Divides the sum by CL, which is 0: the program stops on a divide error."
+  },
+  {
+    "test": "pa04-add-4-bytes",
+    "file": "pa04-add-4-bytes/word-store.asm",
+    "expect": "wrong",
+    "what": "Stores AX, so 4005H is written too: the byte after the sum must stay as it was (\"after\": 2)."
+  },
+  {
+    "test": "pa04-add-4-bytes",
+    "file": "pa04-add-4-bytes/al-not-cleared.asm",
+    "expect": "wrong",
+    "what": "Never sets AL first and relies on it being 0, as the simulator starts it: the run with random registers fails."
+  },
+  {
+    "test": "pa04-add-4-bytes",
+    "file": "pa04-add-4-bytes/other-way-loop.asm",
+    "expect": "pass",
+    "what": "Correct another way: a loop over BX with CX, and a PUSH that is never popped (SP is not compared)."
+  },
+  {
+    "test": "pa09-copy-string",
+    "file": "pa09-copy-string/no-terminator.asm",
+    "expect": "wrong",
+    "what": "Stops before it copies the 0 byte, so the copy has no end."
+  },
+  {
+    "test": "pa09-copy-string",
+    "file": "pa09-copy-string/starts-one-byte-early.asm",
+    "expect": "wrong",
+    "what": "Copies from 0FFFH: one byte before the string."
+  },
+  {
+    "test": "pa09-copy-string",
+    "file": "pa09-copy-string/never-stops.asm",
+    "expect": "timeout",
+    "what": "Jumps back after every byte without looking for the 0 byte."
+  },
+  {
+    "test": "pa09-copy-string",
+    "file": "pa09-copy-string/own-zeros-at-output.asm",
+    "expect": "wrong",
+    "what": "Stops before the 0 byte, but puts zeros of its own at 2000H with DB: they do not count as the answer."
+  },
+  {
+    "test": "pa09-copy-string",
+    "file": "pa09-copy-string/extra-byte-after-zero.asm",
+    "expect": "wrong",
+    "what": "Also writes the byte after the 0: the bytes after the copy's 0 must stay as they were (\"after\": 4)."
+  },
+  {
+    "test": "pa09-copy-string",
+    "file": "pa09-copy-string/other-way-string-instructions.asm",
+    "expect": "pass",
+    "what": "Correct another way: LODSB and STOSB."
+  },
+  {
+    "test": "pa10-compare-with-7f",
+    "file": "pa10-compare-with-7f/signed-compare.asm",
+    "expect": "wrong",
+    "what": "JL, signed, in place of JB: 80H..FFH count as less than 7FH."
+  },
+  {
+    "test": "pa10-compare-with-7f",
+    "file": "pa10-compare-with-7f/answers-swapped.asm",
+    "expect": "wrong",
+    "what": "Writes 0FEH for less and 01H for greater."
+  },
+  {
+    "test": "pa10-compare-with-7f",
+    "file": "pa10-compare-with-7f/equal-counted-as-less.asm",
+    "expect": "wrong",
+    "what": "JBE before JZ: 7FH itself gets 01H."
+  },
+  {
+    "test": "pa10-compare-with-7f",
+    "file": "pa10-compare-with-7f/typo.asm",
+    "expect": "assemble_error",
+    "what": "A typo in a mnemonic: it does not assemble."
+  },
+  {
+    "test": "pa10-compare-with-7f",
+    "file": "pa10-compare-with-7f/code-at-output.asm",
+    "expect": "wrong",
+    "what": "Right steps, but ORG 2400H puts the code where the answer goes: told to keep the skeleton's ORG."
+  },
+  {
+    "test": "pa10-compare-with-7f",
+    "file": "pa10-compare-with-7f/other-way-subtract.asm",
+    "expect": "pass",
+    "what": "Correct another way: SUB, then JZ and JB."
+  },
+  {
+    "test": "pa11-find-largest",
+    "file": "pa11-find-largest/signed-compare.asm",
+    "expect": "wrong",
+    "what": "JGE, signed: 8000H..FFFFH count as smaller than 7FFFH."
+  },
+  {
+    "test": "pa11-find-largest",
+    "file": "pa11-find-largest/third-word-ignored.asm",
+    "expect": "wrong",
+    "what": "Compares only the first two words."
+  },
+  {
+    "test": "pa11-find-largest",
+    "file": "pa11-find-largest/result-not-stored.asm",
+    "expect": "wrong",
+    "what": "Finds the largest in AX but never stores it."
+  },
+  {
+    "test": "pa11-find-largest",
+    "file": "pa11-find-largest/smallest-instead.asm",
+    "expect": "wrong",
+    "what": "JC in place of JNC: finds the smallest word."
+  },
+  {
+    "test": "pa11-find-largest",
+    "file": "pa11-find-largest/high-bytes-only.asm",
+    "expect": "wrong",
+    "what": "Compares only the high bytes, so 12F0H and 12FFH count as equal."
+  },
+  {
+    "test": "pa11-find-largest",
+    "file": "pa11-find-largest/other-way-registers.asm",
+    "expect": "pass",
+    "what": "Correct another way: one base pointer with offsets, other registers, and JBE."
+  },
+  {
+    "test": "pa12-bit-inspection",
+    "file": "pa12-bit-inspection/high-bits-tested.asm",
+    "expect": "wrong",
+    "what": "Tests bits 4 to 7, not 0 to 3."
+  },
+  {
+    "test": "pa12-bit-inspection",
+    "file": "pa12-bit-inspection/answers-swapped.asm",
+    "expect": "wrong",
+    "what": "Writes 77H when a bit is clear and 0F0H when all are set."
+  },
+  {
+    "test": "pa12-bit-inspection",
+    "file": "pa12-bit-inspection/all-clear-tested.asm",
+    "expect": "wrong",
+    "what": "Answers 0F0H only when all four bits are clear, not when any is."
+  },
+  {
+    "test": "pa12-bit-inspection",
+    "file": "pa12-bit-inspection/other-way-not.asm",
+    "expect": "pass",
+    "what": "Correct another way: NOT, then TEST."
+  },
+  {
+    "test": "pa19-pot-controls-motor",
+    "file": "pa19-pot-controls-motor/dac-on-port-1.asm",
+    "expect": "wrong",
+    "what": "Writes the DAC's value to Port 1 instead of Port 2."
+  },
+  {
+    "test": "pa19-pot-controls-motor",
+    "file": "pa19-pot-controls-motor/mode-not-set.asm",
+    "expect": "wrong",
+    "what": "Never puts Port 2 in output mode (UMODEREG 03H), so the DAC gets nothing."
+  },
+  {
+    "test": "pa19-pot-controls-motor",
+    "file": "pa19-pot-controls-motor/value-inverted.asm",
+    "expect": "wrong",
+    "what": "Sends NOT of the pot's value to the DAC."
+  },
+  {
+    "test": "pa19-pot-controls-motor",
+    "file": "pa19-pot-controls-motor/reads-pot-once.asm",
+    "expect": "wrong",
+    "what": "Reads the pot once and then only writes that value again."
+  },
+  {
+    "test": "pa19-pot-controls-motor",
+    "file": "pa19-pot-controls-motor/waits-100-ms.asm",
+    "expect": "wrong",
+    "what": "Waits 100 ms between two readings: the DAC misses two of the pot's values.",
+    "timing": "wrong"
+  },
+  {
+    "test": "pa19-pot-controls-motor",
+    "file": "pa19-pot-controls-motor/no-busy-wait.asm",
+    "expect": "pass",
+    "what": "Not caught: reads Port 2 without waiting for BSY. In the simulator BSY stays low for three reads of Port 1, but Port 2 has the new value at once; on the board it may read an old value."
+  },
+  {
+    "test": "pa19-pot-controls-motor",
+    "file": "pa19-pot-controls-motor/other-way-short-delay.asm",
+    "expect": "pass",
+    "what": "Correct another way: a much shorter rest between rounds (about 0.3 ms).",
+    "timing": "right"
+  },
+  {
+    "test": "pa19-pot-controls-motor",
+    "file": "pa19-pot-controls-motor/other-way-long-delay.asm",
+    "expect": "pass",
+    "what": "Correct another way: about 28 ms a round, so it answers the pot up to 28 ms late, within the 30 ms (react) the test allows.",
+    "timing": "right"
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/reversed-keys.asm",
+    "expect": "wrong",
+    "what": "Keys mapped the wrong way round: 3 plays A, 7 plays D."
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/toggles-bit-4.asm",
+    "expect": "wrong",
+    "what": "Toggles bit 4 (10H) of Port 1; the piezo is on bit 5 (20H)."
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/port-1-not-output.asm",
+    "expect": "wrong",
+    "what": "Never writes UPORT1CTL: the piezo's bit stays an input and its line never moves."
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/piezo-on-port-2.asm",
+    "expect": "wrong",
+    "what": "Toggles Port 2 instead of Port 1."
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/octave-too-high.asm",
+    "expect": "wrong",
+    "what": "Halves every delay: each note an octave too high.",
+    "timing": "wrong"
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/flat-6-percent.asm",
+    "expect": "wrong",
+    "what": "Every half period 6% longer, about a semitone too low: beyond the 5% the test allows.",
+    "timing": "wrong"
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/flat-3-percent.asm",
+    "expect": "pass",
+    "what": "Not caught: every half period 3% longer, half a semitone too low. Within the 5% the test allows: a false pass of the tolerance.",
+    "timing": "wrong"
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/ignores-key-0.asm",
+    "expect": "pass",
+    "what": "Not caught: never ends on key 0. After the last note nothing it drives changes, so it looks the same as a program that ended."
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/other-way-in-tune.asm",
+    "expect": "pass",
+    "what": "Correct another way: each half period 0.8% longer, as close to the notes as the solution's own table.",
+    "timing": "right"
+  },
+  {
+    "test": "pa24-organ-keypad",
+    "file": "pa24-organ-keypad/other-way-echoes-key.asm",
+    "expect": "pass",
+    "what": "Correct another way: shows a * on the display before each note, so the note starts a little later than the solution's (react allows 20 ms).",
+    "timing": "right"
+  },
+  {
+    "test": "pa28-timer-piezo-1khz",
+    "file": "pa28-timer-piezo-1khz/no-end-of-interrupt.asm",
+    "expect": "wrong",
+    "what": "The handler sends no end of interrupt: the 8259 keeps IR5 in service and passes on no more timer interrupts."
+  },
+  {
+    "test": "pa28-timer-piezo-1khz",
+    "file": "pa28-timer-piezo-1khz/no-sti.asm",
+    "expect": "wrong",
+    "what": "Never enables interrupts (no STI): the first HLT stops the program."
+  },
+  {
+    "test": "pa28-timer-piezo-1khz",
+    "file": "pa28-timer-piezo-1khz/timer-not-reloaded.asm",
+    "expect": "wrong",
+    "what": "The handler does not load the timer again: it counts down once and stops."
+  },
+  {
+    "test": "pa28-timer-piezo-1khz",
+    "file": "pa28-timer-piezo-1khz/toggles-bit-4.asm",
+    "expect": "wrong",
+    "what": "Toggles bit 4 (10H) of Port 1; the piezo is on bit 5 (20H)."
+  },
+  {
+    "test": "pa28-timer-piezo-1khz",
+    "file": "pa28-timer-piezo-1khz/masks-ir5.asm",
+    "expect": "wrong",
+    "what": "Writes 20H to the 8259's mask (42H) to enable IR5; a 1 masks it."
+  },
+  {
+    "test": "pa28-timer-piezo-1khz",
+    "file": "pa28-timer-piezo-1khz/wrong-vector.asm",
+    "expect": "wrong",
+    "what": "Puts the handler in the vector of INT 24H, not 25H: the timer's interrupt is never taken, and the program waits in its first HLT."
+  },
+  {
+    "test": "pa28-timer-piezo-1khz",
+    "file": "pa28-timer-piezo-1khz/timer-at-2-khz.asm",
+    "expect": "pass",
+    "what": "Not caught: loads the timer with 04H, twice the frequency. The simulator's timer counts instructions, so the test compares no times: a false pass of the tolerance.",
+    "timing": "wrong"
+  },
+  {
+    "test": "pa28-timer-piezo-1khz",
+    "file": "pa28-timer-piezo-1khz/other-way-specific-eoi.asm",
+    "expect": "pass",
+    "what": "Correct another way: the handler ends the interrupt with the specific EOI for level 5 (65H).",
+    "timing": "right"
+  }
+]

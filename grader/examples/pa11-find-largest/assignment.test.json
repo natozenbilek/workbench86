@@ -1,0 +1,102 @@
+{
+  "format": "workbench86-test/1",
+  "title": "PA11: Find the largest of three words",
+  "solution": "../../../examples/assignments/pa11-find-largest.asm",
+  "steps": 10000,
+  "inputs": [
+    {
+      "name": "first",
+      "memory": "2500H",
+      "type": "word"
+    },
+    {
+      "name": "second",
+      "memory": "2600H",
+      "type": "word"
+    },
+    {
+      "name": "third",
+      "memory": "2700H",
+      "type": "word"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "largest",
+      "memory": "2800H",
+      "type": "word"
+    }
+  ],
+  "cases": [
+    {
+      "name": "largest first",
+      "inputs": {
+        "first": "0300H",
+        "second": "0200H",
+        "third": "0100H"
+      },
+      "expect": {
+        "largest": "0300H"
+      }
+    },
+    {
+      "name": "largest second",
+      "inputs": {
+        "first": "0100H",
+        "second": "0300H",
+        "third": "0200H"
+      },
+      "expect": {
+        "largest": "0300H"
+      }
+    },
+    {
+      "name": "largest third",
+      "inputs": {
+        "first": "0100H",
+        "second": "0200H",
+        "third": "0300H"
+      },
+      "expect": {
+        "largest": "0300H"
+      }
+    },
+    {
+      "name": "all equal",
+      "inputs": {
+        "first": "1234H",
+        "second": "1234H",
+        "third": "1234H"
+      },
+      "expect": {
+        "largest": "1234H"
+      }
+    },
+    {
+      "name": "8000H is larger than 7FFFH (unsigned)",
+      "inputs": {
+        "first": "7FFFH",
+        "second": "8000H",
+        "third": 1
+      },
+      "expect": {
+        "largest": "8000H"
+      }
+    },
+    {
+      "name": "same high byte, the low bytes decide",
+      "inputs": {
+        "first": "12F0H",
+        "second": "1234H",
+        "third": "12FFH"
+      },
+      "expect": {
+        "largest": "12FFH"
+      }
+    }
+  ],
+  "random": {
+    "trials": 100,
+    "seed": 1
+  }
+}

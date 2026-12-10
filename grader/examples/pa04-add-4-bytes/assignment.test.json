@@ -1,0 +1,70 @@
+{
+  "format": "workbench86-test/1",
+  "title": "PA04: Add four bytes",
+  "solution": "../../../examples/assignments/pa04-add-4-bytes.asm",
+  "steps": 10000,
+  "inputs": [
+    {
+      "name": "bytes",
+      "memory": "4000H",
+      "type": "byte",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "sum",
+      "memory": "4004H",
+      "type": "byte",
+      "after": 2
+    }
+  ],
+  "cases": [
+    {
+      "name": "the lab sheet's values",
+      "inputs": {
+        "bytes": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expect": {
+        "sum": "0AH"
+      }
+    },
+    {
+      "name": "sum wraps past FFH",
+      "inputs": {
+        "bytes": [
+          "0FFH",
+          1,
+          0,
+          0
+        ]
+      },
+      "expect": {
+        "sum": 0
+      }
+    },
+    {
+      "name": "all FFH",
+      "inputs": {
+        "bytes": [
+          "0FFH",
+          "0FFH",
+          "0FFH",
+          "0FFH"
+        ]
+      },
+      "expect": {
+        "sum": "0FCH"
+      }
+    }
+  ],
+  "random": {
+    "trials": 100,
+    "seed": 1
+  }
+}

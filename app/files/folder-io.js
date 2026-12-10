@@ -1,6 +1,7 @@
 // ============================================================
-// workbench86 Files Folder I/O: reading the bound folder, Ctrl+S,
-// rename, and the bytes of a file (see app/files/folder.js)
+// workbench86 Files Folder I/O: reading the bound folder and its
+// folders, Ctrl+S, rename and move, New folder, and the bytes of a
+// file (see app/files/folder.js)
 // ============================================================
 
 // === READ THE FOLDER ===
@@ -23,16 +24,22 @@ function folderSync(report) {
   });
 }
 
-// name -> what fdRead gives, or null for a file that did not change (or cannot be read now).
+// path -> what fdRead gives, or null for a file that did not change (or cannot be read
+// now). The path is the file's in the folder: lab3/odev1.asm. found.dirs: its folders.
+// What was not seen is not known to be gone: everything after the walk stopped early
+// (found.more: 'files', or 'folders' when too many entries were looked at), and what is
+// in a folder that was not read (found.skipped: too deep, one too many, a name My files
+// cannot show). found.cut: a limit was reached, and found.refused: the folders with a
+// name My files cannot show; a note says both.
 async function fdList(dir) {
   let found = new Map(), count = 0;
-  for await (let [name, h] of dir.entries()) {
-    if (h.kind !== 'file' || name[0] === '.' || !FD_TYPES.test(name)) continue;
-    if (++count > FD_MAX_FILES) { found.more = true; break; }
+  found.dirs = []; found.skipped = []; found.refused = [];
+  await fdWalk(dir, found, async function(name, h) {
+    if (++count > FD_MAX_FILES) { found.more = 'files'; found.cut = true; return false; }
     let f = dynamicFiles.find(x => x.disk && x.disk.name === name);
     try {
       let file = await h.getFile();
-      if (file.size > FD_MAX_SIZE) { if (f) found.set(name, null); continue; }
+      if (file.size > FD_MAX_SIZE) { if (f) found.set(name, null); return; }
       let same = f && f.disk.text !== null && f.disk.mtime === file.lastModified && f.disk.size === file.size;
       found.set(name, same ? null : await fdRead(file));
     } catch (e) {
@@ -41,18 +48,45 @@ async function fdList(dir) {
       // (NotFoundError): the next read sees it. A folder that is gone fails in entries().
       if (f) found.set(name, null);
     }
-  }
+  });
   return found;
+}
+
+// The folder, then its folders, the outer ones first: each file the editor opens goes to
+// fn(path, handle), which can stop the walk with false. Folders whose name starts with a
+// dot are passed over (.git, .vscode). A home folder bound by mistake does not lock the
+// page: at most FD_MAX_DEPTH folders deep, FD_MAX_DIRS folders and FD_MAX_SCAN entries
+// of every kind are looked at.
+async function fdWalk(dir, found, fn) {
+  let queue = [[dir, '', 0]], scanned = 0;
+  while (queue.length) {
+    let [h, at, depth] = queue.shift();
+    for await (let [name, e] of h.entries()) {
+      if (++scanned > FD_MAX_SCAN) { found.more = found.more || 'folders'; found.cut = true; return; }
+      if (name[0] === '.') continue;
+      let path = at ? at + '/' + name : name;
+      if (e.kind === 'directory') {
+        if (pathClean(path, true).error) { found.skipped.push(path); found.refused.push(path); continue; }   // a name My files cannot show
+        if (depth >= FD_MAX_DEPTH || found.dirs.length >= FD_MAX_DIRS) { found.skipped.push(path); found.cut = true; continue; }
+        found.dirs.push(path);
+        queue.push([e, path, depth + 1]);
+        continue;
+      }
+      if (e.kind !== 'file' || !FD_TYPES.test(name)) continue;
+      if (await fn(path, e) === false) return;
+    }
+  }
 }
 
 function fdApply(found, report) {
   syncActiveTab();
   let notes = [], changed = report;
+  let unseen = p => !!found.more || (found.skipped || []).some(d => pathUnder(p, d));
   dynamicFiles.filter(f => f.disk).forEach(function(f) {
     let d = found.get(f.disk.name);
     if (d === null) return;
     changed = true;
-    if (d === undefined) { if (!found.more) fdGone(f, notes); return; }
+    if (d === undefined) { if (!unseen(f.disk.name)) fdGone(f, notes); return; }
     if (d.text === f.disk.text) { fdSetDisk(f, d); return; }
     if (f.content === f.disk.text || f.content === d.text) { fdTake(f, d); return; }
     if (fdTold.has(f.disk.name + '@' + d.mtime)) return;
@@ -64,20 +98,40 @@ function fdApply(found, report) {
     let f = {name: fdKey(name), content: d.text, folder: 'disk'};
     fdSetDisk(f, Object.assign({name}, d));
     dynamicFiles.push(f);
+    if (typeof bpFolderFile === 'function') bpFolderFile(f.name, d.text);   // breakpoints kept for this text only (app/main/editor.js)
     changed = true;
   });
-  if (found.more) notes.push('Only the first ' + FD_MAX_FILES + ' files of the folder ' + fdDir.name + ' are listed.');
+  // Its folders: the empty ones show too. Those not seen this time are kept.
+  let dirs = Array.from(new Set(found.dirs.concat(Array.from(fdDirs).filter(unseen))));
+  if (dirs.join('\n') !== Array.from(fdDirs).join('\n')) { fdDirs = new Set(dirs); changed = true; }
+  if (found.more === 'files') notes.push('Only the first ' + FD_MAX_FILES + ' files of the folder ' + fdDir.name + ' are listed.');
+  else if (found.cut) notes.push('Only part of the folder ' + fdDir.name + ' is listed: My files reads at most ' + FD_MAX_DEPTH +
+    ' folders deep, ' + FD_MAX_DIRS + ' folders and ' + FD_MAX_FILES + ' files.');
+  // Said once for each set of such folders, not at every reading of the folder.
+  let refused = found.refused || [];
+  if (refused.length && !fdTold.has('refused@' + refused.join('\n'))) {
+    fdTold.add('refused@' + refused.join('\n'));
+    let one = refused.length === 1;
+    notes.push((one ? 'The folder ' : 'The folders ') + zipList(refused) + ' in ' + fdDir.name + (one ? ' has a name' : ' have names') +
+      ' My files does not take (the New box would refuse ' + (one ? 'it' : 'them') + '), so ' + (one ? 'it and its' : 'they and their') +
+      ' files are not listed. Rename ' + (one ? 'it' : 'them') + ' in Explorer or Finder.');
+  }
   if (notes.length) fsNotice(notes.join(' '));
   if (!changed) return;
   // An open rename box would be lost with the rows; the next rebuild shows the changes.
   if (!document.querySelector('#fbTree .fb-inline-input')) buildExDropdown();
   renderTabs();
-  if (report) sLog('My files shows the ' + folderFiles().length + ' file(s) of the folder ' + fdDir.name + '.', 0);
+  if (report) { let n = folderFiles().length; sLog('My files shows ' + (n ? 'the ' + zipCount(n, 'file') : 'no file') + ' of the folder ' + fdDir.name + '.', 0); }
 }
 
 // Changed only in the folder: the page takes the new text, keeping the cursor where it can.
 function fdTake(f, d) {
   fdSetDisk(f, d);
+  // Its breakpoints follow the new text (app/main/editor.js); in the tab in front, updLn moves them.
+  if (f.name !== activeTabKey && typeof bpEdit === 'function') {
+    let t = openTabs.find(x => x.key === f.name);
+    bpEdit(f.name, t ? t.content : f.content, d.text);
+  }
   if (setFileText(f, d.text)) sLog(f.disk.name + ' changed in the folder. The editor shows the new text.', 0);
 }
 
@@ -87,6 +141,7 @@ function fdGone(f, notes) {
   if (f.disk.text === null) return;
   if (f.content === f.disk.text && !openTabs.some(t => t.key === f.name)) {
     dynamicFiles = dynamicFiles.filter(x => x !== f);
+    fileKeyForget(f.name);   // app/files/dirs.js
     return;
   }
   fdSetDisk(f, {text: null, mtime: 0, size: 0});
@@ -143,7 +198,7 @@ async function fdWrite(f) {
       how = Object.assign({}, how, {enc: 'utf-8', bom: false});
       bytes = fdEncode(text, how);
     }
-    fh = fh || await dir.getFileHandle(name, {create: true});
+    fh = fh || await (await fdDirOf(dir, name, true)).getFileHandle(fdBase(name), {create: true});   // its folders too
     w = await fh.createWritable();
     await w.write(bytes);
     await w.close();
@@ -168,21 +223,66 @@ function fdSaved(f) {
   sLog('Saved ' + f.disk.name + ' in the folder ' + fdDir.name + '.', 0);
 }
 
+// A file of the folder by its path there, or null. Its folders are made with `create`.
 async function fdHandle(dir, name) {
-  try { return await dir.getFileHandle(name); }
+  try { return await (await fdDirOf(dir, name)).getFileHandle(fdBase(name)); }
   catch (e) { if (e.name === 'NotFoundError') return null; throw e; }
 }
+async function fdDirOf(dir, path, create) {
+  let parts = path.split('/');
+  parts.pop();
+  for (let p of parts) dir = await dir.getDirectoryHandle(p, {create: !!create});
+  return dir;
+}
+function fdBase(path) { return path.slice(path.lastIndexOf('/') + 1); }
 
-// === RENAME ===
-// From renameFile (app/files/tree.js). A file the folder has is renamed there too:
-// with move() where the browser has it, otherwise by writing the same bytes under the
-// new name and then removing the old file.
+// === NEW FOLDER ===
+// From dirNew (app/files/dirs.js): made in the folder at once, as an empty folder.
+// Files go into it with Ctrl+S, as everywhere.
+function folderMakeDir(path) {
+  let dir = fdDir;
+  if (!dir) return false;
+  (fdState === 'ready' ? Promise.resolve(true) : fdPermission(true)).then(function(ok) {
+    if (dir !== fdDir) return;
+    if (!ok) { sLog('Not made: no permission for the folder ' + dir.name + '.', 1); return; }
+    fdState = 'ready';
+    fdRun(async function() {
+      try { await fdDirOf(dir, path + '/x', true); }
+      catch (e) {
+        if (dir !== fdDir) return;
+        if (e.name === 'NotAllowedError') fdState = 'locked';
+        if (e.name === 'NotFoundError') fdState = 'missing';
+        buildExDropdown();
+        sLog('Could not make the folder ' + path + ' in ' + dir.name + ' (' + (e.message || e.name) + ').', 1);
+        return;
+      }
+      if (dir !== fdDir) return;
+      pathAncestors(path + '/x').forEach(d => fdDirs.add(d));
+      fbOpenAlso = pathAncestors(path).concat([path]).map(d => fbFolderPath('disk', d));
+      fbRefocusKey = fbFolderPath('disk', path);
+      buildExDropdown();
+      sLog('Made the folder ' + path + ' in ' + dir.name + '.', 0);
+    });
+  });
+  return true;
+}
+
+// === RENAME AND MOVE ===
+// From renameFile (app/files/tree.js) and a move (app/files/dirs.js): n is the file's
+// new path in the folder. A file the folder has is renamed or moved there too: with
+// move() where the browser has it, otherwise by writing the same bytes under the new
+// path and then removing the old file.
 function folderRename(key, n) {
   let f = folderEntry(key), dir = fdDir;
-  if (!f || !dir || n === f.disk.name) { buildExDropdown(); return; }
-  let bad = /[\\/:*?"<>|]/.test(n) ? n + ' cannot be a file name (no \\ / : * ? " < > |).'
-    : dynamicFiles.some(x => x.disk && x !== f && x.disk.name.toLowerCase() === n.toLowerCase()) ? 'The folder already has a file named ' + n + '.' : '';
-  if (bad) { sLog(bad, 1); buildExDropdown(); return; }
+  if (!f || !dir) { buildExDropdown(); return; }
+  let c = pathClean(n);
+  if (!c.error) n = dirCanon('disk', c.path);   // into a folder that is there, as it is spelled
+  if (n === f.disk.name) { buildExDropdown(); return; }
+  let twin = c.error ? null : dynamicFiles.find(x => x.disk && x !== f && pathSame(x.disk.name, n));   // named as it is there
+  let bad = c.error ? pathSay(n) + ': ' + c.error
+    : twin ? 'The folder already has a file named ' + twin.disk.name + '.'
+    : dirClash('disk', n, f.disk.name);
+  if (bad) { sLog(bad, 1); buildExDropdown(); return false; }   // the Rename box stays (startInlineEdit)
   let onDisk = f.disk.text !== null, ready = !onDisk || fdState === 'ready';
   (ready ? Promise.resolve(true) : fdPermission(true)).then(function(ok) {
     if (dir !== fdDir) return;
@@ -197,7 +297,13 @@ function folderRename(key, n) {
           if (dir !== fdDir) return;
           if (e.name === 'NotAllowedError') fdState = 'locked';
           if (e.name === 'NotFoundError') fdState = 'missing';
-          sLog('Could not rename ' + old + ' in the folder: ' + (e.message || e.name), 1);
+          // A file in the way that the tree does not list is named as such, and two names
+          // that look the same are told apart.
+          let there = e.there, why = there ? 'it already has a file named ' + there +
+            (there !== old && there.normalize('NFC') === old.normalize('NFC') ? ' (the same name with its accents written another way)' : '') +
+            (dynamicFiles.some(x => x.disk && x.disk.name === there) ? '' : ', which My files does not list: it is too large, not a type the editor opens, or new since the folder was read')
+            : String(e.message || e.name).replace(/\.?$/, '');
+          sLog('Could not rename ' + old + ' in the folder: ' + why + '.', 1);
           buildExDropdown();
           return;
         }
@@ -206,42 +312,60 @@ function folderRename(key, n) {
       }
       fdSetDisk(f, {name: n});
       fdRekey(f, fdKey(n, f.name));
+      pathAncestors(n).forEach(d => fdDirs.add(d));
+      fbOpenAlso = pathAncestors(n).map(d => fbFolderPath('disk', d));   // it shows where it went
       fbRefocusKey = f.name;
       buildExDropdown(); renderTabs();
       if (activeTabKey === f.name && typeof updateBreadcrumb === 'function') { updateBreadcrumb(f.name); updateStatusBarFileType(); }
-      sLog('Renamed ' + old + ' to ' + n + '.', 0);
+      if (typeof mdSync === 'function') mdSync();
+      sLog((fileDir(old) === fileDir(n) ? 'Renamed ' : 'Moved ') + old + ' to ' + n + '.', 0);
     });
   });
 }
 
+// The error of a move refused because `there` is a file already (folderRename says so).
+function fdTaken(there) { let e = new Error('the folder already has a file named ' + there); e.there = there; return e; }
 async function fdMove(dir, from, to) {
   if (from === to) return;
-  if (from.toLowerCase() !== to.toLowerCase()) {
-    if (await fdHandle(dir, to)) throw new Error('the folder already has a file named ' + to);
+  if (!pathSame(from, to)) {
+    if (await fdHandle(dir, to)) throw fdTaken(to);
     return fdMoveOne(dir, from, to);
   }
-  // Only the case changes. Windows and macOS see one file under both names, so it goes
-  // by a temporary name, and back if the second step fails.
-  let tmp = '~' + Date.now().toString(36) + '-' + to;
+  // Only the case changes (pathSame). Windows and macOS see one file under both
+  // names, so it goes by a temporary name, and back if the second step fails.
+  // pathSame also joins names a disk keeps apart (ı and i, İ and i, NFC and NFD,
+  // or any case on Linux): there move() would write over the other file, which
+  // My files may not list (too big, past the limits, written since the last read).
+  // An entry spelled exactly as the new name is that other file.
+  let dst = null;
+  try { dst = await fdDirOf(dir, to); }
+  catch (e) { if (e.name !== 'NotFoundError' && e.name !== 'TypeMismatchError') throw e; }
+  if (dst) for await (const n of dst.keys())
+    if (n === fdBase(to) && !(n === fdBase(from) && fileDir(from) === fileDir(to)))
+      throw fdTaken(to);
+  let tmp = pathJoin(fileDir(to), '~' + Date.now().toString(36) + '-' + fdBase(to));
   await fdMoveOne(dir, from, tmp);
   try { await fdMoveOne(dir, tmp, to); }
   catch (e) { await fdMoveOne(dir, tmp, from).catch(function() {}); throw e; }
 }
 
+// from and to are paths in the folder; the folder `to` goes into is made if need be.
 async function fdMoveOne(dir, from, to) {
-  let fh = await dir.getFileHandle(from);
+  let src = await fdDirOf(dir, from), same = fileDir(from) === fileDir(to);
+  let dst = same ? src : await fdDirOf(dir, to, true);
+  let fh = await src.getFileHandle(fdBase(from));
   if (typeof fh.move === 'function') {
-    try { await fh.move(to); return; }
+    try { await (same ? fh.move(fdBase(to)) : fh.move(dst, fdBase(to))); return; }
     catch (e) { if (e.name === 'NotAllowedError' || e.name === 'NotFoundError') throw e; }
   }
-  let th = await dir.getFileHandle(to, {create: true});
+  let th = await dst.getFileHandle(fdBase(to), {create: true});
   // The same file under another spelling: removing the old name would delete it.
   if (await th.isSameEntry(fh)) throw new Error('this browser cannot rename ' + from + ' to ' + to);
   let bytes = await (await fh.getFile()).arrayBuffer();
   let w = await th.createWritable();
   await w.write(bytes);
   await w.close();
-  await dir.removeEntry(from);
+  await src.removeEntry(fdBase(from));
 }
 
 // === TEXT AND BYTES ===

@@ -1,0 +1,71 @@
+{
+  "format": "workbench86-test/1",
+  "title": "PA10: Compare with 7FH",
+  "solution": "../../../examples/assignments/pa10-compare-with-7f.asm",
+  "steps": 10000,
+  "inputs": [
+    {
+      "name": "byte",
+      "memory": "2300H",
+      "type": "byte"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "answer",
+      "memory": "2400H",
+      "type": "byte"
+    }
+  ],
+  "cases": [
+    {
+      "name": "equal",
+      "inputs": {
+        "byte": "7FH"
+      },
+      "expect": {
+        "answer": "0AAH"
+      }
+    },
+    {
+      "name": "one less",
+      "inputs": {
+        "byte": "7EH"
+      },
+      "expect": {
+        "answer": "01H"
+      }
+    },
+    {
+      "name": "one more (80H, negative if signed)",
+      "inputs": {
+        "byte": "80H"
+      },
+      "expect": {
+        "answer": "0FEH"
+      }
+    },
+    {
+      "name": "zero",
+      "inputs": {
+        "byte": 0
+      },
+      "expect": {
+        "answer": "01H"
+      }
+    },
+    {
+      "name": "FFH",
+      "inputs": {
+        "byte": "0FFH"
+      },
+      "expect": {
+        "answer": "0FEH"
+      }
+    }
+  ],
+  "random": {
+    "trials": 100,
+    "seed": 1
+  }
+}

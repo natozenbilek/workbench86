@@ -258,14 +258,26 @@ async function directLedTest(portVal, label) {
 // Assemble what is in the editor NOW, so the board gets the code the student sees,
 // not an older assemble or simulator memory that a Run/Step has since modified.
 function assembleForUpload() {
+  if (typeof virtualActive === 'function' && virtualActive()) {
+    serialCode('A01', 'Upload cancelled: PATCALLS.INC (built-in) is open. Open the .asm tab, then Upload and Run.');
+    return false;
+  }
+  if (typeof currentFileType === 'function' && currentFileType() === 'md') {
+    serialCode('A01', 'Upload cancelled: a Markdown file is open. Open the .asm tab, then Upload and Run.');
+    return false;
+  }
   if (typeof isHighLevelFile === 'function' && isHighLevelFile()) {
     // doAssemble refuses while a non-.asm tab is active, so there is nothing fresh to send.
     serialCode('A01', 'Upload cancelled: Upload sends assembly. Translate to ASM, open the .asm tab, then Upload and Run.');
     return false;
   }
+  if (typeof activeTabKey !== 'undefined' && !activeTabKey) {   // no file open: no text to send, and Assemble would say so as an error
+    serialCode('A01', 'Upload cancelled: no file is open. Open the .asm tab, then Upload and Run.');
+    return false;
+  }
   if (doAssemble() !== true) {
     let log = document.getElementById('log');
-    serialCode('A02', 'Upload cancelled. Fix the assembler errors first:\n' + (log ? log.textContent : ''));
+    serialCode('A02', 'Upload cancelled. Fix the assembler errors first:\n' + (log && log.whole || ''));   // the whole list (sLog)
     return false;
   }
   if (!pLen) { serialCode('A03', 'Upload cancelled: the program has no instructions.'); return false; }
@@ -278,6 +290,8 @@ async function uploadProgram() {
   simLockOverride = false;                                  // uploading = board mode again
   applySimLock();                                           // stops a simulator run before assembling
   if (!assembleForUpload()) return;
+  // The upload shows in the terminal: in front of Problems (app/panels/bottom.js).
+  if (typeof termTab286 === 'string' && termTab286 !== 'terminal') showTermTab286('terminal');
 
   let org = progOrg;
 
@@ -336,7 +350,7 @@ async function probeDisplay() {
   serialRxLog += '\n[TEST 1] KYDBUF at 0000:047D, all segments ON\n';
   updateSerialTerminal();
   // FF into KYDBUF 047D-0484, then EXIT instead of JMP $, so the monitor gets control
-  // back and refreshes the display from its buffer (April 2026 build, commit c8ec242).
+  // back and refreshes the display from its buffer.
   let mc1 = [
     0x1E, 0xB8, 0x00, 0x00, 0x8E, 0xD8,
     0xC6, 0x06, 0x7D, 0x04, 0xFF, 0xC6, 0x06, 0x7E, 0x04, 0xFF,

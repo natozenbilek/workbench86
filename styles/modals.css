@@ -2,6 +2,18 @@
    workbench86 Modals: Export/import, guide, ports overlay
    ============================================================ */
 
+/* === DELETE A FOLDER (app/files/dirs.js) === */
+.dir-del-pan { max-width: 460px; }
+.dir-del-pan .exp-body p { font-family: var(--sans); font-size: var(--fs-sm); line-height: 1.5; color: var(--text2); }
+.dir-del-pan .dir-del-done { margin-top: var(--sp-3); color: var(--grn); }
+.dir-del-pan .exp-foot { align-items: center; flex-wrap: wrap; }
+/* A long folder name: the Download button wraps it inside, on a line of its own if
+   need be, with Cancel and Delete together under it. */
+.dir-del-pan [data-dirdel=zip] { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; }
+.dir-del-acts { display: flex; gap: var(--sp-3); margin-left: auto; }
+.b-danger { border-color: var(--red); color: var(--red); background: var(--bg3); font-weight: 600; }
+.b-danger:hover { background: var(--red-l); border-color: var(--red); color: var(--red); }
+
 /* === EXPORT MODAL === */
 .exp-ov {
   position: fixed;
@@ -11,7 +23,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--sp-10);
-  background: rgba(8,10,14,.75);
+  background: rgba(12,12,11,.75);
   backdrop-filter: blur(8px);
 }
 .exp-ov[hidden] { display: none !important; }
@@ -35,7 +47,7 @@
   border-bottom: 1px solid var(--brd);
   background: var(--bg3);
 }
-.exp-hd h3 { font-family: var(--serif); font-size: 1rem; font-weight: 600; flex: 1; }
+.exp-hd h3 { font-family: var(--sans); font-size: var(--fs-xl); font-weight: 600; flex: 1; }
 .exp-body { padding: var(--sp-6) var(--sp-8); overflow-y: auto; flex: 1; }
 .exp-out {
   font-family: var(--mono);
@@ -69,7 +81,15 @@
   margin-bottom: var(--sp-4);
 }
 .exp-sub { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text3); margin: var(--sp-2) 0; }
+.hex-msg { align-self: center; flex: 1 1 16em; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); color: var(--red); }   /* an Import that found nothing: said here, the status bar is under the dialog; a long file name wraps */
 .exp-foot { padding: var(--sp-4) var(--sp-8); border-top: 1px solid var(--brd); display: flex; gap: var(--sp-3); justify-content: flex-end; }
+.exp-foot[hidden] { display: none; }   /* the Ports tab while a board is connected */
+
+.shortcuts-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.shortcuts-table td { padding: var(--sp-1) var(--sp-3); vertical-align: top; }
+.shortcuts-table td:first-child { white-space: nowrap; width: 1%; }
+.shortcuts-table .shortcut-section { text-align: left; padding: var(--sp-5) var(--sp-3) var(--sp-2); color: var(--text2); font-weight: 600; }
+.shortcuts-table tr:first-child .shortcut-section { padding-top: 0; }
 
 /* === GUIDE MODAL === */
 .guide-ov {
@@ -80,7 +100,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--sp-10);
-  background: rgba(8,10,14,.75);
+  background: rgba(12,12,11,.75);
   backdrop-filter: blur(8px);
 }
 .guide-ov[hidden] { display: none !important; }
@@ -104,7 +124,7 @@
   border-bottom: 1px solid var(--brd);
   background: var(--bg3);
 }
-.guide-hd h2 { font-family: var(--serif); font-size: 1rem; font-weight: 600; flex: 1; }
+.guide-hd h2 { font-family: var(--sans); font-size: var(--fs-xl); font-weight: 600; flex: 1; }
 .guide-body {
   flex: 1;
   overflow-y: auto;
@@ -114,29 +134,30 @@
   scrollbar-width: thin;
   scrollbar-color: var(--brd) transparent;
 }
-.guide-body h3 { font-family: var(--serif); font-size: var(--fs-lg); font-weight: 600; margin: 1rem 0 .4rem; color: var(--text); }
+.guide-body h3 { font-family: var(--sans); font-size: var(--fs-lg); font-weight: 600; margin: 1rem 0 .4rem; color: var(--text); }
 .guide-body h3:first-child { margin-top: 0; }
 .guide-body h4 { font-size: var(--fs-sm); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); margin: .8rem 0 .3rem; }
-.guide-body table { border-collapse: collapse; width: 100%; font-size: var(--fs-md); margin: .4rem 0; }
+.guide-body table { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); margin: .4rem 0; }
 .guide-body th, .guide-body td { border: 1px solid var(--brd); padding: 3px var(--sp-3); text-align: left; }
 .guide-body th { background: var(--bg3); font-family: var(--mono); font-size: var(--fs-sm); font-weight: 600; color: var(--text2); }
 .guide-body code {
   font-family: var(--mono);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   padding: 1px 3px;
   background: var(--bg3);
   border-radius: var(--r-sm);
   color: var(--acc);
 }
 .guide-body p { margin: .4rem 0; }
+.guide-body ol, .guide-body ul { margin: .4rem 0; padding-left: 1.6em; }   /* the numbers inside the panel */
 .guide-note {
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   color: var(--text2);
-  border-left: 3px solid var(--blu);
-  padding: var(--sp-3) var(--sp-5);
+  border: 1px solid var(--blu-line);
+  padding: calc(var(--sp-3) - 1px) var(--sp-5) calc(var(--sp-3) - 1px) var(--sp-6);   /* the text where it was with the 3 px line on the left */
   background: var(--blu-l);
   margin: var(--sp-4) 0;
-  border-radius: 0 3px 3px 0;
+  border-radius: var(--r-sm);
 }
 .guide-tabs { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-5); flex-wrap: wrap; }
 .guide-tab {

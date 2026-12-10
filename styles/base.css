@@ -3,6 +3,11 @@
    ============================================================ */
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+/* Code shows the characters typed: JetBrains Mono would otherwise draw ===, ->
+   and != as one sign. Set on every element, as a textarea does not inherit it. */
+* { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; }
+/* Read by a screen reader, not shown (the check while typing says the error F8 went to). */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 body {
   font-family: var(--sans);
@@ -24,7 +29,7 @@ body {
   padding: 0 var(--sp-8);
   border-bottom: 1px solid var(--brd);
   background: var(--bg2);
-  height: 48px;
+  height: 40px;   /* 30 px buttons with 5 px above and below; 44 px on touch screens (utilities.css) */
   flex-shrink: 0;
   box-shadow: var(--shadow-sm);
   z-index: 10;
@@ -60,7 +65,11 @@ body {
 .b:hover { background: var(--bg4); color: var(--text); }
 .b:active { background: var(--bg5); }
 .b:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--blu); }
-.b:disabled { opacity: .35; cursor: not-allowed; }
+/* Disabled by colour, not opacity: opacity would fade its tooltip too. Assemble's
+   spinner (.loading) and Upload's busy state keep their own look. */
+.b:disabled:not(.loading):not([aria-busy='true']), .b:disabled:not(.loading):not([aria-busy='true']):hover {
+  opacity: 1; color: var(--text-dis); background: transparent; border-color: var(--brd); box-shadow: none; cursor: not-allowed;
+}
 
 /* Outlined (secondary): border visible */
 .b-out {
@@ -78,17 +87,20 @@ body {
   font-family: var(--sans);
   letter-spacing: .01em;
 }
-.bp:hover { background: #9dc2fa; box-shadow: 0 1px 6px rgba(138,180,248,.3); }
-.bp:active { background: #7aa8e8; }
+.bp:hover { background: var(--blu-h); border-color: var(--blu-h); color: #111; box-shadow: 0 1px 6px var(--blu-sh); }   /* #111: .b:hover would light the text */
+.bp:active { background: var(--blu-a); border-color: var(--blu-a); }
 
-/* Filled green: Run button */
+/* Run: outlined green, so Assemble is the one filled button; filled while
+   running (Pause), which shows at a glance that the program runs. */
 .bg {
-  background: var(--grn);
-  color: #111;
+  background: var(--bg3);
+  color: var(--grn);
   border-color: var(--grn);
   font-weight: 600;
 }
-.bg:hover { background: #96d4a6; box-shadow: 0 1px 6px rgba(129,201,149,.3); }
+.bg:hover { background: var(--grn-l); color: var(--grn); }
+.bg.bg-on { background: var(--grn); color: #111; }
+.bg.bg-on:hover { background: var(--grn-h); border-color: var(--grn-h); color: #111; box-shadow: 0 1px 6px var(--grn-sh); }
 
 /* Filled blue: modal actions */
 .b-blu {
@@ -97,7 +109,8 @@ body {
   border-color: var(--blu);
   font-weight: 600;
 }
-.b-blu:hover { background: #9dc2fa; box-shadow: 0 1px 6px rgba(138,180,248,.3); }
+.b-blu:hover { background: var(--blu-h); border-color: var(--blu-h); color: #111; box-shadow: 0 1px 6px var(--blu-sh); }
+.b-blu:active { background: var(--blu-a); border-color: var(--blu-a); }
 
 /* === STATUS PILL === */
 .pill {
@@ -154,7 +167,7 @@ body {
   align-items: center;
   justify-content: space-between;
   font-family: var(--sans);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .06em;
@@ -166,11 +179,11 @@ body {
 }
 /* Labelled toolbar under the header: New, Open, Download. Wraps on a narrow panel. */
 .fb-toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-1); padding: var(--sp-2); border-bottom: 1px solid var(--brd); flex-shrink: 0; }
-.fb-tool { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 28px; padding: 0 var(--sp-3); font: 500 var(--fs-xs)/1 var(--sans); color: var(--text2); background: transparent; border: 1px solid transparent; border-radius: var(--r-md); cursor: pointer; white-space: nowrap; }
+.fb-tool { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 28px; padding: 0 var(--sp-2); font: 500 var(--fs-xs)/1 var(--sans); color: var(--text2); background: transparent; border: 1px solid transparent; border-radius: var(--r-md); cursor: pointer; white-space: nowrap; }
 .fb-tool:hover { background: var(--bg4); color: var(--text); }
 .fb-tool:focus-visible, .fb-act:focus-visible { outline: 2px solid var(--blu); outline-offset: 1px; }
-.fb-tool:disabled { opacity: .45; cursor: default; }
-.fb-tool:disabled:hover { background: transparent; color: var(--text2); }
+.fb-act:focus-visible { outline-offset: 0; }   /* inside its 28 px row: the folder's box (overflow: hidden) cut 1 px off the ring */
+.fb-tool:disabled, .fb-tool:disabled:hover { color: var(--text-dis); background: transparent; cursor: default; }
 .ico { width: 16px; height: 16px; display: block; flex-shrink: 0; }
 .fb-tree { flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--brd) transparent; padding: var(--sp-1) 0; }
 .fb-folder { user-select: none; }
@@ -179,10 +192,10 @@ body {
   align-items: center;
   gap: var(--sp-2);
   min-height: 28px;
-  padding: 0 var(--sp-4) 0 var(--sp-3);
+  padding: 0 var(--sp-2) 0 var(--sp-3);   /* its buttons 4 px from the edge, as a file's */
   cursor: pointer;
   font-family: var(--sans);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text2);
   transition: background var(--tr-fast);
@@ -195,12 +208,12 @@ body {
 .fb-file {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
   min-height: 28px;
   padding: 0 var(--sp-2) 0 26px;
   cursor: pointer;
   font-family: var(--sans);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   color: var(--text2);
   transition: all var(--tr-fast);
   white-space: nowrap;
@@ -211,11 +224,58 @@ body {
 /* Row buttons (rename, delete, copy, download): on hover and keyboard focus; always on touch screens */
 .fb-acts { display: none; gap: 1px; flex-shrink: 0; }
 .fb-file:hover .fb-acts, .fb-file:focus-within .fb-acts { display: flex; }
-@media (hover: none) { .fb-acts { display: flex; } }
+/* Alignment: a file's or a folder's buttons take their room from the end of its name, which
+   ends in "…" before them, so the icon and the name stay where they are when the buttons come
+   (on hover and keyboard focus). As many of them as fit beside 34 px of the name (three letters
+   and "…"), a whole number of 24 px buttons: deep in a narrow Explorer a row keeps its name and
+   shows fewer buttons, Download the first to go, then Delete. The right-click menu, F2, Del and
+   the Download above the tree still do what they did. The buttons that are not in the width go
+   (@container, below); the 4 px gap before them is in their box, so a row with no room for one
+   gives the gap to its name. A short name gives them the room it does not use: their box starts
+   at its full width and gives way first (flex-shrink), down to the width that leaves the name
+   34 px, and the name's box starts at its text's width, so a row hides a button only when its
+   name would be cut. My files' row has the room: its buttons are all there. */
+.fb-file > .fb-acts, .fb-dir > .fb-folder-hd > .fb-acts {
+  --fb-acts-n: 2; --fb-keep: 34px;
+  container: fb-acts / inline-size;
+  justify-content: flex-end;
+  margin-left: calc(-1 * var(--sp-2));
+  padding-left: min(var(--sp-2), var(--fb-fit));
+  flex: 0 1000000 auto;
+  width: calc(var(--sp-2) + var(--fb-acts-n) * 25px - 1px);
+  min-width: calc(min(var(--sp-2), var(--fb-fit)) + min(var(--fb-acts-n) * 25px - 1px, var(--fb-fit)));
+}
+.fb-file > .fb-name, .fb-dir > .fb-folder-hd > .fb-name { flex: 1 1 auto; }
+.fb-file > .fb-acts:has(> .fb-act:nth-child(3)) { --fb-acts-n: 3; }
+/* --fb-fit: the room the name leaves them, the row less its icon (16 px) and two 4 px gaps; a
+   folder's also less its arrow and a third gap. In whole buttons (24 px and a 1 px gap) where the
+   browser has round(). */
+.fb-file > .fb-acts { --fb-fit: max(0px, 100% - 24px - var(--fb-keep)); }
+.fb-dir > .fb-folder-hd > .fb-acts { --fb-fit: max(0px, 100% - 44px - var(--fb-keep)); }
+@supports (width: round(down, 1px, 1px)) {
+  .fb-file > .fb-acts { --fb-fit: max(0px, round(down, 100% - 23px - var(--fb-keep), 25px) - 1px); }
+  .fb-dir > .fb-folder-hd > .fb-acts { --fb-fit: max(0px, round(down, 100% - 43px - var(--fb-keep), 25px) - 1px); }
+}
+@container fb-acts (max-width: 73.5px) { .fb-acts > .fb-act:nth-child(n+3) { display: none; } }
+@container fb-acts (max-width: 48.5px) { .fb-acts > .fb-act:nth-child(n+2) { display: none; } }
+@container fb-acts (max-width: 23.5px) { .fb-acts > .fb-act { display: none; } }
+/* My files' name 2 px nearer its buttons, so it is whole in the narrowest Explorer (150 px; it
+   was cut by 1 px there) */
+.fb-folder:not(.fb-dir) > .fb-folder-hd > .fb-acts { margin-left: calc(-1 * var(--sp-1)); }
+@media (hover: none) {
+  .fb-acts { display: flex; }
+  /* a file's Download first, so its Rename and Delete stand at the row's end, over a folder's
+     (and over My files' two buttons) */
+  .fb-file > .fb-acts > .fb-act:nth-child(3) { order: -1; }
+}
 .fb-file.fb-editing .fb-acts { display: none; }
+.fb-editing > .fb-name { margin-left: calc(-1 * var(--sp-1)); }   /* a Rename box's text where the name was, the box 2 px clear of the icon: its border and 1 px (app/files/tree.js) in the gap before it */
 .fb-act { width: 24px; height: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--r); background: transparent; color: var(--text2); cursor: pointer; }
 .fb-act:hover { background: var(--bg5); color: var(--text); }
-.fb-empty { padding: var(--sp-2) var(--sp-4) var(--sp-2) 26px; font-size: var(--fs-md); color: var(--text2); white-space: normal; }
+.fb-empty { padding: var(--sp-2) var(--sp-4) var(--sp-2) calc(26px + 16px + var(--sp-2)); font-size: var(--fs-sm); color: var(--text2); white-space: normal; }   /* the text where the names start: a file's 26 px, its icon and the gap */
+/* Moving with the mouse (app/files/drag.js): the row being dragged, and the folder it would go to */
+.fb-dragging { opacity: .5; }
+.fb-folder.fb-drop { background: var(--blu-l); outline: 1px dashed var(--blu); outline-offset: -1px; }
 
 /* === SIM BAR === */
 .sim-bar {
@@ -229,35 +289,24 @@ body {
   background: var(--bg3);
   flex-shrink: 0;
 }
-.sim-bar .sim-ctrls { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.sim-bar .sim-ctrls { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .sim-bar select {
   font-family: var(--mono);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   padding: var(--sp-1) var(--sp-2);
   border: 1px solid var(--brd);
   border-radius: var(--r);
   background: var(--bg3);
   color: var(--text);
   min-height: 26px;
+  align-self: stretch; max-height: 28px;   /* as tall as the buttons when it shares their row; alone it keeps its 26 px */
 }
+@media (max-width: 768px) { .sim-bar select { align-self: center; } }   /* the touch buttons are taller: centred beside them */
+.sim-bar select:disabled { color: var(--text-dis); opacity: 1; cursor: not-allowed; }   /* as the disabled buttons beside it (the board lock); not also the browser's own fading */
 .ctrls { display: flex; gap: 3px; }
 .sim-ctrls { display: flex; align-items: center; gap: 3px; }
 .sim-ctrls .b { padding: var(--sp-2) var(--sp-4); min-height: 26px; font-size: var(--fs-sm); }
 
-/* === LOG BAR === */
-.lb {
-  font-family: var(--mono);
-  font-size: var(--fs-md);
-  padding: var(--sp-2) var(--sp-5);
-  border-top: 1px solid var(--brd);
-  color: var(--text3);
-  flex-shrink: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.lb.ls { color: #6A8759; }
-.lb.le { color: var(--red); }
 
 /* === SERIAL CONNECTION === */
 .serial-status { display: flex; align-items: center; gap: var(--sp-2); font-family: var(--mono); font-size: var(--fs-sm); }
@@ -287,7 +336,7 @@ body {
   padding: var(--sp-2) 0;
   min-width: 160px;
   font-family: var(--sans);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
 }
 .ctx-item {
   padding: 5px var(--sp-8);
@@ -300,7 +349,6 @@ body {
 }
 .ctx-item:hover { background: var(--bg4); color: var(--text); }
 .ctx-sep { height: 1px; background: var(--brd); margin: 3px 0; }
-.ctx-item.disabled { color: var(--text3); pointer-events: none; opacity: .5; }
 
 /* === OUTPUT BOX === */
 .out-box {
@@ -318,10 +366,8 @@ body {
 }
 
 /* === RESPONSIVE === */
-@media (max-width: 1024px) {
-  .mn { grid-template-columns: 180px 1fr; }
-  .rp { grid-column: 1/3; border-top: 1px solid var(--brd); max-height: 50vh; }
-}
+/* Down to 641 px the three columns stay side by side, sized by
+   app/ui/resize-handles.js; below that they stack (also utilities.css). */
 @media (max-width: 640px) {
   .mn { grid-template-columns: 1fr; grid-template-rows: auto; }
   .lp { max-height: 25vh; }
@@ -332,13 +378,11 @@ body {
 }
 
 /* Light theme specifics */
-:root[data-theme='light'] .lb.ls { color: #27ae60; }
 :root[data-theme='light'] .fb-file:hover { background: rgba(0,0,0,.04); }
 :root[data-theme='light'] .fb-file.active { background: var(--blu-l); }
 /* Filled buttons on the light theme: dark text on the darker light accents is too faint */
-:root[data-theme='light'] .bp, :root[data-theme='light'] .b-blu, :root[data-theme='light'] .bg,
+:root[data-theme='light'] .bp, :root[data-theme='light'] .b-blu, :root[data-theme='light'] .bg.bg-on,
 :root[data-theme='light'] .b-serial:hover, :root[data-theme='light'] .b-serial.connected,
 :root[data-theme='light'] .b-upload.active:hover { color: #fff; }
-:root[data-theme='light'] .bp:hover, :root[data-theme='light'] .b-blu:hover { background: #1a5a85; border-color: #1a5a85; }
-:root[data-theme='light'] .bg:hover { background: #166238; border-color: #166238; }
 :root[data-theme='light'] .bp.loading { color: transparent; }
+:root[data-theme='light'] .b:disabled:not(.loading):not([aria-busy='true']) { color: var(--text-dis); }   /* over the white of the filled buttons above */

@@ -43,6 +43,9 @@ DONE:   MOV     AL,00H
 ; DI = number of periods (sets the length)
 ; Each period: lines high, wait, lines low, wait. One pass of NOP and
 ; LOOP costs 12 clocks, so a count of 900 is 1.35 ms at 8 MHz.
+; The table below names the notes by their steps: at 8 MHz the whole
+; scale sounds about six semitones higher (key 1 near 370 Hz). The
+; board's clock is not confirmed yet.
 PLAY:   MOV     AL,0FFH
         OUT     UPORT1,AL
         MOV     CX,SI

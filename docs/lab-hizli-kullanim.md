@@ -10,7 +10,7 @@ USB↔RS-232 çevirici gerekir (B bölümü).
   **Upload and Run** gri kalır. Sadece simülasyon için Firefox/Safari de olur.
 - **Proje linki:** https://natozenbilek.github.io/workbench86/
 - **Adım adım anlatım:** https://natozenbilek.github.io/workbench86/howto/?lang=tr
-  (programın üst çubuğundaki **How to use** da bu sayfayı açar).
+  (programın üst çubuğundaki ⋮ menüsünde bulunan **How to use** da bu sayfayı açar).
 
 ---
 
@@ -23,10 +23,11 @@ USB↔RS-232 çevirici gerekir (B bölümü).
 3. **Ctrl+Enter** (veya ▶ Assemble) → kod derlenir. Hata varsa ilgili satır kırmızı
    işaretlenir, en alttaki durum çubuğunda mesaj çıkar.
 4. **Step** ile tek tek, **Run** ile akıcı çalıştır. Sağ paneldeki kartlardan
-   register / bayrak (FLAGS) / bellek / stack / I/O durumunu izle. Sim çubuğundaki
+   register / bayrak (FLAGS) / bellek / stack / I/O durumunu izle; kapalı bir kartı
+   başlığına tıklayıp aç, tarayıcı hangi kartı açtığını hatırlar. Sim çubuğundaki
    **← Back** ile adım adım geri sar, **Fwd →** ile yeniden ileri al (zaman
-   yolculuğu). Geri sarma yalnızca **Step** ile attığın adımlarda işe yarar; Run
-   ile çalışan kısım kaydedilmez.
+   yolculuğu). **← Back** son Step'i ya da son Run'ı bir bütün olarak geri alır;
+   Run'ın içindeki komutlar tek tek kaydedilmez.
    - **Tüm hata ayıklamayı burada, simülatörde yapın.** Sağ panel yalnızca
      simülatörü gösterir.
    - Zamanlayıcı (MUART timer) ya da `WTNMS` kullanan programlar 20 Hz'de çok yavaş
@@ -39,7 +40,7 @@ USB↔RS-232 çevirici gerekir (B bölümü).
 5. Kartı bilgisayara **USB↔RS-232 (seri) çevirici** ile bağla (çeviricinin sürücüsü
    kurulu olmalı; değilse bilgisayar portu görmez).
 6. Üstteki **Device** düğmesine bas → açılan listeden seri portu seç ve izni ver.
-   Bağlanınca sağ panel kilitlenir (aşağıda "Kart modu").
+   Bağlanınca editörün altında terminal açılır ve sağ panel kilitlenir (aşağıda "Kart modu").
 7. Karttaki **PAT RESET**'e bas → terminal panelinde yeni bir `PAT:` istemi görünür
    (kart monitör modunda demektir).
 8. **Upload and Run**'a bas. Sayfa editördeki kodu kendisi derler; önce Assemble'a
@@ -74,7 +75,7 @@ USB↔RS-232 çevirici gerekir (B bölümü).
 
 Kart bağlıyken sağ taraftaki debug paneli kilitlenir. Panelin üstünde
 **Board connected** yazan bir şerit çıkar. Step, Run, Reset ve hız seçimi kapanır.
-Üstte **Upload and Run**'ın yanındaki etiket **BOARD** olur; yükleme sırasında
+Durum çubuğunun solundaki etiket **BOARD** olur; yükleme sırasında
 **UPLOADING**, program kartta çalışırken **BOARD RUNNING** yazar.
 
 Bu bir hata değil. Program kartın işlemcisinde çalışır ve kart sayfaya register ya da
@@ -105,6 +106,8 @@ Doğru akış:
 - Assemble hatası → kırmızı satırı ve alttaki mesajı oku; çoğu hata yanlış operand
   ya da tanımsız etikettir. Upload sırasında da aynı hata çıkar
   (`Error A02: Upload cancelled. Fix the assembler errors first:`) ve karta bir şey gitmez.
+  Editörün altında Problems sekmesi açılır: her hata bir satırdır, birine tıklayınca imleç
+  o satıra gider.
 - **Seri port hatası:**
   - `Warning W01 ... Still listening.` → bir şey yapmanız gerekmez.
     Bazı çeviriciler PAT RESET sırasında bu hatayı üretir; sayfa dinlemeye devam eder.
@@ -146,6 +149,11 @@ Doğru akış:
   bir hafta açmazsanız dosyaları siler. Çıkmadan önce açık dosyayı Explorer'daki
   **Download** ile (kısayol: **Ctrl+S**), hepsini de My files satırındaki zip düğmesinden
   **Download all as zip** ile indirin.
+- My files'ta klasör de açabilirsiniz: My files'a ya da Explorer'ın boş yerine sağ tıklayıp
+  **New folder**'ı seçin, ya da New veya Rename kutusuna yol yazın: `lab3/odev1`, `lab3`
+  klasörünü ve içinde `odev1.asm`'yi açar. Klasörünüz olunca dosyaları fareyle bir klasörün
+  üstüne sürükleyerek de taşıyabilirsiniz. İçinde dosya olan bir klasörü silerken sayfa önce
+  sorar ve dosyaları zip olarak indirmenizi önerir.
 - Chrome ve Edge'de My files'ı bilgisayarınızdaki bir klasöre bağlayabilirsiniz (My files
   satırının üzerine gelince çıkan klasör düğmesi). O zaman **Ctrl+S** dosyayı o klasöre
   kaydeder.
@@ -161,7 +169,9 @@ Sayfa algılayabildiği her hatada kısa bir kod yazar: terminalde `[Error U01] 
 alttaki durum çubuğunda `Error U01: ...`. Uyarılar `Warning W01` diye geçer. Harf olduğu
 için kartın kendi `ERROR 30` satırıyla karışmaz. Bir sorun olduğunda kodu bize yazın;
 terminaldeki **Copy** düğmesi kaydın başına sürümü, tarayıcıyı, son kodu ve son yüklemeyi
-de ekler, onu da gönderebilirsiniz.
+de ekler, onu da gönderebilirsiniz. Terminal kapalıysa bir kod gelince kendiliğinden açılır
+(A02 terminal yerine Problems sekmesini açar); durum çubuğunun solundaki terminal düğmesi de
+onu açıp kapatır.
 
 | Kod | Ne oldu | Ne yapmalı |
 |---|---|---|

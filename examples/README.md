@@ -7,7 +7,7 @@ program in it.
 | Folder | Programs | What is in it |
 |---|---|---|
 | `assignments/` | 28 | The lab assignments PA01 to PA29 (there is no PA18) |
-| `demos/` | 9 | Small algorithms: sorting, factorial, Fibonacci, string operations, a subroutine call, counting on the PAT display |
+| `demos/` | 10 | Small algorithms: sorting, factorial, Fibonacci, string operations, a subroutine call, counting on the PAT display, the sum of an array |
 | `hardware/` | 9 | Short programs for the board: LED patterns, a piezo beep and a serial message |
 | `scripts/` | 6 | Probes for the board's display, piezo and port bits, and two melodies by Beethoven, in the public domain, played on the piezo |
 
@@ -19,7 +19,7 @@ Each file starts with a comment that says what it does.
 2. Add an entry to `manifest.json`, for example:
 
    ```json
-   { "name": "Sum of an array", "file": "demos/sum-array.asm", "category": "demos" }
+   { "name": "Largest byte", "file": "demos/largest-byte.asm", "category": "demos" }
    ```
 
    `name` is the key the app uses for the program; the Explorer shows the file

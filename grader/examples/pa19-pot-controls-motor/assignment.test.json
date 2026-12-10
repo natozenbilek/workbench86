@@ -1,0 +1,33 @@
+{
+  "format": "workbench86-test/1",
+  "title": "PA19: The potentiometer sets the motor's speed",
+  "solution": "../../../examples/assignments/pa19-pot-controls-motor.asm",
+  "_time": "The first change, to 80H, is timed from the start: it must come no later than the solution's time plus 10% (tolerance) plus 1 ms (the default floor), which allows 0 to about 1.02 ms. Every later change answers a pot move, and 30 ms (react) is the most it may lag behind that move.",
+  "time": {
+    "until": 100,
+    "tolerance": 10,
+    "react": 30
+  },
+  "events": [
+    { "at": 20, "pot": "40H" },
+    { "at": 50, "pot": "0C0H" },
+    { "at": 80, "pot": "10H" }
+  ],
+  "inputs": [],
+  "outputs": [
+    { "name": "motor", "dac": true }
+  ],
+  "cases": [
+    { "name": "the pot turned three times" },
+    {
+      "name": "the pot at both ends",
+      "events": [
+        { "at": 30, "pot": 0 },
+        { "at": 70, "pot": "0FFH" }
+      ]
+    }
+  ],
+  "random": {
+    "trials": 0
+  }
+}

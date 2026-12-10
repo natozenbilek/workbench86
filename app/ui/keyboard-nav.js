@@ -29,9 +29,10 @@
     document.querySelectorAll('.fb-folder-items').forEach(function(el){ el.setAttribute('role','group'); });
     document.querySelectorAll('.cd').forEach(function(el){ el.setAttribute('role','region'); });
     document.querySelectorAll('.ch').forEach(function(el){
+      var cd = el.closest('.cd');   // a card is closed by its class (app/panels/layout.js, app/panels/settings.js)
+      if (cd && cd.classList.contains('cd-hero')) { el.removeAttribute('role'); el.removeAttribute('aria-expanded'); return; }   // Current instruction does not close
       el.setAttribute('role','button');
-      var sib = el.nextElementSibling;
-      el.setAttribute('aria-expanded', sib ? String(sib.style.display !== 'none') : 'false');
+      el.setAttribute('aria-expanded', cd ? String(!cd.classList.contains('collapsed')) : 'false');
     });
   }
 
@@ -100,22 +101,45 @@
 
   function digit(e, n) { return e.key === n || e.code === 'Digit' + n; }   // Option+1 on a Mac gives another e.key
 
+  // Enter and Space on a row of the tree belong to the tree: Enter opens the file
+  // or the folder, Space does nothing. Taken before the board's key queue
+  // (core/io/state.js) sees them, which would also take them as 0DH or 20H.
+  document.addEventListener('keydown', function(e) {
+    var t = e.target;
+    if (!t.matches || !t.matches(ITEMS) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === 'Enter') t.click();
+  }, true);
+
   document.addEventListener('keydown', function(e) {
     if (e.altKey && !e.ctrlKey && !e.shiftKey) {
-      if (digit(e, '1')){ e.preventDefault(); focusPanel('.lp'); return; }
+      if (digit(e, '1')){
+        e.preventDefault();
+        if (typeof setExplorerHidden === 'function' && document.querySelector('.mn.lp-hidden')) setExplorerHidden(false);   // hidden files come back
+        focusPanel('.lp');
+        return;
+      }
       if (digit(e, '2')){ e.preventDefault(); focusPanel('.ep'); return; }
-      if (digit(e, '3')){ e.preventDefault(); focusPanel('.rp'); return; }
+      if (digit(e, '3')){
+        e.preventDefault();
+        if (typeof setDebugHidden === 'function' && document.querySelector('.mn.rp-hidden')) setDebugHidden(false);   // a hidden panel comes back
+        focusPanel('.rp');
+        return;
+      }
     }
     var t = e.target;
     if (t.matches && t.matches(ITEMS) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       if (e.key==='ArrowDown') { e.preventDefault(); fbMove(+1); return; }
       if (e.key==='ArrowUp')   { e.preventDefault(); fbMove(-1); return; }
-      if (e.key==='Enter')     { e.preventDefault(); t.click(); return; }
       if (e.key==='ArrowRight'){ e.preventDefault(); fbToggle(true);  return; }
       if (e.key==='ArrowLeft') { e.preventDefault(); fbToggle(false); return; }
       var key = t.classList.contains('fb-file') ? t.getAttribute('data-key') : null;
-      if (e.key==='F2' && key)     { e.preventDefault(); renameFile(key); return; }
-      if (e.key==='Delete' && key) { e.preventDefault(); deleteFile(key); return; }
+      if (e.key==='F2' && key)     { e.preventDefault(); renameFile(key, !!t.wbEx); return; }
+      if (e.key==='Delete' && key) { e.preventDefault(); deleteFile(key, !!t.wbEx); return; }
+      // a folder of My files (app/files/dirs.js)
+      if ((e.key==='F2' || e.key==='Delete') && !key && typeof dirKey === 'function' && dirKey(t, e.key)) { e.preventDefault(); return; }
     }
     var rp = document.querySelector('.rp');
     if (rp && t === rp) {

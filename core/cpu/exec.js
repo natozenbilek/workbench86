@@ -3,6 +3,9 @@
 // Depends on: core.js, decode.js, alu.js, int28.js
 // ============================================================
 
+// The ALU group in the reg field and opcode bits 3-5 of 00-3D and 80-83.
+const ALU_NAMES = ['ADD','OR','ADC','SBB','AND','SUB','XOR','CMP'];
+
 // === MAIN EXECUTION ===
 function execOne() {
   if (halt) return;
@@ -87,9 +90,8 @@ function execOne() {
       if (d) { wide ? setReg16(modrm.reg, res) : setReg8(modrm.reg, res); }
       else { writeRM(modrm, res, segOvr); }
     }
-    let names = ['ADD','OR','ADC','SBB','AND','SUB','XOR','CMP'];
-    curInstr = `${names[grp]} ${wide?'word':'byte'}`;
-    curDesc = `${names[grp]}: ${hex16(dst)} op ${hex16(src)} = ${hex16(res & (wide?0xFFFF:0xFF))}`;
+    curInstr = `${ALU_NAMES[grp]} ${wide?'word':'byte'}`;
+    curDesc = `${ALU_NAMES[grp]}: ${hex16(dst)} op ${hex16(src)} = ${hex16(res & (wide?0xFFFF:0xFF))}`;
   }
   // ALU imm to AL/AX
   else if ((op & 0xC6) === 0x04) {
@@ -99,9 +101,8 @@ function execOne() {
     let dst = wide ? AX : getAL();
     let res = doALU(grp, dst, imm, wide);
     if (grp !== 7) { wide ? (AX = res & 0xFFFF) : setAL(res); }
-    let names = ['ADD','OR','ADC','SBB','AND','SUB','XOR','CMP'];
-    curInstr = `${names[grp]} ${wide?'AX':'AL'},${wide?hex16(imm):hex8(imm)}`;
-    curDesc = `${names[grp]}: ${hex16(dst)} op ${hex16(imm)} = ${hex16(res & (wide?0xFFFF:0xFF))}`;
+    curInstr = `${ALU_NAMES[grp]} ${wide?'AX':'AL'},${wide?hex16(imm):hex8(imm)}`;
+    curDesc = `${ALU_NAMES[grp]}: ${hex16(dst)} op ${hex16(imm)} = ${hex16(res & (wide?0xFFFF:0xFF))}`;
   }
   // ALU immediate group (80-83)
   else if (op >= 0x80 && op <= 0x83) {
@@ -115,9 +116,8 @@ function execOne() {
     let grp = modrm.reg;
     let res = doALU(grp, dst, imm, wide);
     if (grp !== 7) writeRM(modrm, res, segOvr);
-    let names = ['ADD','OR','ADC','SBB','AND','SUB','XOR','CMP'];
-    curInstr = `${names[grp]} rm,${hex16(imm)}`;
-    curDesc = `${names[grp]}: ${hex16(dst)} op ${hex16(imm)} = ${hex16(res & (wide?0xFFFF:0xFF))}`;
+    curInstr = `${ALU_NAMES[grp]} rm,${hex16(imm)}`;
+    curDesc = `${ALU_NAMES[grp]}: ${hex16(dst)} op ${hex16(imm)} = ${hex16(res & (wide?0xFFFF:0xFF))}`;
   }
   // INC reg16 (40-47)
   else if (op >= 0x40 && op <= 0x47) {
@@ -251,7 +251,7 @@ function execOne() {
   }
   // POPF (9D)
   else if (op === 0x9D) {
-    FLAGS = popW() | 0x0002;
+    FLAGS = (popW() & 0x0FD5) | 0x0002;   // as the 80286 in real mode: bits 12-15, 5 and 3 stay 0, bit 1 stays 1
     curInstr = 'POPF'; curDesc = `POPF: ${hex16(FLAGS)}`;
   }
   // MOV AL/AX, moffs (A0,A1)
@@ -336,15 +336,17 @@ function execOne() {
   }
   // IRET (CF)
   else if (op === 0xCF) {
-    IP = popW(); CS = popW(); FLAGS = popW() | 0x0002;
+    IP = popW(); CS = popW(); FLAGS = (popW() & 0x0FD5) | 0x0002;   // as POPF
     curInstr = 'IRET'; curDesc = `IRET \u2192 ${hex16(CS)}:${hex16(IP)}`;
   }
-  // Shift/rotate group (D0-D3)
-  else if (op >= 0xD0 && op <= 0xD3) {
+  // Shift/rotate group: D0/D1 by 1, D2/D3 by CL, and C0/C1 by a byte that
+  // follows the operand (an 80186 addition the board's 80286 runs). The 80286
+  // uses only the low 5 bits of the count, from CL or from the byte.
+  else if ((op >= 0xD0 && op <= 0xD3) || op === 0xC0 || op === 0xC1) {
     wide = op & 1;
     let modrm = decodeModRM(fetchByte(), wide);
-    let cnt = (op >= 0xD2) ? (getCL() & 0x1F) : 1;
-    let val = readRM(modrm, segOvr);
+    let val = readRM(modrm, segOvr);   // fetches the displacement, which comes before the count byte
+    let cnt = (op <= 0xC1) ? (fetchByte() & 0x1F) : (op >= 0xD2) ? (getCL() & 0x1F) : 1;
     let mask = wide ? 0xFFFF : 0xFF;
     let bits = wide ? 16 : 8;
     let res = val;
@@ -368,8 +370,10 @@ function execOne() {
     if (cnt === 1) {
       let msb = (res >> (bits-1)) & 1, nxt = (res >> (bits-2)) & 1;
       switch(modrm.reg) {
-        case 0: case 2: case 3: case 4: case 6: sf(OF, msb ^ gf(CF)); break; // ROL/RCL/RCR/SHL/SAL
-        case 1: sf(OF, msb ^ nxt); break;                                    // ROR: top two bits of the result
+        case 0: case 2: case 4: case 6: sf(OF, msb ^ gf(CF)); break; // ROL/RCL/SHL/SAL
+        // ROR and RCR: the top two bits of the result. For RCR that is the old
+        // MSB XOR the old CF, as Intel defines it; it used to be computed like RCL.
+        case 1: case 3: sf(OF, msb ^ nxt); break;
         case 5: sf(OF, (val >> (bits-1)) & 1); break;                        // SHR: MSB of the original operand
         case 7: sf(OF, 0); break;                                            // SAR never overflows
       }
@@ -377,6 +381,22 @@ function execOne() {
     writeRM(modrm, res, segOvr);
     let sn = ['ROL','ROR','RCL','RCR','SHL','SHR','?','SAR'][modrm.reg];
     curInstr = `${sn} ${wide?'word':'byte'},${cnt}`; curDesc = `${sn}: ${hex16(val)}\u2192${hex16(res)}`;
+  }
+  // IMUL reg16,r/m16,constant: 69 with a word, 6B with a sign-extended byte.
+  // An 80186 addition the board's 80286 runs. CF and OF are set when the
+  // product does not fit in 16 signed bits; the other flags are undefined and
+  // left as they were, like the one-operand IMUL above.
+  else if (op === 0x69 || op === 0x6B) {
+    let modrm = decodeModRM(fetchByte(), 1);
+    let val = readRM(modrm, segOvr);
+    let imm = (op === 0x69) ? fetchWord() : signExt8(fetchByte());
+    let a = (val & 0x8000) ? val - 0x10000 : val;
+    let b = (imm & 0x8000) ? imm - 0x10000 : imm;
+    let res = a * b;
+    setReg16(modrm.reg, res & 0xFFFF);
+    let over = (res < -0x8000 || res > 0x7FFF) ? 1 : 0;
+    sf(CF, over); sf(OF, over);
+    curInstr = `IMUL ${rn16(modrm.reg)},${b}`; curDesc = `IMUL: ${a} * ${b} = ${res}${over ? ' (does not fit in 16 bits)' : ''}`;
   }
   // LOOP/LOOPZ/LOOPNZ/JCXZ (E0-E3)
   else if (op >= 0xE0 && op <= 0xE3) {
@@ -448,10 +468,16 @@ function execOne() {
     curInstr = `OUT DX,${wide?'AX':'AL'}`; curDesc = `OUT: ${hex8(v)}\u2192port ${hex16(DX)}`;
   }
   // HLT (F4)
+  // With IF set and Timer 1 on, it waits up to 100 counts for an interrupt it
+  // can take: a pending request whose vector is set (irqTakeable,
+  // core/io/state.js). A request with an empty vector does not wake it, and
+  // it stops. Before, any pending request woke it, so with no INT 25H handler
+  // it ran on into the bytes after it, and every later HLT woke at once.
   else if (op === 0xF4) {
     if (gf(IF_) && (timerEnabled & 1)) {
-      for (let t = 0; t < 5000 && !irqPending; t++) { timerCount++; if(timerCount>=TIMER_CYCLES_PER_TICK){timerCount=0;if(timerValue>0){timerValue--;if(timerValue===0)irqPending|=0x04;}} }
-      if (irqPending) { curInstr = 'HLT'; curDesc = 'HLT \u2192 woke by interrupt'; cy++; ic++; return; }
+      let can = irqPending && irqTakeable();
+      for (let t = 0; t < 5000 && !can; t++) { timerCount++; if(timerCount>=TIMER_CYCLES_PER_TICK){timerCount=0;if(timerValue>0){timerValue--;if(timerValue===0){irqPending|=0x04;can=irqTakeable();}}} }
+      if (can) { curInstr = 'HLT'; curDesc = 'HLT \u2192 woke by interrupt'; cy++; ic++; return; }
     }
     halt = true; curInstr = 'HLT'; curDesc = 'HALT'; setSt('HALTED');
   }

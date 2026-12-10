@@ -3,49 +3,81 @@
    ============================================================ */
 
 :root {
-  /* Surface colors: 5-step elevation */
-  --bg: #0d0f14;
-  --bg2: #14161e;
-  --bg3: #1a1d28;
-  --bg4: #222636;
-  --bg5: #2a2e40;
+  /* Surface colors: 5-step elevation, a neutral (slightly warm) grey */
+  --bg: #161615;
+  --bg2: #1d1d1b;
+  --bg3: #252523;
+  --bg4: #2e2e2b;
+  --bg5: #383834;
 
-  /* Text hierarchy */
-  --text: #d4d8e4;
-  --text2: #8892aa;
-  --text3: #7a84a0;
+  /* Text hierarchy: every step at least 4.5:1 on bg to bg4 */
+  --text: #e6e3dc;
+  --text2: #a8a49b;
+  --text3: #9a968c;
+  --text-dis: #66635d;   /* a disabled button's label: dim on purpose */
 
   /* Borders */
-  --brd: #252a3c;
-  --brd2: #333952;
+  --brd: #32322f;
+  --brd2: #45443f;
 
-  /* Accent palette: muted, Google-style */
-  --acc: #ea8685;
-  --acc2: #d47170;
-  --acc-l: rgba(234,134,133,.1);
-  --blu: #8ab4f8;
-  --blu-l: rgba(138,180,248,.1);
-  --grn: #81c995;
-  --grn-l: rgba(129,201,149,.1);
-  --amb: #fdd663;
-  --amb-l: rgba(253,214,99,.08);
-  --red: #f28b82;
-  --red-l: rgba(242,139,130,.1);
-  --pur: #c58af9;
-  --pur-l: rgba(197,138,249,.1);
-  --cyn: #78d9ec;
-  --cyn-l: rgba(120,217,236,.08);
+  /* Accent palette, the lab bench's own: copper, steel blue, phosphor green,
+     LED amber and red, lavender, teal. Each keeps one meaning across the page. */
+  --acc: #e38c6b;
+  --acc2: #cc7656;
+  --acc-l: rgba(227,140,107,.1);
+  --blu: #79a9d9;
+  --blu-l: rgba(121,169,217,.1);
+  --grn: #8cc88a;
+  --grn-l: rgba(140,200,138,.1);
+  --amb: #e3b45a;
+  --amb-l: rgba(227,180,90,.09);
+  --red: #e57368;
+  --red-l: rgba(229,115,104,.1);
+  --pur: #b795e0;
+  --pur-l: rgba(183,149,224,.1);
+  --cyn: #6dc3bd;
+  --cyn-l: rgba(109,195,189,.08);
+  /* Worked out here, not with color-mix(), so browsers before it look the same */
+  --blu-h: #8db6df;               /* a filled blue button under the pointer */
+  --blu-a: #6a95bf;               /* ...and pressed */
+  --blu-sh: rgba(121,169,217,.3);
+  --blu-line: rgba(121,169,217,.2);
+  --grn-h: #9dd09c;
+  --grn-sh: rgba(140,200,138,.3);
+  --amb-glow: rgba(227,180,90,.3);
+  --amb-soft: rgba(227,180,90,.15);
+  --amb-occ: rgba(227,180,90,.14);
+  --amb-line: rgba(227,180,90,.3);   /* the border of a warning box */
+  --red-line: rgba(229,115,104,.2);
 
-  /* Typography */
-  /* Fallbacks first that Windows lab PCs have, for when Google Fonts does not load */
-  --mono: 'IBM Plex Mono', Consolas, 'Lucida Console', 'Courier New', monospace;
-  --sans: 'Source Sans 3', 'Segoe UI', Tahoma, Arial, sans-serif;
-  --serif: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+  /* Typography: one family for text, one for code, the same on the How to use
+     page. After the bundled fonts (fonts/), what Windows lab PCs have, for when
+     those do not load. */
+  --sans: 'Atkinson Hyperlegible Next', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, 'Lucida Console', 'Courier New', monospace;
 
-  /* Font sizes: whole pixels, 12px floor (old lab monitors at 96 DPI) */
+  /* Font sizes: whole pixels, 12px floor (old lab monitors at 96 DPI). What
+     each is for:
+       xs    captions and small controls: bit labels, legends, hints,
+             counters, the status bar, tooltips, the buttons of Explorer,
+             Watch, Memory and a Markdown file's bar, Zero and the clock list
+       sm    the working text: the editor, the terminal, buttons, tabs,
+             lists, a Markdown file
+       base  the page's default, panel titles, register values, the ISA
+             guide, the welcome links, the keypad's keys, a Markdown heading
+             of level 3; the app's name at 768px and below
+       lg    the app's name, the command palette's box, the ISA guide's
+             headings, the x that closes a tab or a notice
+       xl    the PAT display, the title of a dialog, the menu button, a
+             Markdown heading of level 2
+       2xl   the welcome heading, a Markdown heading of level 1
+     Weights: 400 for text, 500 for buttons and labels, 600 for titles and
+     for what is marked (the current line, a changed byte). Bold (700) is
+     left for "bench" in the app's name, for <b> and <strong> where no rule
+     sets them to 600, and for Markdown headings. Code and values are in
+     --mono, the words around them in --sans. */
   --fs-xs: 12px;
   --fs-sm: 13px;
-  --fs-md: 13px;
   --fs-base: 14px;
   --fs-lg: 15px;
   --fs-xl: 16px;
@@ -63,10 +95,10 @@
   --sp-12: 24px;
 
   /* Border radius */
-  --r: 4px;
-  --r-sm: 2px;
-  --r-md: 6px;
-  --r-lg: 10px;
+  --r: 6px;
+  --r-sm: 3px;
+  --r-md: 8px;
+  --r-lg: 14px;
   --r-full: 9999px;
 
   /* Transitions: slightly slower for polish */
@@ -95,24 +127,36 @@
   --bg5: #d8d8d2;
   --text: #1a1a1a;
   --text2: #555;
-  --text3: #6b6b6b;
+  --text3: #5f5f5f;
+  --text-dis: #a3a39d;
   --brd: #d0d0c8;
   --brd2: #bbb;
-  --acc: #c0392b;
-  --acc2: #a93226;
-  --acc-l: rgba(192,57,43,.08);
-  --blu: #2471a3;
-  --blu-l: rgba(36,113,163,.08);
-  --grn: #1d7a45;
-  --grn-l: rgba(39,174,96,.08);
-  --amb: #7d6608;
-  --amb-l: rgba(183,149,11,.08);
-  --red: #c0392b;
-  --red-l: rgba(192,57,43,.08);
-  --pur: #8e44ad;
-  --pur-l: rgba(142,68,173,.08);
-  --cyn: #117864;
-  --cyn-l: rgba(23,165,137,.08);
+  --acc: #a34a2a;
+  --acc2: #8c3f23;
+  --acc-l: rgba(163,74,42,.08);
+  --blu: #2b629a;
+  --blu-l: rgba(43,98,154,.08);
+  --blu-h: #224e7b;
+  --blu-a: #1d4369;
+  --blu-sh: rgba(43,98,154,.3);
+  --blu-line: rgba(43,98,154,.2);
+  --grn-h: #25622e;
+  --grn-sh: rgba(42,112,53,.3);
+  --amb-glow: rgba(138,98,0,.3);
+  --amb-soft: rgba(138,98,0,.15);
+  --amb-occ: rgba(138,98,0,.15);
+  --amb-line: rgba(138,98,0,.5);   /* stronger than in dark: a note's grey border is close to .3 here */
+  --red-line: rgba(184,58,46,.2);
+  --grn: #2a7035;
+  --grn-l: rgba(42,112,53,.08);
+  --amb: #8a6200;
+  --amb-l: rgba(180,130,20,.09);
+  --red: #b83a2e;
+  --red-l: rgba(184,58,46,.08);
+  --pur: #7b4bb3;
+  --pur-l: rgba(123,75,179,.08);
+  --cyn: #0f7470;
+  --cyn-l: rgba(15,116,112,.08);
   --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
   --shadow-md: 0 2px 8px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06);
   --shadow-lg: 0 4px 16px rgba(0,0,0,.1), 0 12px 40px rgba(0,0,0,.08);
