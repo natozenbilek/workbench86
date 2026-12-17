@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Go to definition: what a Cmd+click or Ctrl+click on a place means
-// ============================================================
+// Go to definition: what a Cmd+click or Ctrl+click on a place means
 //
 // The rules only: app/editor/goto.js does the click. The definitions come from
 // assembleSource (core/assembler/parser.js), so a file with errors works too.

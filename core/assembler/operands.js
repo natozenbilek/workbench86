@@ -1,10 +1,8 @@
-// ============================================================
-// workbench86 Assembler: Operands (registers, constants, memory)
-// ============================================================
+// Assembler: Operands (registers, constants, memory)
 
 const SEG_REGS = {'ES':0,'CS':1,'SS':2,'DS':3};
 
-// === RESOLVE HELPERS ===
+// Resolve helpers
 function resolveLabel(name, defs, lbls) {
   if (!name) return null;
   let u = name.toUpperCase();
@@ -84,7 +82,7 @@ function needRegOrMem(mn, text, rest) {
   return `${mn} needs a register or a memory operand`;
 }
 
-// === OPERAND PARSING ===
+// Operand parsing
 function parseOperand(s, defs, lbls, addr) {
   if (!s) return null;
   s = s.trim().replace(/,$/, '').trim();

@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 CPU Warnings: mistakes the board would not report
-// ============================================================
+// CPU Warnings: mistakes the board would not report
 // Watches the program while it runs and notes mistakes that the board either
 // does not report or reports only as a crash. It never stops the program and
 // never changes a register, a byte of memory or a port: it only looks at the

@@ -1,8 +1,6 @@
-// ============================================================
-// workbench86 Files Save: writes My files, the generated folder
+// Files Save: writes My files, the generated folder
 // and the open tabs to this browser (app/files/store.js), copy on
 // edit, Download and Ctrl+S
-// ============================================================
 
 let fsTimer = null, fsFirstChange = 0;
 let fsTabsWritten = '';         // the tab state last written, as JSON
@@ -34,7 +32,7 @@ function fsTabState() {
   };
 }
 
-// === SAVE ===
+// Save
 // Called after every change to the files, the tabs or the editor text.
 function scheduleAutosave() {
   if (!fsKept) return;
@@ -131,7 +129,7 @@ function fsWriteDone(puts, ok) {
 }
 
 // Storage failed after the page started (disk or quota full, site data cleared). The
-// page goes on as before v3; files already in My files stay until the page closes.
+// page goes on keeping nothing; files already in My files stay until the page closes.
 function fsStop(msg) {
   if (!fsKept) return;
   fsKept = false;
@@ -149,7 +147,7 @@ function fsAskPersist() {
   try { navigator.storage.persist().catch(function() {}); } catch (e) {}
 }
 
-// === COPY ON EDIT ===
+// Copy on edit
 // The first change to an example or a built-in sample (from editorChanged in
 // app/files/core.js) turns its tab into a file in My files with the same file name,
 // -2, -3 ... added if that is taken. The edit, the cursor and undo stay; the example
@@ -177,7 +175,7 @@ function copyOnEdit() {
   sLog('Copied to My files as ' + name + '. The original stays unchanged.', 0, true);
 }
 
-// === DOWNLOAD ===
+// Download
 // Notepad before Windows 10 1809 shows a file with bare LF line ends on one line.
 function windowsLineEnds(text) {
   return /Windows/.test(navigator.userAgent) ? text.replace(/\r?\n/g, '\r\n') : text;

@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Panels Layout: Right panel HTML generator
-// ============================================================
+// Panels Layout: Right panel HTML generator
 
 // A card's header opens and closes it, with the mouse or, as a Tab stop, with
 // Enter or Space. Current instruction does not close and is no Tab stop. The

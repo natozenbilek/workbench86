@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Files Zip: Download all as zip, Load from zip
-// ============================================================
+// Files Zip: Download all as zip, Load from zip
 
 // The zip that is downloaded stores its files as they are (no compression): lab files
 // are small, and storing needs no compressor in the page. Loading reads stored and
@@ -24,7 +22,7 @@ let zipCrcTable = null;
 
 FB_ICONS.zip = '<path d="M1.5 2.5h13v3h-13z" fill="currentColor" fill-opacity=".3" stroke="currentColor"/><path d="M2.5 5.5v8h11v-8M6 8.5h4" fill="none" stroke="currentColor"/>';
 
-// === CRC-32, DOS TIME, NAMES ===
+// CRC-32, DOS time, names
 function zipCrc32(b) {
   if (!zipCrcTable) {
     zipCrcTable = new Uint32Array(256);
@@ -65,7 +63,7 @@ function zipList(names, say = pathSay) {
   return names.slice(0, 3).map(say).join(', ') + (names.length > 3 ? ' and ' + (names.length - 3) + ' more' : '');
 }
 
-// === DOWNLOAD ALL AS ZIP ===
+// Download all as zip
 // Every file of yours under its Explorer folder: My files (a bound folder's files under
 // that folder's name, the others under In this browser), generated, and edits to an
 // example that has no copy in My files (only while files are not kept, see copyOnEdit).
@@ -210,7 +208,7 @@ function downloadAllZip() {
   sLog('Downloaded ' + ZIP_NAME + ' with ' + zipCount(files.filter(f => !f.dir).length, 'file') + ' (see your browser downloads).', 0);
 }
 
-// === LOAD FROM ZIP ===
+// Load from zip
 function loadZipFile(input) {
   let file = input.files[0];
   input.value = '';
@@ -509,7 +507,7 @@ function zipAdd(r, zipFile) {
     see, 0);
 }
 
-// === EXPLORER ===
+// Explorer
 // From folderDecorate (app/files/folder.js), on the My files row in every browser: one
 // button for both, so the row keeps room for the name of a bound folder and its buttons.
 function zipActs(act) {

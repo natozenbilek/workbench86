@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Step bytes: the last instruction's bytes, field by field
-// ============================================================
+// Step bytes: the last instruction's bytes, field by field
 // With the bytes column on (Settings > View), Current instruction shows the
 // bytes of the instruction it names, each under the name of its field (prefix,
 // opcode, ModRM, displacement, immediate), and what the ModRM byte's three

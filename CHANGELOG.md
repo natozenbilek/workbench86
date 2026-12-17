@@ -8,11 +8,234 @@ build of the static asset.
 
 The version follows the public commits: v1 is the first commit ("workbench86: the
 bench for the DIGIAC 2000 lab trainer, in a browser", 2026-08-14), v2, v3 and v4 are
-the next three public commits (2026-10-10, 2026-10-17 and 2026-11-14). The version is in the `?v=N` query strings of `index.html`, in the
-first line of the terminal's Copy log and on the first card of the How to use page.
-Until 14 November 2026 these three were numbered v17, v18 and v19, because the count
-included the builds made before the code went public. Those earlier builds are called
-build 1 to build 16 below and are not in the public history.
+the next three public commits (2026-10-10, 2026-10-17 and 2026-11-14), v5 and v6
+those of 2026-12-10 and 2026-12-17. The version is in the `?v=N` query strings of
+`index.html`, in the first line of the terminal's Copy log and on the first slide of
+the How to use page. Until 14 November 2026 v2, v3 and v4 were numbered v17, v18 and
+v19, because the count included the builds made before the code went public. Those
+earlier builds are called build 1 to build 16 below and are not in the public history.
+
+## v6 (2026-12-17)
+
+### Stepping
+The ideas in this section are Cyrus Omar's (University of Michigan, the
+Hazel project), from his reply of 14 December 2026 on stepping through
+programs in workbench86. Thank you.
+
+- Current instruction shows the net effect of the last step of the history,
+  a Step, a Run or one of the bigger steps below but Back out, which only goes back, a line for each kind of change: every register that
+  changed, where it showed AX, BX, CX, DX, SP, IP and FLAGS only, so SI, DI,
+  BP and the segment registers too; each flag on its own (`ZF:0→1`), where it
+  showed the FLAGS word; the memory written, bytes next to each other as one
+  place (`DS:0300–0363: 100 bytes, all 55H`), the words pushed on the stack,
+  and the bytes a push left below SP and a pop took back counted apart; the
+  ports written and read, with a count and the last value
+  (`OUT 90H: 20 times, last 00H`); and, for a Run, a Step over or a Step
+  out, how many instructions and interrupts it took. A byte written and put back to what it had is not
+  shown. The card follows a Run while it runs, where it said nothing of one,
+  and says after Back and Fwd what it said after the step
+  (`app/panels/neteffect.js`).
+- An interrupt is a step of its own: a Step with an interrupt due enters the
+  handler and stops before its first instruction, which the next Step runs.
+  Before, one Step did both, and Current instruction showed only the
+  handler's instruction. A Run takes the interrupt apart too, so a breakpoint
+  on a handler's first line now stops it (`docs/KNOWN_ISSUES.md` said to put
+  it on the second). The Cycle and Instr counts are the same as before.
+- The Execution Trace names every register a Step changed, not only AX, BX,
+  CX, DX, SP, IP and FLAGS.
+- Step over and Step out, in the menu of a new `▾` beside Step and on `F10`
+  and `Shift+F11`, with `F11` for Step. Step over runs a `CALL`, an `INT` the
+  program handles or the interrupt about to be taken until it returns, and is
+  a Step on any other instruction; Step out runs until the `CALL` or
+  interrupt the program is in returns. Each is one step of the history: one
+  Back undoes it, and Current instruction shows its net effect and how many
+  instructions it ran. They run at full speed at any speed setting, in chunks
+  that leave the page free, and stop at a breakpoint, `HLT` and Pause. They
+  stop and say why when a `RET` does not go back where its `CALL` came from
+  (a `PUSH` without its `POP`, a return address changed on the stack), when
+  an interrupt handler ends with `RET` or a procedure with `IRET`, when
+  the return address leaves the stack without a `RET` or `SS` changes, and
+  after 5,000,000 instructions without a return, naming the port the program
+  reads if it reads one. Which `CALL`s and interrupts are open is kept as the program runs,
+  by Step and Run too, at most 1,000 of them, and goes back and forward with
+  Back and Fwd (`app/main/calls.js`). The run bar has no more rows than
+  before at any width of the panel: the `▾` is narrower in a narrow panel and
+  on a phone, where the bar gives up a few pixels more, and a click or a
+  touch on it takes 24 px. The menu stays inside a narrow panel. An item
+  chosen with the mouse that starts a run gives the keys to the program, as
+  Run does, and the `▾` does nothing while a run goes. `F10` and `F11` do
+  nothing behind a dialog, the palette or another menu.
+- Back's and Fwd's tooltips say what the step they would undo or redo is:
+  `(52 steps to undo; the last is a Step over of 245 instructions)`.
+- Where ES is not DS, a place in memory both reach is shown by both names:
+  `DS:0400–0403 (ES:0300–0303): 4 bytes, all 01H`.
+- Next iteration and To the loop's end, in the same menu, for the loop the
+  program is in. A loop is a jump back (a conditional jump, `JMP`, `LOOP`,
+  `LOOPZ`, `LOOPNZ` or `JCXZ` to itself or an earlier instruction) from where the
+  program can come round to the jump again, and its lines are those on the
+  way round: not a procedure it calls, but code elsewhere it jumps to and
+  comes back from. A jump back to an error routine that ends with `HLT` is
+  no loop. They are found after Assemble, before a step, and the line
+  numbers of the innermost one around the next line have a green bar
+  (`app/main/loops.js`). Next iteration runs until a jump back of the loop
+  is taken again or the loop ends; To the loop's end runs until the program
+  leaves it. A `CALL` or an interrupt inside runs whole. To the loop's end
+  says at once that a loop has no way out (`HERE: JMP HERE`: no jump leaves
+  it, and it has no `CALL`, `RET`, `IRET`, `HLT` or `INT`); a loop that
+  never takes its way out stops after 5,000,000 instructions, naming the
+  port it reads if it reads one.
+- Back out, in the same menu, goes back to before the `CALL` or the interrupt
+  the program is in, as many Backs as that takes, so Fwd brings each step
+  again; past the 500 steps Back keeps, it goes to the oldest and says so.
+  Where a Step over or a Run went into it from before an outer `CALL`, it
+  names that one, or the line the step began on where it began elsewhere
+  (in a procedure that has returned since, say) or the outer `CALL` is older
+  than the 1,000 open `CALL`s the simulator keeps.
+- Regions: the lines from one whose comment is `;@step` to one whose comment
+  is `;@end`. When the program comes to one, Step (and Step over) runs it to
+  its end as one step, until the program leaves its lines or returns from
+  it; with a breakpoint in it, a Step or a Run stops there and Step goes on
+  one instruction at a time. The marks are comments, so Merlin assembles the
+  file as before, and a routine given ready made, such as PLAY in PA24, can
+  be marked once. `;@end` with other words after it ends the region open
+  above it, and is an ordinary comment where none is open (`;@end of
+  setup`), as before; `;@step` with words other than `changes` after it
+  (`;@step by step`) is an ordinary comment, as before. One region begun inside another, a mark with
+  no other end and a region with no instruction are Assemble errors
+  (`core/assembler/parser.js`; the steps are in `app/main/regions.js`).
+- `;@step changes AX DS:1000H..1001H`: what the region may change
+  (registers, a half of one, `FLAGS`, places and ranges in memory, or
+  `nothing`). After Step has run the region, and after `HALT` when the
+  program ends in its lines, the status bar says it changed only that, or names the
+  rest: `The region at lines 4–9 changed BX too, which its ;@step line does
+  not list.` What a routine puts back (`PUSHA` and `POPA`) is no change, and
+  neither are the room a procedure makes for its locals below SP with
+  `SUB SP` and a number nor what an interrupt handler writes during the step.
+- The ideas of Step over, Step out, the loop steps, the regions and the net
+  effect are Cyrus Omar's (University of Michigan).
+- `tests/steps.test.js` (96 checks) is a new suite for these.
+
+### Import
+- More mistyped start lines are refused with their line, where they were a
+  comment and the program started at 0100: an address after `addr`, `offset`,
+  `cs` or `ip`, also after two such words (`; start IP=0300`,
+  `; start CS:IP 0080:0300`, `; start at address 0300`), after `.`, `_`, `@`,
+  `>`, `[`, `<`, a quote, an arrow (`->`, `=>`, `→`, `⇒`), a dash or minus
+  sign, or the full-width form of any mark, and one in full-width digits.
+  Letters alone after `start` are a word, so `; start add` is a comment again,
+  where it started the program at 0ADD; four hex letters are a start, as
+  Export writes one (`; start FADE`). A count with a colon after it, as a
+  label has, is a comment (`; start 1: outer loop`, which v5 refused).
+- The message for a start line of another form names `// start` too, and says
+  that a comment should not begin with `start` and a number
+  (`; start 8086 code` is refused, since it reads as a start line).
+- A row with no colon after its address is refused with its line also when it
+  has one more slip, where it was skipped without a word: a one-digit address
+  before two bytes or more (`8 B8 34 12`), O, l or I typed in an address that
+  has a digit or in a byte (`O100 B8 34 12`, `0100 B8 34 O2`), or a dash, two
+  hyphens, or a full-width stop or comma in place of the colon. A word with O,
+  l or I and no digit (`Code 1`, `al 12`), a letter before bytes and a digit
+  before one byte (`0 3F`, as in a table of 7-segment codes) are still
+  skipped.
+- The import note's × gives the focus back to the editor, as the error
+  banner's does, and empties the live region a screen reader hears the note
+  from. That region is also emptied some seconds after it speaks, so the
+  note's last sentences are no longer on the page twice.
+- `tests/import.test.js` (now 112 checks) checks these, and nine behaviours
+  the docs give that no check held: `; start 300`, `I` typed for 1,
+  `; start 0080:0300`, `; start 1 2 3`, two Imports within the live region's
+  wait, a soft hyphen or a bidi mark between bytes, `; start at #0300`,
+  `; start 0X300` and the same start line twice. The check of the close
+  buttons checks their names, so the import note's button named "Dismiss"
+  again fails it. Each of 232 changes made to the code the suite checks fails
+  at least one of its checks; three more cannot change what the code does.
+
+### Assembler
+- A program with many short jumps forward could get some of them sent to
+  the wrong place, from one byte to more than a hundred off (241 of 1,000
+  jumps): the assembler stopped after 8 passes, before the addresses had
+  settled, which about 760 jumps forward in one program were enough for. It
+  now tries as before first, with one more pass, so that a program that
+  came out right gives the same bytes. Where that does not settle, it
+  starts again with a better guess of the jumps' sizes (a jump to a label
+  further down gets its short size, not one byte, and keeps it while its
+  label is out of reach), and thousands of jumps forward settle in a few
+  more passes. A program whose addresses move back and forth from one pass
+  to the next (`L1: ADD BX,131-(L2-L1)`), which got a wrong number before,
+  or that has not settled after 100 passes gets an error
+  (`tests/assembler.test.js`, now 312 checks).
+
+### Simulator
+- Reset with no file open starts the program in memory again as it was
+  loaded: the last Assemble's bytes, or the last Import's, come back, the
+  registers, ports, cards and history start as after that load, and a Run
+  stops. Before, it reset nothing and a Run went on. On a page where no
+  program was loaded it says so (`tests/problems.test.js`,
+  `tests/import.test.js`).
+- `AAA`, `AAS` and `DAS` give what the 80286 gives where it differs from the
+  8086. `AAA` adds 106H to the whole of AX, so AL=FAH gives AX=0200H where the
+  simulator gave 0100H; `AAS` takes 6 from AX and then 1 from AH; `DAS` sets
+  CF when AL - 6 borrows, where it set CF only in its second step. The
+  simulator now agrees with all 5,000 cases of each of `DAA`, `DAS`, `AAA` and
+  `AAS` in the SingleStepTests records of a real 80286, with thanks to that
+  project. It has not yet been run on the board (`docs/KNOWN_ISSUES.md`).
+  `tests/engine.test.js` has five new checks for them.
+- `AAM` with a base of 0 (written as `DB 0D4H,0`) stopped the program and
+  left the status label at READY; it says ERROR now, as a division by 0 does
+  (`core/cpu/exec.js`, `tests/engine.test.js`, now 102 checks).
+- The speed menu is instructions a second, and 500 Hz now runs 500 of them.
+  It ran about 250: one instruction a tick, and a browser fires a timer at
+  most every 4 ms. It runs 2 each 4 ms now (`app/main/sim.js`).
+
+### Documentation
+- `README.md` and `README.tr.md` are a short start now: what workbench86
+  is, the quick start and where the rest is. The rest, the description of
+  everything the page does, is `docs/manual.md`, in Turkish
+  `docs/manual.tr.md`. `README.tr.md` is written in Turkish, not translated.
+- `CONTRIBUTING.md` says how to report a bug, run the tests, the three rules
+  of the code and the contributor agreement. The steps of a release are a
+  comment at `WB_VERSION` (`app/serial/core.js`).
+- Many comments that only told what an older version of the code did are
+  gone, and the files open with one line instead of a box of `=` signs.
+- The READMEs, the manuals, the lab note (`docs/lab-hizli-kullanim.md`), the
+  guide and the How to use page are rewritten for a student who has not used
+  workbench86 before: each starts with the first steps and a whole small
+  program, says what a word means before it uses it, and leaves the rare
+  cases and the details for the end. The screenshots show the page as it is
+  now. The How to use page has 57 slides, and working in the simulator comes
+  first, before the serial line. Slide 9 and the manual show the Step menu
+  and what Current instruction says after a Step over
+  (`docs/screenshots/step-over.png`). The test plan for whoever sets up the
+  lab is in `docs/hardware-guide.md` now.
+- The docs say to upload with Chrome or Edge, where the upload is tested, and
+  no longer that no other browser can: Firefox 151 and later has WebSerial
+  behind a per-site add-on prompt. Where a browser has no WebSerial, the
+  tooltip of Device and Upload and Run says `No WebSerial here: upload with
+  Chrome or Edge, over https or localhost` (`app/serial/core.js`).
+
+### My files
+- When an example you had edited is no longer in workbench86, your text comes
+  back as a file in My files, as before, but its name now differs from your
+  files' names in any case: with `ZZ-GONE.asm` in My files, the example
+  `zz-gone.asm` comes back as `zz-gone-2.asm`, not as a second file that
+  differs only in case. Duplicate, New, Rename and the other copies already
+  did this (`app/files/store.js`).
+
+### Page
+- When this version is kept in a dated folder of its own, after the next
+  release, the note above the editor there says that the version is kept as
+  it was, and its link goes one folder up, to the copy of the version before
+  it, not into a folder inside its own (`WB_PREVIOUS`, `app/serial/core.js`).
+- v5 was slow to load. Its Content Security Policy is a `<meta>` in
+  `index.html`, and once a page has one, Chrome no longer fetches the page's
+  scripts ahead: the 59 scripts came one after another, a round trip each. On
+  a connection where a request takes 300 ms, the page was ready after about 18
+  seconds; v4.1, which has no policy, after 1.5. `index.html` now names the
+  same scripts in `<link rel="preload">` lines above the policy, so they are
+  fetched at once. The policy is the same. A new check in
+  `tests/html.test.js` (now 95 checks) fails when the preload lines and the
+  `<script>` tags do not name the same files in the same order, or when a
+  preload line comes after the policy.
 
 ## v5 (2026-12-10)
 
@@ -698,21 +921,22 @@ below. The 52 example programs give the same bytes as before.
   (`0100 B8 34 12`, `0100; B8 34 12`, `0100. B8 34 12`: on a Turkish Q
   keyboard the colon is Shift and the full stop; also a full-width colon,
   `：`); bytes alone (`B8 34 12`); a row past FFFF; and a start line of another
-  form. A comment that begins with `start` is a start line when its next word,
-  after a mark or `at`, `from`, `address` or `is`, reads as an address (hex
-  digits, at least one of them a digit, also with O, l or I typed for 0 or 1,
-  `0x` before or `h` after), as in `; start 0300H`, `; start: 0300`,
-  `;start0300`, `; start O300` and `; start at 0300`; another word, or a count
-  followed by words (`; start of the table`, `; start 2nd loop`,
-  `; start 2 loops`), leaves it a comment, and `// start 0300` is read as
-  `; start 0300`. In Intel HEX, which v4 did not read: a wrong length or
-  checksum, an end record with data, two start addresses that differ, and a
-  record past FFFF in a file of offsets. A text whose first line starts with a
-  colon but is not a record (`:notes`) is read as Export's form, as v4 read
-  it; one with no row is read as Intel HEX, so a wrong first record is named
-  by its line. An invisible character, such as a zero-width space copied from
-  a PDF or a chat, is read as a space, where it made a byte "not a byte". A
-  place given twice is counted once; v4 counted a row given twice twice.
+  form. A comment line that begins with `start` is a start line when its next
+  word, after a mark (`:` `=` `#` `$` `(` `-` `：`) or `at`, `from`, `address`
+  or `is`, reads as an address (hex digits, at least one of them a digit, also
+  with O, l or I typed for 0 or 1, `0x` before or `h` after), as in
+  `; start 0300H`, `; start: 0300`, `;start0300`, `; start O300` and
+  `; start at 0300`; another word, or a count followed by words
+  (`; start of the table`, `; start 2nd loop`, `; start 2 loops`), leaves it a
+  comment, and `// start 0300` is read as `; start 0300`. In Intel HEX, which
+  v4 did not read: a wrong length or checksum, an end record with data, two
+  start addresses that differ, and a record past FFFF in a file of offsets. A
+  text whose first line starts with a colon but is not a record (`:notes`) is
+  read as Export's form, as v4 read it; one with no row is read as Intel HEX,
+  so a wrong first record is named by its line. An invisible character, such
+  as a zero-width space copied from a PDF or a chat, is read as a space (v4
+  passed over it between bytes). A place given twice is counted once; v4
+  counted a row given twice twice.
 - After an Import, a note above the editor says how many bytes came, from
   which file and where the program starts, and that the editor's text and its
   breakpoints do not apply to them. The status bar says the Import and its
@@ -1291,9 +1515,10 @@ below. The 52 example programs give the same bytes as before.
   the other folders, the 9 instructions of `hw-led-all-on.asm`, the 142 bytes
   in 2 blocks that PA29 sends, the waits of an upload (2, 3 and 8 seconds,
   200 ms between blocks) and the speed menu.
-- The page has one main landmark, the editor, beside the files (navigation)
-  and the debug panel (complementary). In v4 the page around all three was a
-  main landmark too, so a screen reader listed two, one inside the other.
+- The app's page (index.html) has one main landmark, the editor, beside the
+  files (navigation) and the debug panel (complementary). In v4 the page
+  around all three was a main landmark too, so a screen reader listed two, one
+  inside the other.
 
 ### Look and layout
 - A note above the editor says that this is v5, a new version, and links to
@@ -1789,10 +2014,12 @@ frame.
   again on every example program, which must give Assemble's memory and start
   and the same text; a `.bin` and a `.hex` from Browse and from Open, files
   the browser cannot read, and Open's other files, which go to My files as
-  before. Each of 155 changes made to the code it checks, to test the suite (a
+  before. Each of 152 changes made to the code it checks, to test the suite (a
   checksum not checked, Open's `.hex` in one case only, a start line of
-  another form taken as a comment, and 152 more), fails at least one of its
-  checks; two more cannot change what the code does. It runs in node and in
+  another form taken as a comment, and 149 more), fails at least one of its
+  checks; two more cannot change what the code does, and one, the import
+  note's button named "Dismiss" again, fails none (this said 155 changes
+  before the count was taken again on this release). It runs in node and in
   JavaScriptCore.
 - A thirteenth suite, `tests/editor.test.js` (217 checks): the editor's word
   lists, completion, tooltips and ISA guide against the engine, the column under

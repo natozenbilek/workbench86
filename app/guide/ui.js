@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Guide UI: Modal open/close, tab rendering
-// ============================================================
+// Guide UI: Modal open/close, tab rendering
 
 let guideTab = 'overview';
 function openGuide() { document.getElementById('guideOv').hidden = false; renderGuide(); }

@@ -9,7 +9,7 @@
 // explained, and a word it refuses must not look like one; a cycle count
 // written in a tooltip or the guide must be the one core/cpu/timing.js counts;
 // what the guide says of the engine must be what it does, its examples must
-// assemble, and its shortcut table must be README's; and a column on screen
+// assemble, and its shortcut table must be docs/manual.md's; and a column on screen
 // must be the character the editor draws there, a tab reaching its stop.
 // Parts of app/editor/features.js (the completion, the Watch list, the tab
 // size), the breakpoints of app/main/editor.js and core/transpiler run here
@@ -43,7 +43,7 @@ function rows(html) {   // the cells of each table row, as text
   }).filter(function (c) { return c.length; });
 }
 
-// === The eight mnemonics that were missing ===
+// The eight mnemonics that were missing
 var EIGHT = ['ADC', 'SBB', 'PUSHA', 'POPA', 'LAHF', 'SAHF', 'LOOPZ', 'LOOPNZ'];
 var FORM = { ADC: 'ADC AX,BX', SBB: 'SBB AL,1', PUSHA: 'PUSHA', POPA: 'POPA', LAHF: 'LAHF', SAHF: 'SAHF', LOOPZ: 'L: LOOPZ L', LOOPNZ: 'L: LOOPNZ L' };
 check('the eight assemble', EIGHT.filter(function (w) { return !assembleSource('ORG 100H\n' + FORM[w]).ok; }), []);
@@ -53,7 +53,7 @@ check('the eight are in the guide\'s instruction tables', EIGHT.filter(function 
 check('Cmd+click on one of them goes nowhere (before: "ADC is not defined in this file")',
   gotoTarget('ORG 100H\nADC AX,BX', assembleSource('ORG 100H\nADC AX,BX'), 2, 1), null);
 
-// === The other names of eight jumps ===
+// The other names of eight jumps
 // JNA is JBE, and so on: the assembler takes them (core/assembler/encoder.js),
 // so they are coloured and explained as the jumps they are.
 var JN = { JNA: 'JBE', JNAE: 'JB', JNB: 'JAE', JNBE: 'JA', JNG: 'JLE', JNGE: 'JL', JNL: 'JGE', JNLE: 'JG' };
@@ -114,7 +114,7 @@ ghostAt('AD', 2); gEd.selectionStart = gEd.selectionEnd = 1;
 check('Alt+Down with one word that fits leaves it shown (XL: XLAT; before, the ghost went and Tab put a tab), and does nothing after the caret moved', [one, GHOST.ghostNext(1)], [true, false]);
 check('O at the start of a statement offers no OFFSET, which cannot start one (before: OFFSET)', [offers('O'), offers('E')], [['OR', 'ORG', 'OUT'], ['END']]);
 
-// === Every list against the assembler ===
+// Every list against the assembler
 // The assembler's words: every upper case word of its two files that it takes
 // as an instruction.
 var ASM_SRC = readFile(TEST_ROOT + '/core/assembler/encoder.js') + readFile(TEST_ROOT + '/core/assembler/parser.js');
@@ -129,7 +129,7 @@ check('every mnemonic of the list that the assembler takes has a tooltip',
 check('every tooltip is for a word of the lists',
   Object.keys(TIPS).filter(function (w) { return !KW.has(w) && !PAGE.HL_DIRS.has(w) && !PAGE.HL_UNSUPPORTED.has(w); }), []);
 
-// === The MASM words this assembler refuses ===
+// The MASM words this assembler refuses
 // MOVS ... SCAS (the forms with operands) and SEG. They were coloured as an
 // instruction and a directive, STO completed to STOS, and SEG's tooltip told
 // how to use it.
@@ -165,7 +165,7 @@ check('a word the assembler refuses is drawn plain where it refuses it, and as a
   HL_PLACES.filter(function (c) { return hlRefusedAt(c[0], c[0].indexOf(c[1]), c[1]) === assembleSource('ORG 100H\n' + c[2] + c[0]).ok; }).map(function (c) { return c[0]; }), []);
 check('MOVS EQU 6 draws MOVS as a name, and its tooltip does not refuse it', [highlightLine('MOVS EQU 6').indexOf('<span class="hl-l">MOVS</span>') >= 0, /ownName \|\| !HL_UNSUPPORTED\.has\(upper\)/.test(FEAT)], [true, true]);
 
-// === Cycle counts against core/cpu/timing.js ===
+// Cycle counts against core/cpu/timing.js
 // A count in a tooltip, `(3 cycles ...)`, or in a row of the guide that names
 // a mnemonic, must be what the clock count gives that instruction with no
 // operands. NOP said 1 cycle; the 80286 takes 3.
@@ -205,7 +205,7 @@ check('the tooltips the eight got', EIGHT.map(function (w) { return TIPS[w]; }),
   'Dec CX, jump if CX!=0 AND ZF=1 (= LOOPE)',
   'Dec CX, jump if CX!=0 AND ZF=0 (= LOOPNE)']);
 
-// === The guide against the engine ===
+// The guide against the engine
 var all = Object.keys(GUIDE).map(function (k) { return GUIDE[k]; }).join('\n');
 check('no Port Monitor, which the page does not have', /Port Monitor/i.test(all), false);
 check('I/O is not memory-mapped', /memory-mapped/i.test(all), false);
@@ -233,7 +233,7 @@ var served = calls.map(function (c) {
 });
 check('a row says Not implemented exactly when the simulator does not serve the call (RDCHAR)',
   served.filter(function (s) { return s[1] !== s[2]; }).map(function (s) { return s[0]; }), []);
-check('RDCHAR in README\'s words', calls.filter(function (c) { return c[1] === 'RDCHAR'; })[0][2], 'Not implemented. The step reports unhandled and execution goes on');
+check('RDCHAR in the guide\'s words', calls.filter(function (c) { return c[1] === 'RDCHAR'; })[0][2], 'Not implemented. The step reports unhandled and execution goes on');
 check('the ES tooltip', PAGE.REG_TOOLTIPS.ES.indexOf('(0080H after Assemble)') > 0, true);
 
 // The timer: a write to UTIMER1 starts a count to 0, one step every 50
@@ -270,13 +270,13 @@ function readsPerEdge(v) {
   return gaps.length ? gaps[gaps.length - 1] : 'never';
 }
 check('DSC changes every 2 reads at FFH, every 46 at 0BH, never at 0AH, as the guide says',
-  [readsPerEdge(0xFF), readsPerEdge(0x0B), readsPerEdge(0x0A), /once every 2 reads of PORT1 at FFH, every 46 at 0BH/.test(GUIDE.io_ports)],
+  [readsPerEdge(0xFF), readsPerEdge(0x0B), readsPerEdge(0x0A), /with the DAC at FFH, once every 2 reads of UPORT1; at 0BH, once every 46/.test(GUIDE.io_ports)],
   [2, 46, 'never', true]);
 
 // The ADC: Port 2 gives the value only while RD (bit 3 of Port 1) is low. The
 // guide's sequence had no RD step, so it read 0.
 var adc = GUIDE.io_ports.split('<h4>ADC Read Sequence</h4>')[1].split('<h4>')[0];
-check('the sequence has the RD steps of pa19, RD low with 02H, which leaves the piezo off', [/Write PORT1 = 02H: WR high, RD \(bit 3\) low, PZO at 0/.test(adc), /Write PORT1 = 00H, then 02H: WR low starts the conversion/.test(adc), /RD high again \(08H\)/.test(adc), /UPORT1CTL<\/code> = 0AH/.test(adc)], [true, true, true, true]);
+check('the sequence has the RD steps of pa19, RD low with 02H, which leaves the piezo off', [/Write <code>UPORT1<\/code> = 02H: WR high, RD \(bit 3\) low, PZO at 0/.test(adc), /Write <code>UPORT1<\/code> = 00H, then 02H: WR low starts the conversion/.test(adc), /RD high again \(08H\)/.test(adc), /UPORT1CTL<\/code> = 0AH/.test(adc)], [true, true, true, true]);
 // pa19 without its comments, in the guide's order.
 var pa19 = readFile(TEST_ROOT + '/examples/assignments/pa19-pot-controls-motor.asm').replace(/;[^\n]*/g, '').replace(/\s+/g, ' ');
 check('pa19 does it in that order', /OUT UMODEREG,AL MOV AL,0AH OUT UPORT1CTL,AL MOV AL,02H OUT UPORT1,AL MOV AL,00H OUT UPORT1,AL MOV AL,02H OUT UPORT1,AL WAITBSY: IN AL,UPORT1 AND AL,04H JZ WAITBSY IN AL,UPORT2 [\s\S]*?MOV AL,08H OUT UPORT1,AL/.test(pa19), true);
@@ -294,7 +294,7 @@ ioWrite(PORT_PORT1, 0x08);
 check('in the engine: 0 with RD high, the pot (80H) with RD low; 02H leaves the piezo off, 0F7H turns it on (docs/KNOWN_ISSUES.md)', [rdHigh, rdLow, rdPa19], [0, [0x80, false], [0x80, true]]);
 stopPiezo(); piezoOn = false;
 
-// === The guide's other statements against the engine ===
+// The guide's other statements against the engine
 // Each example written in code in the guide assembles (before: OUT UIRQEN, 01H
 // and JMP $ did not). A row of a table names a form, not an example, when it
 // has a lower case word (MOV dst, src) or a slash (JZ / JE).
@@ -377,7 +377,7 @@ var MANIFEST = JSON.parse(readFile(TEST_ROOT + '/examples/manifest.json'));
 var PAS = MANIFEST.filter(function (e) { return e.category === 'assignments'; }).map(function (e) { return +/pa(\d+)/.exec(e.file)[1]; });
 check('the guide\'s count of the assignments is the folder\'s', [PAS.length, PAS.indexOf(18), PAS[0], PAS[PAS.length - 1], /The 28 lab assignments, PA01 to PA29 \(there is no PA18\)/.test(GUIDE.overview)], [28, -1, 1, 29, true]);
 
-// The shortcut table is README's, row for row.
+// The shortcut table is the manual's (docs/manual.md), row for row.
 function mdRows(md) {
   var sec = md.split('\n## Keyboard shortcuts\n')[1].split('\n## ')[0];
   return sec.split('\n').filter(function (l) { return /^\| /.test(l) && !/^\| Key \|/.test(l); }).map(function (l) {
@@ -385,9 +385,9 @@ function mdRows(md) {
   });
 }
 var guideKeys = rows(GUIDE.overview.split('<h4>Keyboard Shortcuts</h4>')[1].split('<h4>')[0]).map(function (c) { return c.map(function (x) { return x.replace(/\s+/g, ' '); }); });
-var readmeKeys = mdRows(readFile(TEST_ROOT + '/README.md'));
-check('the guide\'s shortcut table is README\'s (before: 6 rows, no Ctrl+S, F8, Cmd+click, Ctrl+Shift+P)', JSON.stringify(guideKeys), JSON.stringify(readmeKeys));
-check('README\'s table has the keys asked for', ['Ctrl+S', 'F8 / Shift+F8', 'Ctrl+Shift+P'].filter(function (k) { return !readmeKeys.some(function (r) { return r[0] === k; }); }), []);
+var readmeKeys = mdRows(readFile(TEST_ROOT + '/docs/manual.md'));
+check('the guide\'s shortcut table is the manual\'s (before: 6 rows, no Ctrl+S, F8, Cmd+click, Ctrl+Shift+P)', JSON.stringify(guideKeys), JSON.stringify(readmeKeys));
+check('the manual\'s table has the keys asked for', ['Ctrl+S', 'F8 / Shift+F8', 'Ctrl+Shift+P'].filter(function (k) { return !readmeKeys.some(function (r) { return r[0] === k; }); }), []);
 
 // The How to use page: the speaker note's count of each example folder.
 var howto = readFile(TEST_ROOT + '/howto/index.html');
@@ -395,7 +395,7 @@ var noteCounts = /assignments'ta (\d+), demos'ta (\d+), hardware'de (\d+), scrip
 var byFolder = ['assignments', 'demos', 'hardware', 'scripts'].map(function (c) { return MANIFEST.filter(function (e) { return e.category === c; }).length; });
 check('How to use counts each example folder as the manifest does (demos said 9)', noteCounts ? noteCounts.slice(1).map(Number) : null, byFolder);
 
-// === A column on screen, a character of the line ===
+// A column on screen, a character of the line
 // charAtColumn and columnOfChar (app/editor/symbols.js), as posFromMouse and
 // showTooltipAt (app/editor/features.js) use them with the editor's tab-size.
 var T = '\tMOV\tAL,5\t; x';   // MOV at columns 8 to 10, AL at 16
@@ -435,7 +435,7 @@ var stopsAt = function (size) {
 var S4 = stopsAt(4), S8 = stopsAt(8), SU = stopsAt(undefined);
 check('visCol and prevStop follow the tab-size', [S4.visCol('\tA'), S4.visCol('ab\t'), S4.prevStop(6), S8.visCol('\tA'), S8.prevStop(6), SU.tabStop()], [5, 4, 4, 9, 0, 8]);
 
-// === Breakpoints follow the text ===
+// Breakpoints follow the text
 // linesFollow (app/editor/analysis.js), which app/main/editor.js applies to the
 // breakpoints at each change of the text: typing, a paste, Undo, Replace All, a
 // change from the folder. They stayed on their line numbers.
@@ -482,13 +482,13 @@ for (var r = 0; r < 300; r++) {
 }
 check('300 random edits: each kept line keeps its breakpoint, a removed one loses it', wrongFollow, 0);
 
-// === Breakpoints: app/main/editor.js's own code, in pages made of stubs ===
+// Breakpoints: app/main/editor.js's own code, in pages made of stubs
 // A page is one workbench86 tab: its files, its tabs, the editor and the status
 // bar. Pages made on one storage are tabs of one browser: ev() hands a page the
 // storage event the others caused, and flush() runs what it left for later
 // (Promise.resolve().then). draw() is updLn: the breakpoints follow the text
 // first, then the line numbers are drawn.
-var BP_SRC = MAIN.slice(MAIN.indexOf('// === BREAKPOINT SUPPORT ==='), MAIN.indexOf('// === INIT ==='));
+var BP_SRC = MAIN.slice(MAIN.indexOf('\n// Breakpoint support\n'), MAIN.indexOf('\n// Init\n'));
 var BP_ENV = ['localStorage', 'window', 'document', 'navigator', 'Promise', 'dynamicFiles', 'openTabs', 'ed', 'EX', 'EXTRA_FILES', 'isVirtualKey',
   'linesFollow', 'lineMapper', 'fsNotice', 'filesKept', 'updLn', 'sLog', 'followTab', 'followText', 'breakpoints', 'activeTabKey', 'currentFileType', 'runGen286', 'sLogFit', 'fsLost'];
 var BP_API = ['bpFiles', 'bpRead', 'bpToggle', 'bpToggleHere', 'bpShow', 'bpFollowText', 'bpEdit', 'bpTextFrom', 'bpProgram', 'lineNow', 'bpSay', 'bpSayAgain',
@@ -1034,7 +1034,7 @@ N28.open('old.c'); var old28 = N28.drawn; N28.api.bpToggle(2);
 check('no breakpoint outside an .asm file, said in red in the status bar; an old one can be removed (before: "Breakpoint set on line 1" in a .c file)',
   [said28, old28, N28.drawn], [[['Open a file first.', true, true], [[], 'Breakpoints are for .asm files: a Run stops only in the program assembled from one.', true, true], [[], 3], [], []], [2], []]);
 
-// === Translate to ASM: the lines it leaves out are said ===
+// Translate to ASM: the lines it leaves out are said
 var TR = new Function(readFile(TEST_ROOT + '/core/transpiler/compiler.js') + '\n' +
   readFile(TEST_ROOT + '/core/transpiler/bridge.js').replace(/^function compileIfC[\s\S]*?\n}\n/m, '') + '\nreturn { compileCtoASM: compileCtoASM, trSkippedText: trSkippedText, trSaidText: trSaidText, trSaid: trSaid };')();
 var trReport = {}, C_SRC = 'void main() {\n  unsigned char x = 5;\n  while (x > 0) {\n    outport(PORT1, x);\n    x = x - 1;\n  }\n  if (x == 3) {\n    x = 0;\n  }\n}';
@@ -1161,7 +1161,7 @@ check('the status bar has the count in each form it can hold, and the full text 
   [{ forms: ['Translated → x.asm & assembled. 2 lines were not translated (lines 3 and 7): they are ; comments in x.asm.', 'Translated → x.asm: 2 lines not translated (3, 7).', 'Translated → x.asm: 2 lines not translated.', '2 lines not translated.', '2 not translated.'], more: '' },
    'Not translated: lines 1, 2, 3, 4, 5, 6.', ['Translated → x.asm & assembled.', 'Translated → x.asm.', 'Translated.'], 4]);
 
-// === Watch: kept for the next visit ===
+// Watch: kept for the next visit
 var WATCH_STORE = bpStore(), wSaid = [], wInput = { value: '' };
 var WATCH = new Function('localStorage', 'document', 'sLog', 'renderWatches', featPart('const WATCH_KEY', 'function evalWatch') +
   '\nreturn { add: addWatch, remove: removeWatch, list: function () { return watches; } };');
@@ -1183,7 +1183,7 @@ wInput.value = 'AX'; W3.add(); wInput.value = 'BX'; W3.add();
 check('storage full: the Watch rows stay on the page, and the line above the editor names them', [W3.list(), wLost], [['AX', 'BX'], ['the Watch rows', 'the Watch rows']]);
 // The line itself (fsLost, fsBlockedText in app/files/store.js).
 var STORE_R = readFile(TEST_ROOT + '/app/files/store.js');
-var LOST = new Function('localStorage', 'fsNotice', STORE_R.slice(STORE_R.indexOf('// === LOCAL STORAGE ==='), STORE_R.indexOf('// === NOTICE ===')) +
+var LOST = new Function('localStorage', 'fsNotice', STORE_R.slice(STORE_R.indexOf('\n// Local storage\n'), STORE_R.indexOf('\n// Notice\n')) +
   '\nreturn { lost: fsLost, blocked: fsBlockedText };');
 var lsOk = bpStore(), lsNo = bpStore(), nOk = [], nNo = []; lsNo.full = true;
 var L1 = LOST(lsOk, function (m, k) { nOk.push([m, k]); }), L2 = LOST(lsNo, function (m, k) { nNo.push([m, k]); });
@@ -1195,11 +1195,11 @@ check('what local storage cannot keep: one line that names all of it; with the s
    [['Breakpoints cannot be kept in this browser now: its storage is full or blocked. They stay while this page is open.', 'lost'],
     ['Breakpoints and the Watch rows cannot be kept in this browser now: its storage is full or blocked. They stay while this page is open.', 'lost']], []]);
 
-// === The column helpers' tab size ===
+// The column helpers' tab size
 var tabSizeOf = new Function(featPart('function tabSizeOf', 'function getWordAtPos') + '\nreturn tabSizeOf;')();
 check('the CSS tab-size is a number of columns, else 8 (before: 16px read as 16)', ['8', '4', ' 2 ', '16px', '0', '', 'normal'].map(tabSizeOf), [8, 4, 2, 8, 8, 8, 8]);
 
-// === The status bar and the banner (sLog, app/render/core.js) ===
+// The status bar and the banner (sLog, app/render/core.js)
 // A refusal said with keepBanner is red in the status bar, and the banner
 // keeps the assembler's errors (kod-2 #11, tarayici-2 n6: the 17th Watch row
 // replaced them there).
@@ -1234,13 +1234,13 @@ check('the status bar shows the first form it holds whole; the tooltip and a scr
   [fitRun([A30, B20, 'c'], 'more'), fitRun(['short'], ''), fitRun(['short'], 'more'), fitRun([C40, D30], '')],
   [[B20, A30 + ' more', [['sr-only', ' ' + A30 + ' more']]], ['short', 'short', []], ['short', 'short more', [['sr-only', ' more']]], [D30, C40, [['sr-only', ' ' + C40]]]]);
 
-// === The bytes column (renderBytesCol286, app/panels/settings.js) ===
+// The bytes column (renderBytesCol286, app/panels/settings.js)
 // A line deleted since Assemble takes its row away; the others move with
 // their lines (lineNow). fitScrollReach is the highlighter's, which the eval
 // above made global under JavaScriptCore: here it does nothing.
 var SETTINGS_SRC = readFile(TEST_ROOT + '/app/panels/settings.js');
 var BYTES_COL = new Function('document', 'asmOutput', 'lineNow', 'followTab', 'activeTabObj', 'hex16', 'hex8', 'bytesSrc286', 'bytesColOn', 'fitScrollReach',
-  SETTINGS_SRC.slice(SETTINGS_SRC.indexOf('function bytesColShown286'), SETTINGS_SRC.indexOf('// === STACK STRIP ===')) + '\nreturn renderBytesCol286;');
+  SETTINGS_SRC.slice(SETTINGS_SRC.indexOf('function bytesColShown286'), SETTINGS_SRC.indexOf('\n// Stack strip\n')) + '\nreturn renderBytesCol286;');
 var bcEl = { hidden: false, innerHTML: '', title: '', scrollTop: 0, classList: { toggle: function () {} } }, bcTab = { key: 'b.asm' };
 BYTES_COL({ getElementById: function (id) { return id === 'bytesCol' ? bcEl : { value: 'ORG 100H\nMOV AL,1\nOUT 90H,AL', scrollTop: 0 }; } },
   [{ ln: 2, addr: 0x100, bytes: [0xB0, 1] }, { ln: 3, addr: 0x102, bytes: [0x04, 2] }, { ln: 4, addr: 0x104, bytes: [0xE6, 0x90] }],
@@ -1248,13 +1248,13 @@ BYTES_COL({ getElementById: function (id) { return id === 'bytesCol' ? bcEl : { 
 check('the bytes column: a deleted line\'s row is gone, the line below it takes its own row (before the check: the deleted line\'s bytes at its old number)',
   (bcEl.innerHTML.match(/<span class="bc-row"[^>]*>[^<]*<\/span>/g) || []).map(function (r) { return r.replace(/<[^>]+>/g, ''); }), ['', '0100  B0 01', '0104  E6 90']);
 
-// === The "?" sheet says what the guide says (tarayici-2 n3, kod-2 #8j) ===
+// The "?" sheet says what the guide says (tarayici-2 n3, kod-2 #8j)
 var SHEET = MAIN.slice(MAIN.indexOf('function openShortcuts'), MAIN.indexOf('function closeShortcuts'));
 check('the "?" sheet: Option on a Mac, Translate with Ctrl+Enter, the Explorer (before: Alt only, Assemble & Load, File Browser)',
   [/let alt = \/Mac\/\.test\(navigator\.platform\) \? 'Option' : 'Alt';/.test(SHEET), (SHEET.match(/\$\{alt\}\+/g) || []).length, /Assemble and load, or Translate to ASM on a high level tab/.test(SHEET),
     /Focus the Explorer \(showing it if hidden\)/.test(SHEET), /File Browser|Alt\+/.test(SHEET)], [true, 5, true, true, false]);
 
-// === Where the page calls them ===
+// Where the page calls them
 // The pieces above are called from the page's code: the call sites, read from
 // the files (a missing call made each fix of this layer a dead one).
 function bodyOf(file, name) {

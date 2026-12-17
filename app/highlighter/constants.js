@@ -1,11 +1,8 @@
-// ============================================================
-// workbench86 Highlighter Constants: Keyword sets for all languages
-// ============================================================
+// Highlighter Constants: Keyword sets for all languages
 
 const HL_KEYWORDS = new Set(['MOV','ADD','SUB','MUL','DIV','IMUL','IDIV','INC','DEC','NEG','NOT','AND','OR','XOR','TEST','CMP','SHL','SHR','SAR','SAL','ROL','ROR','RCL','RCR','PUSH','POP','PUSHF','POPF','CALL','RET','JMP','JE','JNE','JZ','JNZ','JG','JGE','JL','JLE','JA','JAE','JB','JBE','JC','JNC','JS','JNS','JO','JNO','JP','JNP','JCXZ','LOOP','LOOPE','LOOPNE','INT','IRET','HLT','NOP','CLC','STC','CMC','CLD','STD','CLI','STI','XCHG','LEA','CBW','CWD','IN','OUT','MOVSB','MOVSW','STOSB','STOSW','LODSB','LODSW','CMPSB','CMPSW','SCASB','SCASW','REP','REPE','REPZ','REPNE','REPNZ','DAA','DAS','AAA','AAS','AAM','AAD','XLAT','ADC','SBB','PUSHA','POPA','LAHF','SAHF','LOOPZ','LOOPNZ','JNA','JNAE','JNB','JNBE','JNG','JNGE','JNL','JNLE']);
 // Of those, the ones the ghost completion offers after the others that start the
-// same way: AD still completes to ADD, not to ADC, and JN to JNC, as before they
-// were added. Both assemble, so a Tab typed out of habit would change the program unseen.
+// same way: AD completes to ADD, not to ADC, and JN to JNC. Both assemble, so a Tab typed out of habit would change the program unseen.
 const HL_KEYWORDS_LATER = new Set(['ADC','SBB','PUSHA','POPA','LAHF','SAHF','LOOPZ','LOOPNZ',
   'JNA','JNAE','JNB','JNBE','JNG','JNGE','JNL','JNLE']);
 const HL_REGS = new Set(['AX','BX','CX','DX','AH','AL','BH','BL','CH','CL','DH','DL','SI','DI','SP','BP','CS','DS','SS','ES','IP']);

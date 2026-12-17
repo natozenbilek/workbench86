@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Go to definition: Cmd+click, or Ctrl+click off a Mac
-// ============================================================
+// Go to definition: Cmd+click, or Ctrl+click off a Mac
 //
 // On a Mac Cmd+click, elsewhere Ctrl+click: Ctrl+click on a Mac stays the
 // right button. With Shift or Alt held, or text selected, a click does nothing

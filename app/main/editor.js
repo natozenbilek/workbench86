@@ -1,12 +1,10 @@
-// ============================================================
-// workbench86 Main Editor: Editor setup, theme, export/import,
+// Main Editor: Editor setup, theme, export/import,
 // shortcuts, breakpoints, motor animation, init
-// ============================================================
 
 const ed = document.getElementById('ed'), lns = document.getElementById('lns');
 const edHL = document.getElementById('edHL');
 
-// === OVERFLOW MENU ===
+// Overflow menu
 function toggleOverflowMenu() {
   let menu = document.getElementById('overflowMenu');
   if (menu) menu.parentNode.classList.toggle('menu-open', menu.classList.toggle('open'));
@@ -42,7 +40,80 @@ document.addEventListener('click', function(e) {
   }
 });
 
-// === ASSEMBLE WITH LOADING ===
+// The ▾ beside Step: Step over, Step out, Back out, Next iteration and To the
+// loop's end (app/main/sim.js).
+// It works as the ⋮ menu: Escape closes it and goes back to ▾, Tab out of it
+// or a click elsewhere closes it. While a Run goes, every item in it is off,
+// and ▾ does not open it: a Space or an Enter the running program waits for
+// would open it, and an open menu keeps the keys from the program
+// (keyQueueSkips, core/io/state.js).
+function toggleStepMenu(open) {
+  let menu = document.getElementById('stepMenu'), btn = document.getElementById('stepMoreBtn');
+  if (!menu || !btn) return;
+  if (open !== false && running) return;
+  let on = menu.classList.toggle('open', open === undefined ? !menu.classList.contains('open') : open);
+  btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (!on) return;
+  // As wide as the panel has room for inside its scrollbar (100cqw counts the
+  // scrollbar in), and moved left where it would pass the panel's right edge
+  // (a narrow panel, a phone).
+  menu.style.left = '';
+  let panel = menu.closest('.rp') || document.documentElement, b = panel.getBoundingClientRect();
+  let left = b.left + panel.clientLeft, right = left + panel.clientWidth;
+  menu.style.setProperty('--room', (right - left - 8) + 'px');
+  let r = menu.getBoundingClientRect();
+  if (r.right > right - 4) menu.style.left = Math.min(0, Math.max(left + 4 - r.left, right - 4 - r.right)) + 'px';
+  let first = menu.querySelector('.b:not(:disabled)');
+  if (first) first.focus();
+}
+// An item chosen with the mouse that starts a run gives the keys to the
+// program, as Run does (keySink, below); chosen with keys, the focus is on ▾.
+function stepMenuDo(fn, e) {
+  toggleStepMenu(false);
+  let btn = document.getElementById('stepMoreBtn');
+  if (btn) btn.focus();
+  fn();
+  if (e && e.detail > 0 && running) keySink.focus({ preventScroll: true });
+}
+// Closed when what is in it cannot be done: a Run or a Step over starts (by a
+// key too), or the board is connected (app/render/core.js). The focus, if it
+// was in it or on ▾ (the menu open or not), goes back to the ▾ (not to the
+// page, from an item disabled under it), or, with the board connected, where ▾
+// is off, to Simulate anyway.
+function stepMenuClose286() {
+  let menu = document.getElementById('stepMenu'), btn = document.getElementById('stepMoreBtn');
+  if (!menu) return;
+  let open = menu.classList.contains('open'), had = (open && menu.contains(document.activeElement)) || (btn && document.activeElement === btn);
+  if (open) toggleStepMenu(false);
+  if (!had) return;
+  let to = btn && !btn.disabled ? btn : document.querySelector('#simLockBanner:not([hidden]) .b');
+  if (to && to !== document.activeElement) to.focus();
+}
+(function() {
+  let wrap = document.querySelector('.step-split'), menu = document.getElementById('stepMenu');
+  if (!wrap || !menu) return;
+  wrap.addEventListener('keydown', function(e) {
+    if (!menu.classList.contains('open')) return;
+    if (e.key === 'Escape') { e.stopPropagation(); toggleStepMenu(false); document.getElementById('stepMoreBtn').focus(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      let items = Array.from(menu.querySelectorAll('.b:not(:disabled)')), i = items.indexOf(document.activeElement), down = e.key === 'ArrowDown';
+      if (i < 0) i = down ? -1 : 0;   // from ▾ or Step: the first item, or the last
+      if (items.length) { e.preventDefault(); items[(i + (down ? 1 : items.length - 1)) % items.length].focus(); }
+    }
+  });
+  // Escape also closes it when the focus is elsewhere, as for the ⋮ menu.
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && menu.classList.contains('open') && !wrap.contains(document.activeElement)) toggleStepMenu(false);
+  });
+  wrap.addEventListener('focusout', function(e) {
+    if (menu.classList.contains('open') && e.relatedTarget && !wrap.contains(e.relatedTarget)) toggleStepMenu(false);
+  });
+  document.addEventListener('click', function(e) {
+    if (menu.classList.contains('open') && !e.target.closest('.step-split')) toggleStepMenu(false);
+  });
+})();
+
+// Assemble with loading
 function assembleWithLoading() {
   let btn = document.getElementById('asmBtn');
   btn.classList.add('loading');
@@ -54,7 +125,7 @@ function assembleWithLoading() {
   }, 10);
 }
 
-// === FILE PATH ===
+// File path
 // The open file's folder and name, as the Explorer shows them, in the tooltip of
 // the file type at the right of the status bar and of the file's tab
 // (renderTabs, app/files/core.js), which a narrow status bar does not hide. It
@@ -81,7 +152,7 @@ function updateBreadcrumb(fileKey) {
   ft.dataset.tip = filePath286(fileKey);
 }
 
-// === STATUS BAR POSITION ===
+// Status bar position
 function updateStatusBarPos() {
   let sbPos = document.getElementById('sbPos');
   if (!sbPos) return;
@@ -156,7 +227,7 @@ ed.addEventListener('keydown', function(e) {
   // Ctrl+Enter is handled once, by the shortcut listener on document (below).
 });
 
-// === TAB STOPS ===
+// Tab stops
 // Tab stops every tab-size columns (8, the code column of the examples): the
 // editor's CSS tab-size, read with the character width (measureCharWidth,
 // app/editor/features.js), so a tab character and the Tab key reach the same
@@ -288,6 +359,9 @@ function updLn() {
   if (asmLines.length && !halt && (typeof nextLineShown !== 'function' || nextLineShown())) {   // app/editor/features.js
     for (let al of asmLines) { if (al.addr === IP) { curLine = lineNow(al.ln); break; } }   // where that line is now
   }
+  // The loop IP is in (app/main/loops.js): a bar at the right of its line
+  // numbers, so you see what Next iteration and To the loop's end will run.
+  let loop = curLine > 0 && typeof loopAt286 === 'function' ? loopAt286(IP) : null, inLoop = loop ? loopLines286(loop) : null;
   let firstErr = -1;
   // The check while typing (app/editor/analysis.js) marks its own lines; null
   // means the errors of the last Assemble of this tab, moved with the lines
@@ -300,6 +374,7 @@ function updLn() {
     if (breakpoints.has(i)) cl += ' ln-bp';
     if (marks ? marks.has(i) : asmErrLines.has(i)) { cl += ' ln-err'; if (firstErr < 0) firstErr = i; }
     if (i === curLine) cl += ' ln-cur';
+    if (inLoop && inLoop.has(i)) cl += ' ln-loop';
     h += `<span class="${cl}" data-line="${i}">${i}</span>`;
   }
   lns.innerHTML = h;
@@ -308,7 +383,7 @@ function updLn() {
   return firstErr;
 }
 
-// === THEME TOGGLE ===
+// Theme toggle
 // Storage can throw when site data is blocked; the theme then just is not remembered.
 let currentTheme = 'dark';
 try { currentTheme = localStorage.getItem('workbench86_theme') || 'dark'; } catch (_) {}
@@ -322,7 +397,7 @@ function applyTheme(t) {
 }
 function toggleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
 
-// === FILES: hide and show the Explorer (the button left of the title) ===
+// Files: hide and show the Explorer (the button left of the title)
 // The editor takes the room; Alt+1 shows the files again. Remembered.
 const EXPLORER_KEY = 'workbench86_explorer';
 function setExplorerHidden(h) {
@@ -336,7 +411,7 @@ function setExplorerHidden(h) {
 function toggleExplorer() { setExplorerHidden(!document.querySelector('.mn').classList.contains('lp-hidden')); }
 try { if (localStorage.getItem(EXPLORER_KEY) === 'hidden') setExplorerHidden(true); } catch (_) {}
 
-// === DEBUG PANEL: hide and show it (the button at the right end of the header) ===
+// Debug panel: hide and show it (the button at the right end of the header)
 // The editor takes the room; Alt+3 or the button shows the panel again, and so
 // do Step, Run, Back and Fwd (from the palette, while their buttons are hidden).
 // Remembered.
@@ -355,7 +430,7 @@ function setDebugHidden(h) {
 }
 function toggleDebugPanel() { setDebugHidden(!document.querySelector('.mn').classList.contains('rp-hidden')); }
 try { if (localStorage.getItem(DEBUG_KEY) === 'hidden') setDebugHidden(true); } catch (_) {}
-// app/main/sim.js defines these four; app/editor/features.js wraps them again later.
+// app/main/sim.js defines these nine; app/editor/features.js wraps them again later.
 function showingDebug(fn) {
   return function() {
     if (document.querySelector('.mn.rp-hidden')) setDebugHidden(false);
@@ -366,6 +441,11 @@ doStep = showingDebug(doStep);
 doToggleRun = showingDebug(doToggleRun);
 doStepBack = showingDebug(doStepBack);
 doStepForward = showingDebug(doStepForward);
+doStepOver = showingDebug(doStepOver);
+doStepOut = showingDebug(doStepOut);
+doNextIteration = showingDebug(doNextIteration);
+doLoopEnd = showingDebug(doLoopEnd);
+doBackOut = showingDebug(doBackOut);
 // The run bar and the lock banner stay at the top of the panel (styles/panels.css):
 // their height, for scroll-padding, and the shadow once the cards have scrolled.
 // On a phone (640 px and less) the column .mn scrolls instead of the panel: it
@@ -402,9 +482,10 @@ doStepForward = showingDebug(doStepForward);
   addEventListener('scroll', shadow, { passive: true });
 })();
 
-// === EXPORT / IMPORT ===
-let importSpan = null;   // the last Import: {min, max, start, from, gen}, for Export while no Assemble came after it (gen)
+// Export / import
+let importSpan = null;   // the last Import: {min, max, start, from, gen, bytes}, for Export while no Assemble came after it (gen)
 function importedNow() { return !asmLines.length && !!importSpan && importSpan.gen === runGen286; }
+function importedProgram() { return importedNow() ? importSpan : null; }   // for Reset with no file open (resetLoaded, app/main/sim.js)
 // The Export / Import tab of Settings (app/panels/settings.js).
 function openExport() { if (typeof openSettings286 === 'function') openSettings286('export'); }
 function hexMsg(t) { let m = document.getElementById('hexMsg'); if (m) { m.textContent = t; m.hidden = !t; } }
@@ -414,12 +495,8 @@ function closeExport() { if (typeof closeSettings286 === 'function') closeSettin
 // of the imported bytes), in rows of 8 from a multiple of 8. A row of zeros is
 // left out, but not the row the program starts in, and the line "; start 0300"
 // says where it starts; Import reads it back. A program of data alone is a
-// program too. Before, in v4, the dump stopped at the row 8 bytes past the
-// start of the last instruction, so data further on was lost, and a program
-// with no instruction gave "No program assembled."; its last row could pass
-// FFFF and show memory of the next segment as row 0000 (the assembler now
-// refuses a line that runs past FFFF, core/assembler/parser.js, and Import a
-// row or record that does); and an Import of it started at 0100.
+// program too. No row passes FFFF: the assembler refuses a line that runs
+// past it (core/assembler/parser.js), and Import a row or record that does.
 function genExportHex() {
   let el = document.getElementById('expOut'), head = document.getElementById('expHead');
   if (!el) return;
@@ -459,7 +536,7 @@ function dlExport() {
 // names the line that is not a record (a space or a comment in it, a digit
 // short). An invisible character (a zero-width space, a joiner, a direction
 // mark, a BOM), which text copied from a PDF, a page or a chat can carry, is
-// read as a space: before, "B8" with one after it was "not a byte".
+// read as a space, not "not a byte".
 function hexImportBytes(text) {
   let lines = String(text).replace(/[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g, ' ').split(/\r\n?|\n/), first = lines.find(l => l.trim() && !/^\s*(;|\/\/)/.test(l)) || '';
   if (/^:(?:[0-9a-fA-F]{2}){5,}$/.test(first.trim())) return ihexImportBytes(lines);
@@ -485,24 +562,31 @@ function importFound(bytes, start, first) {
 // - an address with no colon after it ("0100 B8 34 12", "0100; B8 34 12"),
 //   or with another mark in its place ("0100. B8 34 12": on a Turkish Q
 //   keyboard the colon is Shift and the full stop; also a full-width
-//   colon, from a Chinese or Japanese keyboard), and bytes alone
-//   ("B8 34 12");
+//   colon, from a Chinese or Japanese keyboard; a full-width stop or comma,
+//   a dash or two hyphens), and bytes alone ("B8 34 12");
+// - a row with no colon and one more slip: a one-digit address before two
+//   bytes or more ("8 B8 34 12"), O, l or I typed in an address that has a
+//   digit ("O100 B8 34 12") or in a byte, when the words after the address
+//   are of two characters and most of them bytes ("0100 B8 34 O2");
 // - a row that runs past FFFF;
-// - a start line of another form. A comment that begins with start (also
-//   starts, starting), after ; or //, is a start line when what comes next,
-//   after a mark or "at", "from", "address" or "is", reads as an address:
-//   hex digits, at least one of them a digit, also with O, l or I typed for 0
-//   or 1, 0x before or h after. Then it must be Export's form, or it is
-//   refused ("; start 0300H", "; start: 0300", ";start0300", "; start O300",
-//   "; start at 0300"). Another word ("; start of the table", "; start: add
+// - a start line of another form. A comment line that begins with start
+//   (also starts, starting), after ; or //, is a start line when what comes
+//   next, after marks (: = # $ ( [ < " ' . _ @ > - -> => and the arrows, a
+//   dash or minus sign, the full-width form of any) or the words "at",
+//   "from", "address", "addr", "offset", "cs", "ip" or "is" (so CS:IP too),
+//   reads as an address: hex digits, at least one of them a digit, also with
+//   O, l or I typed for 0 or 1, full-width digits, 0x before or h after.
+//   Then it must be Export's form, or it is refused ("; start 0300H",
+//   "; start: 0300", ";start0300", "; start O300", "; start at 0300",
+//   "; start IP=0300"). Another word ("; start of the table", "; start: add
 //   the two numbers", "; start 2nd loop", "; startup"), or a count of one or
 //   two digits followed by words ("; start 2 loops"), leaves it a comment.
-// Before, in v4, such a row was loaded at another address or in part, from
-// 0000 or past the segment, and the start was always 0100. Another line, such
-// as prose, is skipped, and a text with no row changes nothing (in v4 it
-// emptied memory and said "Imported 0 bytes").
+//   Letters alone are a word too ("; start add"), unless they are four hex
+//   letters, as Export writes a start such as FADE.
+// Another line, such as prose, is skipped, and a text with no row changes
+// nothing.
 function dumpImportBytes(lines) {
-  let bytes = [], start = null, first = null, cut = (t, n) => t.length > (n || 12) ? t.slice(0, n || 12) + '…' : t;
+  let bytes = [], start = null, first = null, cut = (t, n) => t.length > (n || 12) ? t.slice(0, n || 12) + '\u2026' : t;   // an escape: the tests' osascript reads a file as Mac Roman
   let isByte = t => /^[0-9a-fA-F]{2}$/.test(t), isAddr = t => /^[0-9a-fA-F]{1,4}$/.test(t);
   for (let n = 0; n < lines.length; n++) {
     let at = 'Line ' + (n + 1) + ': ', line = lines[n];
@@ -513,6 +597,9 @@ function dumpImportBytes(lines) {
     let st = c >= 0 && !s && /^(;|\/\/)\s*start(s|ing)?(.*)$/i.exec(line.slice(c));
     if (st) {
       let v = /^\s+([0-9a-fA-F]{1,4})\s*(;|\/\/|$)/.exec(!st[2] ? st[3] : '');   // Export's form
+      // Letters alone are a word ("; start add" is not 0ADD), unless they are
+      // four hex letters, as Export writes a start such as FADE.
+      if (v && !/[0-9]/.test(v[1]) && v[1].length < 4) v = null;
       if (v) {
         v = parseInt(v[1], 16);
         if (start !== null && v !== start) return { error: at + 'a second start, ' + hex16(v) + ', after ' + hex16(start) + '.' };
@@ -520,11 +607,13 @@ function dumpImportBytes(lines) {
         continue;
       }
       // The next word, after a mark or a word that leads to the address
-      let w = st[3].replace(/^[\s:=#$(\uFF1A-]+/, '').replace(/^(at|from|address|is)(?![a-z])[\s:=#$(-]*/i, '').split(/\s+/);
-      let t = w[0].replace(/[).,]+$/, '');
-      // An address in another form: hex digits, also with O or l typed for 0 or 1, at least one digit
+      // (full-width forms read as ASCII, a dash or minus sign as -, an arrow as ->)
+      let w = st[3].replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u2192\u21D2]/g, '->')
+        .replace(/^[\s:=#$(.\[<"'_@>-]+/, '').replace(/^((at|from|address|addr|offset|cs|ip|is)(?![a-z])[\s:=#$(.\[<"'_@>-]*)+/i, '').split(/\s+/);
+      let t = w[0].replace(/[).,:\]>"']+$/, '');
+      // An address in another form: hex digits, also with O, l or I typed for 0 or 1, at least one digit
       if (/^(0[xX])?[0-9a-fA-FoOlI:]*[0-9][0-9a-fA-FoOlI:]*[hH]?$/.test(t) && !(/^[0-9]{1,2}$/.test(t) && /^[a-z]/i.test(w[1] || '')))
-        return { error: at + cut(line.trim(), 20) + ' is not a start line: a start line is ; start and up to four hex digits (; start 0300).' };
+        return { error: at + cut(line.trim(), 20) + ' is not a start line: a start line is ; start or // start and up to four hex digits (; start 0300). For a comment, do not begin it with start and a number.' };
       continue;
     }
     let ci = s.indexOf(':');
@@ -533,11 +622,25 @@ function dumpImportBytes(lines) {
       // and then what reads as bytes: hex words after one of 3 or 4 digits,
       // bytes after a shorter one, or bytes in a comment after it ("0100; B8").
       let w = s.split(/\s+/).filter(Boolean), cw = note.split(/\s+/).filter(Boolean);
-      let m = /^([0-9a-fA-F]{1,4})\s*([.,=\uFF1A-])\s*(.*)$/.exec(s), a = m ? m[1] : w.length && isAddr(w[0]) ? w[0] : '';
+      // An address may have O, l or I typed for 0 or 1 (O100), and a byte too
+      // (34 O2), when it has a digit too: words such as Code, al or IF are
+      // prose or assembly. With a digit in the address, a row also has a slip
+      // when most of the words after it read as bytes (0100 B8 34 1Z).
+      let isAddrish = t => isAddr(t) || /^[0-9a-fA-FoOlI]{1,4}$/.test(t) && /[0-9]/.test(t);
+      let m = /^([0-9a-fA-FoOlI]{1,4})\s*(--|[.,=\uFF1A\uFF0E\uFF0C\u2010-\u2015\u2212-])\s*(.*)$/.exec(s);
+      if (m && !isAddrish(m[1])) m = null;
+      let a = m ? m[1] : w.length && isAddrish(w[0]) ? w[0] : '';
       let more = m ? m[3].split(/\s+/).filter(Boolean) : w.slice(1);
       if (a) {
-        let bytes = more.length ? more.every(a.length > 2 ? t => /^[0-9a-fA-F]+$/.test(t) : isByte) : cw.length && cw.every(isByte);
-        if ((a.length > 2 || m) && bytes)
+        let slip = t => isByte(t) || /^[0-9a-fA-FoOlI]{2}$/.test(t) && /[0-9]/.test(t);
+        let most = /[0-9]/.test(a) && more.length >= 2 && more.every(t => /^[0-9A-Za-z]{2}$/.test(t)) && more.filter(slip).length * 2 > more.length;
+        let bytes = more.length ? more.every(a.length > 2 ? t => /^[0-9a-fA-F]+$/.test(t) : isByte) || most : cw.length && cw.every(isByte);
+        if (!isAddr(a) && bytes)
+          return { error: at + cut(a) + ' is not an address: a row starts with up to four hex digits (0100: B8 34 12).' };
+        // One or two characters: a slip only with a digit, and a one-digit
+        // address only before two words or more (a table of 7-segment codes
+        // such as "0 3F" is not a row).
+        if ((a.length > 2 || m || /[0-9]/.test(a) && (a.length === 1 ? more.length >= 2 : !more.every(isByte))) && bytes)
           return { error: at + cut(a + (m ? m[2] : '')) + ' has no colon after it: a row has one after its address (0100: B8 34 12).' };
         if (!m && w.every(isByte)) return { error: at + cut(s, 20) + ' is not a row: a row starts with its address and a colon (0100: B8 34 12).' };
       }
@@ -569,8 +672,8 @@ function dumpImportBytes(lines) {
 // - In a file with one, every address is a place in memory, as the Intel HEX
 //   specification reads it, and must fall in segment 0080 (00800 to 107FF).
 //   Under a 02, or before any, a record's offset wraps in its 64 KB; under a
-//   04 it does not. Before, a 02 or 04 of 0 made the records after it offsets
-//   again, so a file with both loaded in two places, out of order.
+//   04 it does not, and a 02 or 04 of 0 does not make the records after it
+//   offsets again.
 // A start address (03 CS:IP, 05 linear) is read the same way; in a file of
 // offsets, one with a segment or upper half of 0 is an offset in 0080. Two
 // start addresses that differ are refused. The first pass reads the records up
@@ -671,7 +774,7 @@ function importBytes(r, from) {
   // empty memory).
   let ip = r.start != null ? r.start : seen[0x100] ? 0x100 : r.first != null ? r.first : lo;
   resetCpu286(ip);
-  importSpan = { min: lo, max: hi, start: ip, from: from, gen: runGen286 };   // runGen286: a later Assemble makes it the old one
+  importSpan = { min: lo, max: hi, start: ip, from: from, gen: runGen286, bytes: bytes };   // runGen286: a later Assemble makes it the old one; bytes: for Reset with no file open (resetLoaded, app/main/sim.js)
   let what = count + (count === 1 ? ' byte' : ' bytes') + (from ? ' from ' + from : ''), them = count === 1 ? 'it' : 'them';
   // The start first: a phone shows some 20 characters of the status bar.
   sLog('Start ' + hex16(ip) + ': imported ' + what + '.', 0);
@@ -691,14 +794,28 @@ function importBytes(r, from) {
 // status bar cuts. A screen reader hears what it says: the status bar (#log)
 // says the Import, and #importSay, a second live region that is not seen
 // (index.html), says the rest (say), once; a 0100 start is in the status bar.
+// Some seconds later #importSay is emptied again, so that a screen reader
+// reading the page does not find the note's last sentences there a second
+// time, after the note itself.
 function importNote(t, say) {
   let note = document.getElementById('importNote'), msg = document.getElementById('importNoteMsg'), sr = document.getElementById('importSay');
   if (msg) msg.textContent = t;
   if (note) note.hidden = !t;
   if (!sr) return;
-  clearTimeout(sr.sayAt);
+  clearTimeout(sr.sayAt); clearTimeout(sr.clearAt);
   sr.textContent = '';
-  if (say) sr.sayAt = setTimeout(function () { sr.textContent = say; }, 30);   // the same text twice is read twice
+  if (say) sr.sayAt = setTimeout(function () {   // the same text twice is read twice
+    sr.textContent = say;
+    sr.clearAt = setTimeout(function () { sr.textContent = ''; }, 5000);
+  }, 30);
+}
+// The note's x: hides the note, empties what a screen reader would still read
+// of it, and gives the focus back as the error banner's x does (errorBannerClose).
+function importNoteClose() {
+  importNote('', '');
+  let back = typeof ed !== 'undefined' && activeTabKey && ed.getClientRects().length ? ed
+    : document.querySelector('#mdBar:not([hidden]) button') || document.querySelector('#edWelcome:not([hidden]) .ew-action');
+  if (back) back.focus();
 }
 // An Assemble over an imported program (the button, Reset, a click on an
 // example, Upload and Run) says in the note that the imported one is gone, and
@@ -730,7 +847,7 @@ function importFile(file, inDialog) {
   reader.onerror = () => fail('the file could not be read.');
   // From Browse the box shows a text file chosen, also one refused, so its
   // wrong line can be seen. A .bin, or a file refused before it is read,
-  // leaves the box as it was: before, it was emptied, and text typed there lost.
+  // leaves the box as it was, so that text typed there is not lost.
   if (/\.bin$/i.test(name)) {
     if (file.size > 0x10000 - 0x100) { fail('larger than the 65,280 bytes from 0100 to the end of the segment.'); return; }
     reader.onload = function(e) {
@@ -754,7 +871,7 @@ function importFile(file, inDialog) {
   reader.readAsText(file);
 }
 
-// === OPEN LOCAL FILE ===
+// Open local file
 // dir: a folder of My files ("Open file here…", app/files/dirs.js).
 function openLocalFile(input, dir) {
   let file = input.files[0];
@@ -807,7 +924,7 @@ function openLocalFile(input, dir) {
   input.value = '';
 }
 
-// === UNDO / REDO ===
+// Undo / redo
 // One history for the text in #ed. It is reset whenever a tab, example or file is
 // loaded into the editor, so undo never brings back another tab's text.
 let editorHistory = [], editorFuture = [], historyPaused = false;
@@ -862,7 +979,7 @@ ed.addEventListener('input', function() {
 });
 pushEditorHistory(); // initial state
 
-// === KEYBOARD SHORTCUTS CHEAT SHEET ===
+// Keyboard shortcuts cheat sheet
 function openShortcuts() {
   let existing = document.getElementById('shortcutsOv');
   if (existing) { existing.hidden = false; return; }
@@ -906,6 +1023,9 @@ function openShortcuts() {
         <tr><td><kbd>F2</kbd> / <kbd>Del</kbd></td><td>Rename / delete a file in My files</td></tr>
         <tr><th colspan="2" class="shortcut-section">Debug</th></tr>
         <tr><td><kbd>Click line #</kbd>, <kbd>F9</kbd></td><td>Toggle a breakpoint (F9: on the caret's line)</td></tr>
+        <tr><td><kbd>F11</kbd></td><td>Step: one instruction, or the interrupt that is due</td></tr>
+        <tr><td><kbd>F10</kbd></td><td>Step over: a CALL or an interrupt until it returns</td></tr>
+        <tr><td><kbd>Shift+F11</kbd></td><td>Step out: until the CALL or interrupt you are in returns</td></tr>
       </table>
     </div>
   </div>`;
@@ -918,7 +1038,7 @@ function closeShortcuts() {
   if (ov) ov.hidden = true;
 }
 
-// === KEYBOARD SHORTCUTS ===
+// Keyboard shortcuts
 document.addEventListener('keydown', function(e) {
   let guideOv = document.getElementById('guideOv');
   if (e.key === 'F1') {
@@ -930,6 +1050,21 @@ document.addEventListener('keydown', function(e) {
   if (e.key === 'F9' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && document.activeElement === ed) {
     e.preventDefault();
     bpToggleHere();
+    return;
+  }
+  // F10 Step over, F11 Step, Shift+F11 Step out, from anywhere on the page but
+  // a dialog (Settings, the Guide, the shortcut list, the palette), whose
+  // program it would step behind it. A Mac sends them with Fn; without it they
+  // are its own keys (F11 shows the desktop) and never reach the page. Known by
+  // their place on the keyboard too: Safari on a Mac can name a shifted
+  // function key "\u0010" (app/files/tree.js). Shift+F10 stays the context
+  // menu (app/files/tree.js). Their default (the menu bar, full screen) is not done.
+  let fk = e.key === 'F10' || e.key === 'F11' ? e.key : e.code === 'F10' || e.code === 'F11' ? e.code : '';
+  if (fk && !e.ctrlKey && !e.metaKey && !e.altKey && !(fk === 'F10' && e.shiftKey)) {
+    e.preventDefault();
+    if (document.querySelector('.exp-ov:not([hidden]), .guide-ov:not([hidden]), .cmd-palette, .ctx-menu, #overflowMenu.open')) return;   // behind a dialog or another menu
+    stepMenuClose286();
+    if (fk === 'F10') doStepOver(); else if (e.shiftKey) doStepOut(); else doStep();
     return;
   }
   // ? opens the shortcut list while no program runs; while one runs, it is the program's,
@@ -949,7 +1084,7 @@ document.addEventListener('keydown', function(e) {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); assembleWithLoading(); }
 });
 
-// === BREAKPOINT SUPPORT ===
+// Breakpoint support
 // Each file has its own breakpoints, by its key (its path in My files, an
 // example's title), and they are kept in localStorage, so a reload brings them
 // back. Before, one set of line numbers stood beside every tab and a reload lost
@@ -1580,7 +1715,7 @@ document.getElementById('lns')?.addEventListener('mousedown', function(e) {
   if (line) bpToggle(line);
 });
 
-// === INIT ===
+// Init
 applyTheme(currentTheme);
 buildRightPanel();
 initCollapsibleCards();
@@ -1668,7 +1803,7 @@ keySink.setAttribute('role', 'application');
 keySink.setAttribute('aria-label', 'Keys for the running program');
 keySink.addEventListener('keydown', function(e) {   // Tab goes on from Run, as if the focus had stayed there
   if (e.key !== 'Tab') return;
-  let row = [...document.querySelectorAll('.sim-ctrls button')], at = row.indexOf(document.getElementById('runBtn'));
+  let row = [...document.querySelectorAll('.sim-ctrls button')].filter(b => b.getClientRects().length), at = row.indexOf(document.getElementById('runBtn'));   // not the closed menu's
   let next = (e.shiftKey ? row.slice(0, at).reverse() : row.slice(at + 1)).find(b => !b.disabled);
   if (!next) return;   // nothing to go to there: the browser's own Tab
   e.preventDefault();

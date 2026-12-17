@@ -1,9 +1,7 @@
-/* ============================================================
-   workbench86 Panels: Right panel cards, registers, flags, stack,
-   memory, instruction info, trace, cycle counter
-   ============================================================ */
+/* Panels: right panel cards, registers, flags, stack,
+   memory, instruction info, trace, cycle counter */
 
-/* === RIGHT PANEL === */
+/* Right panel */
 .rp {
   display: flex;
   flex-direction: column;
@@ -17,7 +15,7 @@
 }
 .ci { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-5); }
 
-/* === CARD SYSTEM === */
+/* Card system */
 .cd {
   background: var(--bg2);
   border: 1px solid var(--brd);
@@ -74,7 +72,7 @@
                                                                             trace count make the row longer */
 .cd-strip .ch::after { margin-left: var(--sp-3); }   /* the arrow apart from the name */
 
-/* === REGISTER GRID === */
+/* Register grid */
 .rg { display: grid; gap: var(--sp-2); }
 .rg-gp { grid-template-columns: repeat(4, 1fr); }
 .rg-seg { grid-template-columns: repeat(4, 1fr); }
@@ -101,7 +99,7 @@
 .rv-split { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text2); }
 .rd { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text3); }
 
-/* === FLAGS === */
+/* Flags */
 .fr { display: flex; gap: var(--sp-2); justify-content: center; flex-wrap: wrap; padding: var(--sp-1) 0; }
 .fr-ctl { margin-top: var(--sp-3); }   /* the flags under IP, FLAGS and PHYSADDR in the Control card */
 .flb {
@@ -119,7 +117,7 @@
 }
 .flb.fs { background: var(--amb-l); border-color: var(--amb); color: var(--amb); box-shadow: 0 0 8px var(--amb-soft); }
 
-/* === MEMORY GRID === */
+/* Memory grid */
 .mem-input {
   font-family: var(--mono);
   font-size: var(--fs-sm);
@@ -206,7 +204,7 @@
   .ma-ascii > .ma-h { display: block; }
 }
 
-/* === PAT DISPLAY === */
+/* PAT display */
 .pat-disp {
   font-family: var(--mono);
   font-size: var(--fs-xl);
@@ -228,7 +226,7 @@
    not cut at the card's edges */
 .seg7-wrap svg { flex-shrink: 1; min-width: 0; height: auto; }
 
-/* === LED BARS (app/panels/board.js) === */
+/* LED bars (app/panels/board.js) */
 .led-bars { display: flex; flex-direction: column; gap: var(--sp-4); }
 .led-row { display: flex; align-items: flex-start; gap: var(--sp-4); }
 .led-port { display: flex; flex-direction: column; gap: var(--sp-2); width: 48px; flex-shrink: 0; font-family: var(--mono); font-size: var(--fs-sm); color: var(--text2); line-height: 14px; }   /* the same two lines as the LED and its bit, and the latch and its value */
@@ -264,7 +262,7 @@
 .led-legend .led { width: 10px; height: 10px; margin: 0; box-shadow: none; }
 .led-legend .led.led-in { width: 8px; height: 8px; margin: 1px; }
 
-/* === KEYPAD (app/panels/board.js) === */
+/* Keypad (app/panels/board.js) */
 .kp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-3); }
 .kp-key {
   font-family: var(--mono); font-size: var(--fs-base); color: var(--text);
@@ -283,7 +281,7 @@
 .kp-queue { min-width: 5ch; }
 .kp-note { margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--text3); }
 
-/* === STACK VIEW === */
+/* Stack view */
 .stk {
   margin: 0 calc(-1 * var(--sp-2));   /* the rows' text at the title's edge; their lines and hover reach 4 px into the card's padding, as Trace's and Watch's */
   font-family: var(--mono);
@@ -306,7 +304,7 @@
 .stk-cur { color: var(--amb); font-weight: 600; background: var(--amb-l); padding: 0 var(--sp-2); margin: 0 calc(-1 * var(--sp-2)); border-radius: var(--r-sm); }   /* the tint around the value, the value in the column */
 .stk-nz { color: var(--text); }
 
-/* === INSTRUCTION INFO === */
+/* Instruction info */
 .ir-box {
   font-family: var(--mono);
   font-size: var(--fs-sm);
@@ -342,6 +340,7 @@
 .warn-box { padding: calc(var(--sp-3) - 1px) calc(var(--sp-4) - 1px); }
 .warn-count { display: block; margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--text2); }
 .diff-box {
+  white-space: pre-line;   /* a line for each kind of change (app/panels/neteffect.js) */
   font-family: var(--mono);
   font-size: var(--fs-sm);
   color: var(--cyn);
@@ -404,7 +403,7 @@
 .ch-count b { font-family: var(--mono); color: var(--text); font-weight: 600; letter-spacing: .02em; }
 .cyc-time { flex-wrap: wrap; }
 
-/* === EXECUTION TRACE === */
+/* Execution trace */
 .trace {
   margin: 0 calc(-1 * var(--sp-2));   /* as .stk, with the rows' 4 px below */
   font-family: var(--mono);
@@ -441,11 +440,11 @@
 :root[data-theme='light'] .stk-row:hover { background: rgba(0,0,0,.04); }   /* Stack's as Trace's: the white tints above do not show on the light theme's white */
 :root[data-theme='light'] .stk-row { border-bottom-color: rgba(0,0,0,.06); }
 
-/* === RUN BAR AND LOCK BANNER: one block that stays at the top while the cards
+/* Run bar and lock banner: one block that stays at the top while the cards
    scroll. The banner is not sticky on its own, or it would slide over the bar.
    --rp-top-h (app/main/editor.js) is its height, so a card header reached with
    Tab or moved into view stops below it. Once the cards have scrolled, a shadow
-   under it shows that there is more above. === */
+   under it shows that there is more above. */
 .rp-top { position: sticky; top: 0; z-index: 4; flex-shrink: 0; transition: box-shadow var(--tr-base); }
 .rp { scroll-padding-top: var(--rp-top-h, 40px); }
 .rp.rp-scrolled .rp-top { box-shadow: var(--shadow-sm); }
@@ -471,15 +470,16 @@
 html.wb-short-bar .rp-top { position: relative; }
 html.wb-short-bar, html.wb-short-bar .rp, html.wb-short-bar .mn { scroll-padding-top: 0; }
 /* A narrow panel (125% zoom on a 1366 px screen, or dragged narrow): less room
-   around the run bar's buttons, so the bar stays one row. */
-@container (max-width: 489px) {
-  .sim-bar { column-gap: var(--sp-2); }
+   around the run bar's buttons, so the bar stays one row (and Step's ▾,
+   styles/utilities.css). */
+@container (max-width: 509px) {
+  .sim-bar { column-gap: var(--sp-1); }
   .sim-bar .sim-ctrls { gap: var(--sp-1); }
   .sim-ctrls .b { padding-left: 3px; padding-right: 3px; }   /* Run is as wide as Pause (#runBtn) */
-  .sim-bar select { padding-left: var(--sp-1); padding-right: var(--sp-1); }
+  .sim-bar select { padding-left: var(--sp-1); padding-right: 0; }
 }
 
-/* === SIM LOCK: board connected === */
+/* Sim lock: board connected */
 .sim-lock-banner {
   display: flex; align-items: center; gap: var(--sp-4);
   padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-6);   /* its text 12 px from the edge, as the file notice's */
@@ -492,7 +492,7 @@ html.wb-short-bar, html.wb-short-bar .rp, html.wb-short-bar .mn { scroll-padding
 .sim-lock-banner .b { margin-left: auto; flex-shrink: 0; font-size: var(--fs-sm); }
 .rp.sim-locked .ci { opacity: .4; filter: grayscale(1); transition: opacity var(--tr-slow); }
 
-/* === VIEWS (app/panels/settings.js): drawn only when chosen in Settings, View === */
+/* Views (app/panels/settings.js): drawn only when chosen in Settings, View */
 .mem-viewsel { display: inline-flex; gap: var(--sp-1); }
 .mem-viewsel[hidden] { display: none; }
 .mem-viewsel .b { font-size: var(--fs-xs); padding: var(--sp-1) var(--sp-4); min-width: 0; min-height: 22px; }
@@ -554,11 +554,11 @@ html.wb-short-bar, html.wb-short-bar .rp, html.wb-short-bar .mn { scroll-padding
 /* ... and a choice longer than its list ends in "…", not in half a letter (200% on a phone) */
 @media (max-width: 640px) { .set-field select { text-overflow: ellipsis; } }
 
-/* === I/O LOG === */
+/* I/O log */
 /* Its card body has no padding (cb--flush): the rows 12 px from the card's edge, as the title (8 px in a narrow panel, at the end of this file) */
 .io-log { padding: var(--sp-4) var(--sp-6); }
 
-/* === TIGHTER CARDS: more of the debug panel in a 768 px high window ===
+/* Tighter cards: more of the debug panel in a 768 px high window.
    Less room around and inside the cards on a desktop; touch screens (768 px wide
    and less) keep the taller headers. The 8 px around the cards is the run bar's,
    so Assemble lines up with them. */

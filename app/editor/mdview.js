@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Markdown view: a .md file shown read-only, as a document
-// ============================================================
+// Markdown view: a .md file shown read-only, as a document
 // A .md tab shows its text through app/render/markdown.js instead of the code
 // editor, read-only. A bar under the tabs has "Edit as text", which turns it
 // back into the editor, "Preview", which shows the document again, and "Keep

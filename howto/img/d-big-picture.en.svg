@@ -134,7 +134,7 @@ svg[data-focus="board"] .fx-board .fs{stroke-width:5}
 </g>
 <g class="num">
 <circle class="f-text s-bg2" cx="750" cy="195" r="19" stroke-width="3"/>
-<text class="tx f-bg2" x="750" y="204" font-size="26" font-weight="700" text-anchor="middle">1</text>
+<text class="tx f-bg2" x="750" y="204" font-size="26" font-weight="700" text-anchor="middle">2</text>
 </g>
 <g class="chk">
 <circle class="f-grn s-bg2" cx="750" cy="195" r="19" stroke-width="3"/>
@@ -142,7 +142,7 @@ svg[data-focus="board"] .fx-board .fs{stroke-width:5}
 </g>
 <g class="num">
 <circle class="f-text s-bg2" cx="352" cy="244" r="19" stroke-width="3"/>
-<text class="tx f-bg2" x="352" y="253" font-size="26" font-weight="700" text-anchor="middle">2</text>
+<text class="tx f-bg2" x="352" y="253" font-size="26" font-weight="700" text-anchor="middle">1</text>
 </g>
 <g class="chk">
 <circle class="f-grn s-bg2" cx="352" cy="244" r="19" stroke-width="3"/>

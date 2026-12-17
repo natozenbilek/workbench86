@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Files Core: Tabs, file loading, open/close
-// ============================================================
+// Files Core: Tabs, file loading, open/close
 
 let activeFileEl = null;
 let openTabs = [];
@@ -198,8 +196,8 @@ function updateAsmBtnLabel() {
   updateEditorPlaceholder();
 }
 
-// What an empty editor says, by the file's type: before, a new .c, .py or .md
-// file also said "8086 Assembly".
+// What an empty editor says, by the file's type: a new .c, .py or .md file does
+// not say "8086 Assembly".
 function updateEditorPlaceholder() {
   let ed = document.getElementById('ed');
   if (!ed) return;

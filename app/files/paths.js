@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Files Paths: folders in My files
-// ============================================================
+// Files Paths: folders in My files
 // A file in a folder of My files is keyed by its path there, with a / between
 // the folders and the name: lab3/odev1.asm. A file of a bound folder has its
 // path in that folder in disk.name (app/files/folder.js). The functions here

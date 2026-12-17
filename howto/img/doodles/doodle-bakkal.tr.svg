@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="doodle" viewBox="0 0 560 480" width="560" height="480" role="img" aria-labelledby="doodle-bakkal-tr-t doodle-bakkal-tr-d" lang="tr">
 <title id="doodle-bakkal-tr-t">Bakkalın &quot;Buyrun?&quot; demesi</title>
-<desc id="doodle-bakkal-tr-d">Elle çizilmiş gibi basit bir resim. Bir bakkal tezgahı; arkasında yeşil tişörtlü bakkal duruyor, arkadaki rafta renkli kavanozlar var. Tezgahın üstünde asılı küçük bir tabelada PAT: yazıyor. Bakkalın balonunda &quot;Buyrun?&quot; yazıyor. Solda mavi tişörtlü bir müşteri elinde bir kağıt tutuyor. Bakkala &quot;monitor programı&quot;, kağıda &quot;komut&quot; etiketi gidiyor.</desc>
+<desc id="doodle-bakkal-tr-d">Elle çizilmiş gibi basit bir resim. Bir bakkal tezgahı; arkasında yeşil tişörtlü bakkal duruyor, arkadaki rafta renkli kavanozlar var. Tezgahın üstünde asılı küçük bir tabelada PAT: yazıyor. Bakkalın balonunda &quot;Buyrun?&quot; yazıyor. Solda mavi tişörtlü bir müşteri elinde bir kağıt tutuyor. Bakkala &quot;monitör programı&quot;, kağıda &quot;komut&quot; etiketi gidiyor.</desc>
 <defs><style>
 .doodle .dd-fl{stroke:none}
 .doodle .dd-ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -102,7 +102,7 @@
 <path class="dd-ln dd-s-ink" stroke-width="4" d="M304,214C297.4,216.8 277.8,225.3 264.1,230.6C250.5,235.9 229,243.4 222,246"/>
 <path class="dd-ln dd-s-ink" stroke-width="4" d="M222,246C231,243.8 257.5,238.1 276.1,232.8C294.8,227.5 324.4,217.1 334,214"/>
 <text class="dd-hand dd-t-ink" x="382.5" y="175.4" font-size="26" font-weight="600" text-anchor="middle" transform="rotate(1.2 382.5 175.4)">Buyrun?</text>
-<text class="dd-hand dd-t-grn" x="262" y="262" font-size="26" font-weight="700" transform="rotate(-2 262 262)"><tspan x="262" dy="0">monitor</tspan><tspan x="262" dy="31.2">programı</tspan></text>
+<text class="dd-hand dd-t-grn" x="262" y="262" font-size="26" font-weight="700" transform="rotate(-2 262 262)"><tspan x="262" dy="0">monitör</tspan><tspan x="262" dy="31.2">programı</tspan></text>
 <path class="dd-ln dd-s-grn" stroke-width="3" d="M256,280C254.9,279.4 251.6,277.6 249.4,276.5C247.2,275.4 245.1,274.1 242.8,273.2C240.5,272.3 238.2,271.5 235.8,271.3C233.3,271.1 229.3,271.9 228,272"/>
 <path class="dd-ln dd-s-grn" stroke-width="3" d="M228,272C228.8,271.4 231.2,269.6 232.8,268.5C234.5,267.3 237,265.7 237.9,265.2"/>
 <path class="dd-ln dd-s-grn" stroke-width="3" d="M228,272C228.9,272.4 231.7,273.6 233.5,274.4C235.3,275.3 237.9,276.7 238.8,277.2"/>

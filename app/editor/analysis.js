@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Check while typing: the errors of an .asm file as it is typed
-// ============================================================
+// Check while typing: the errors of an .asm file as it is typed
 //
 // When typing stops for a moment in an .asm tab, its text is assembled with
 // assembleSource (core/assembler/parser.js), which loads nothing and touches no
@@ -446,13 +444,18 @@ if (typeof doAssemble === 'function') {
     return r;
   };
 }
-// Reset with no file open: nothing is reset. It stops a Run and clears the
-// timer and the keys before it assembles, so before this it was half a reset,
-// with the program going on where it was.
+// Reset with no file open has no text to assemble: the program in memory
+// starts again as it was loaded (resetLoaded, app/main/sim.js). Before, it
+// reset nothing and said so, and a Run went on. On a page where nothing was
+// loaded, it says to open a file.
 if (typeof doReset === 'function') {
   const doResetLive = doReset;
   doReset = function () {
-    if (!activeTabKey) { liveNoFile('Nothing was reset: open a file first (Reset assembles it again).'); return; }
+    if (!activeTabKey) {
+      if (typeof resetLoaded === 'function' && resetLoaded()) return;
+      liveNoFile('Nothing was reset: no program is loaded. Open a file to assemble it.');
+      return;
+    }
     return doResetLive.apply(this, arguments);
   };
 }

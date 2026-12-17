@@ -1,7 +1,5 @@
-// ============================================================
-// workbench86 Files Tree: File browser tree, context menus,
+// Files Tree: File browser tree, context menus,
 // extra files, inline editing
-// ============================================================
 
 const EXTRA_FILES = [
   { folder: 'c', name: 'led_blink.c', content: '/* LED blink: workbench86 pseudo-C\n * This is educational pseudo-code.\n * Use "Translate to ASM" to convert to 8086 Assembly.\n */\n#include <workbench86.h>\n\nvoid main() {\n    port_init(PORT2, OUTPUT);\n    unsigned char val = 0x01;\n    while (1) {\n        outport(PORT2, val);\n        delay_ms(500);\n        val = (val << 1) | (val >> 7);\n    }\n}' },
@@ -14,7 +12,7 @@ const EXTRA_FILES = [
   { folder: 'asm', name: 'fibonacci.asm', content: '; Calculate first 10 Fibonacci numbers, store at DS:3000H\n        ORG     0100H\n        INCLUDE PATCALLS.INC\n        MOV     SI,3000H\n        MOV     CX,10\n        MOV     AL,00H\n        MOV     BL,01H\n        MOV     [SI],AL\n        INC     SI\n        DEC     CX\n        MOV     [SI],BL\n        INC     SI\n        DEC     CX\nNXTFIB: MOV     DL,AL\n        ADD     DL,BL\n        MOV     [SI],DL\n        MOV     AL,BL\n        MOV     BL,DL\n        INC     SI\n        LOOP    NXTFIB\n        MOV     AH,EXIT\n        INT     28H' }
 ];
 
-// === ICONS ===
+// Icons
 // 16px inline SVG, so they look the same on every OS (no font glyphs). 1px strokes on
 // .5 coordinates land on whole pixels at 96 DPI.
 const FB_ICONS = {
@@ -335,7 +333,7 @@ function setAllFolders(open) {
   });
 }
 
-// === INLINE EDITING ===
+// Inline editing
 // The Rename box. `gone`: a function that says, once the file or folder is no longer
 // there (another tab moved or deleted it), {msg, focus}; fsRefresh (app/files/sync.js)
 // then closes the box without renaming (wbCancel) and says why. A name the callback
@@ -406,7 +404,7 @@ function fbBoxRefused(input, val) {
   return said;
 }
 // The box is left: the refusal's red banner goes, and so does its red line in the status
-// bar, while nothing else was said since: Ready., as before the box. The line stayed red.
+// bar, while nothing else was said since: Ready., as before the box.
 function fbBoxLeave(said) {
   let b = document.getElementById('errorBanner'), log = document.getElementById('log');
   if (said !== null && b && !b.hidden && document.getElementById('errorMsg').textContent === said) b.hidden = true;
@@ -439,7 +437,7 @@ function fbBoxFirst(open) {
 // its room, hidden, until the click: the rows under the pointer do not move, so the click
 // or the right-click lands on the row it was aimed at. A touch's mouse events (mousedown,
 // and so the box's blur, then mouseup and click) come after its pointerup: its press
-// lasts until that click. Before, a tap gave the room up at once, and missed.
+// lasts until that click; otherwise a tap would give the room up at once, and miss.
 let fbPressed = false, fbUp = false, fbUpTimer = null, fbDragging = false;
 function fbPressOver() { clearTimeout(fbUpTimer); fbPressed = false; fbUp = false; }
 document.addEventListener('pointerdown', function() { clearTimeout(fbUpTimer); fbPressed = true; fbUp = false; }, true);
@@ -570,7 +568,7 @@ function startNewFileInline(tree, callback, at) {
   input.addEventListener('blur', function() { fbCommitPressed(() => commit(false)); });
 }
 
-// === FILE BROWSER CONTEXT MENU ===
+// File browser context menu
 let ctxMenu = null;
 let ctxBack = null;      // the element that had the focus when a menu opened by keyboard
 let ctxBackAt = null;    // where that was (ctxPlace), to find it again after a rebuild
@@ -796,7 +794,7 @@ function newEmptyFile(dir) {
   }, typeof dir === 'string' && dir ? {root, dir} : null);
 }
 
-// === FILE ACTIONS (row buttons, context menu, keyboard) ===
+// File actions (row buttons, context menu, keyboard)
 function nameTaken(n) {
   return /^builtin:/i.test(n) || isUserFile(n) || folderHas(n) || EXTRA_FILES.some(f => f.name === n) || Object.keys(EX).some(k => k === n || exLabel(k) === n);
 }

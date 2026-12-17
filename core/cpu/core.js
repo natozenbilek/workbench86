@@ -1,8 +1,6 @@
-// ============================================================
-// workbench86 CPU Core: Memory, Registers, Flags, State, Snapshot
-// ============================================================
+// CPU Core: Memory, Registers, Flags, State, Snapshot
 
-// === PATCALLS.INC (built-in) ===
+// PATCALLS.INC (built-in)
 const PATCALLS = {
   USER:40, USRBSE:0x100, USRSEG:0x80, SYSSEG:0,
   KYDBUF:0x47D,
@@ -21,7 +19,7 @@ const PATCALLS = {
   TONE:21, NOTOFF:22
 };
 
-// === MEMORY ===
+// Memory
 const MEM_SIZE = 1048576; // 1MB
 let mem = new Uint8Array(MEM_SIZE);
 
@@ -36,7 +34,7 @@ function ww(addr, v) { addr &= 0xFFFFF; mem[addr] = v & 0xFF; mem[(addr+1) & 0xF
 /** Compute 20-bit physical address from segment:offset */
 function pa(seg, off) { return ((seg << 4) + off) & 0xFFFFF; }
 
-// === REGISTERS ===
+// Registers
 let AX=0,BX=0,CX=0,DX=0,SI=0,DI=0,SP=0,BP=0;
 let CS=0,DS=0x80,SS=0x80,ES=0;
 let IP=0x100;
@@ -64,7 +62,7 @@ function setReg8(r,v){[setAL,setCL,setDL,setBL,setAH,setCH,setDH,setBH][r](v)}
 function getSeg(r){return[ES,CS,SS,DS][r]}
 function setSeg(r,v){v&=0xFFFF;switch(r){case 0:ES=v;break;case 1:CS=v;break;case 2:SS=v;break;case 3:DS=v;break}}
 
-// === EXECUTION STATE ===
+// Execution state
 let halt=false, running=false, tmr=null, waitUntil=0;
 let cy=0, ic=0;
 let clk286=0, waitMs286=0;   // 80286 clocks and monitor wait time, counted by core/cpu/timing.js
@@ -98,7 +96,7 @@ const TRACE_MAX = 500;
 // REP prefix state
 let repPrefix = 0;
 
-// === FLAG HELPERS ===
+// Flag helpers
 function parity8(v) { v &= 0xFF; let p = 0; for (let i = 0; i < 8; i++) p ^= (v >> i) & 1; return p === 0 ? 1 : 0; }
 // cin is the carry-in (ADC) or borrow-in (SBB); 0 for the plain ADD/SUB forms.
 // It must stay a separate operand: folding it into b (b+cin) overflows the
@@ -141,17 +139,17 @@ function setFlagsLogic16(r) {
   r &= 0xFFFF; sf(ZF, r === 0); sf(SF, (r >> 15) & 1); sf(PF, parity8(r)); sf(CF, 0); sf(OF, 0);
 }
 
-// === STACK ===
+// Stack
 function pushW(v) { SP = (SP - 2) & 0xFFFF; ww(pa(SS, SP), v & 0xFFFF); }
 function popW() { let v = rw(pa(SS, SP)); SP = (SP + 2) & 0xFFFF; return v; }
 
-// === HELPERS ===
+// Helpers
 function hex8(v) { return (v & 0xFF).toString(16).toUpperCase().padStart(2, '0'); }
 function hex16(v) { return (v & 0xFFFF).toString(16).toUpperCase().padStart(4, '0'); }
 function rn16(r) { return ['AX','CX','DX','BX','SP','BP','SI','DI'][r]; }
 function rn8(r) { return ['AL','CL','DL','BL','AH','CH','DH','BH'][r]; }
 
-// === SNAPSHOT (memory undo journal) ===
+// Snapshot (memory undo journal)
 // Memory rewind is driven by an exact undo journal instead of a dirty-page
 // heuristic: the wrapped wb/ww remember the byte that was at an address before
 // the FIRST write since the last snapshot, so any address in the 1MB space can

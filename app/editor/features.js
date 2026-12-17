@@ -1,9 +1,7 @@
-// ============================================================
-// workbench86 Editor Features: Ghost autocomplete, tooltips UI,
+// Editor Features: Ghost autocomplete, tooltips UI,
 // occurrence highlight, current-line bar, watch, ports, welcome
-// ============================================================
 
-// === CHARACTER WIDTH MEASUREMENT ===
+// Character width measurement
 // Read from the editor's computed style, so a size change in the CSS or a fallback
 // font (Consolas when JetBrains Mono does not load) keeps hover help and the
 // current-line bar on the right column and line. So is the tab stop.
@@ -68,7 +66,7 @@ function posFromMouse(e) {
   return { lineNum, charIdx };
 }
 
-// === TOOLTIP DOM ===
+// Tooltip DOM
 let tooltipEl = null;
 function initTooltip() {
   tooltipEl = document.createElement('div');
@@ -185,7 +183,7 @@ function showTooltipAt(line, col, text) {
   }, text);
 }
 
-// === OCCURRENCE HIGHLIGHTING ===
+// Occurrence highlighting
 let _highlightedSymbol = null;
 window._highlightedSymbol = null;
 
@@ -196,7 +194,7 @@ function updateOccHighlight(symbol) {
   updateHighlight();
 }
 
-// === GHOST TEXT AUTOCOMPLETE ===
+// Ghost text autocomplete
 let ghostEl = null;
 let _ghostText = '';
 let _ghostLine = -1;
@@ -399,7 +397,7 @@ window._acceptGhost = function() {
   return true;
 };
 
-// === CURRENT EXECUTION LINE BAR ===
+// Current execution line bar
 let curLineBar = null;
 let curLineDrawn = -1;   // the line the bar was last drawn on
 let curLineGlide = -1, curLineGlideAt = -1e9, curLineGlideScroll = 0;   // the line it last moved to, when, and the view's scroll at its last draw
@@ -447,7 +445,7 @@ doAssemble = function() {
 };
 const doResetFollow = doReset;
 doReset = function() { return quietly(doResetFollow, this, arguments); };
-// Run, Step, Back and Fwd pressed by you end a hold and bring the line into
+// Run, Step, the steps of Step's menu, Back and Fwd pressed by you end a hold and bring the line into
 // view, even when it has not changed. One that does nothing (no history, the
 // board connected) leaves the hold as it was.
 function stepState() { return [ic, running, IP, stepPast.length, stepFuture.length].join(); }
@@ -473,6 +471,11 @@ stopRun = function() {
   return r;
 };
 doStep = released(doStep);
+doStepOver = released(doStepOver);   // they run as a Run does: the line is followed till they stop
+doStepOut = released(doStepOut);
+doNextIteration = released(doNextIteration);
+doLoopEnd = released(doLoopEnd);
+doBackOut = released(doBackOut);
 doStepBack = released(doStepBack);
 doStepForward = released(doStepForward);
 // Only a wheel or a key in the assembled tab's own editor holds (not in the
@@ -617,7 +620,7 @@ function updateCurLineBar() {
   }
 }
 
-// === WATCH PANEL ===
+// Watch panel
 // The list is kept in localStorage and comes back after a reload: one list for
 // the page, as the panel has one. Two workbench86 tabs each keep their own list
 // while open, and a reload brings back the one changed last. Its 16 rows are
@@ -710,7 +713,7 @@ function renderWatches() {
   el.innerHTML = html;
 }
 
-// === PORTS PANEL ===
+// Ports panel
 const PORT_DEFS = [
   ['UCRREG1', 0x80], ['UCRREG2', 0x82], ['UCRREG3', 0x84],
   ['UMODEREG', 0x86], ['UPORT1CTL', 0x88], ['UIRQEN', 0x8A],
@@ -759,7 +762,7 @@ function writePortValues() {
   sLog('Port values written.', 0);
 }
 
-// === EMPTY EDITOR STATE ===
+// Empty editor state
 let welcomeEl = null;
 
 function initWelcome() {
@@ -785,7 +788,7 @@ function hideWelcome() {
   if (wrap) wrap.inert = false;
 }
 
-// === INIT ===
+// Init
 (function initEditorFeatures() {
   measureCharWidth();
   document.fonts.ready.then(measureCharWidth);

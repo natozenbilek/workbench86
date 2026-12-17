@@ -98,7 +98,7 @@
     return n;
   }
 
-  // ---- the test definition ---------------------------------------------------
+  // The test definition
 
   function normInput(d, k) {
     var what = 'inputs[' + k + ']';
@@ -425,7 +425,7 @@
     return list;
   }
 
-  // ---- inputs ----------------------------------------------------------------
+  // Inputs
 
   // A small seeded generator (mulberry32): the same seed gives the same inputs
   // on every computer, so a failing input can be tried again.
@@ -549,7 +549,7 @@
     return plan;
   }
 
-  // ---- comparing -------------------------------------------------------------
+  // Comparing
 
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   // A write or change without its time: [port, value] or [value].
@@ -1473,7 +1473,7 @@
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
-  // ---- the student's feedback ------------------------------------------------
+  // The student's feedback
 
   var RESULT_TEXT = {
     pass: 'passed', wrong: 'wrong result', timeout: 'did not end', fault: 'stopped on an error',

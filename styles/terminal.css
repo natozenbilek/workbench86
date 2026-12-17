@@ -1,7 +1,5 @@
-/* ============================================================
-   workbench86 Terminal: the panel under the editor (Terminal and
-   Problems), serial terminal, port monitor
-   ============================================================ */
+/* Terminal: the panel under the editor (Terminal and
+   Problems), serial terminal, port monitor */
 
 /* 200 px: the header's 34 and a tab's 165. The header's second row in a narrow
    column (below) makes the panel taller, not the terminal's text shorter. */
@@ -17,8 +15,8 @@
 .term-pane { flex: none; height: 165px; display: flex; flex-direction: column; overflow: hidden; }
 .term-pane[hidden] { display: none; }
 
-/* === The panel's header: the Terminal and Problems tabs (app/panels/bottom.js),
-   the terminal's own buttons, and × === */
+/* The panel's header: the Terminal and Problems tabs (app/panels/bottom.js),
+   the terminal's own buttons, and × */
 .term-hd {
   display: flex;
   align-items: stretch;
@@ -125,7 +123,7 @@
   color: var(--text);
   outline: none;
 }
-/* === PROBLEMS: a row a message, "Line n: message" (app/panels/bottom.js) === */
+/* Problems: a row a message, "Line n: message" (app/panels/bottom.js) */
 #termProblems { background: var(--bg); }
 #termProblems:focus-visible { outline: 2px solid var(--blu); outline-offset: -2px; }
 .prob-list {
@@ -162,7 +160,7 @@
 
 .log-ln { font: inherit; border: none; background: transparent; color: var(--blu); text-decoration: underline; cursor: pointer; padding: 0; }
 
-/* === PORT MONITOR === */
+/* Port monitor */
 .port-mon { overflow-y: auto; padding: var(--sp-2) var(--sp-4); background: var(--bg); height: 100%; }
 .pm-tbl { font-family: var(--mono); font-size: var(--fs-sm); width: 100%; border-collapse: collapse; }
 .pm-tbl th { text-align: left; color: var(--text3); font-weight: 500; padding: var(--sp-1) var(--sp-4); border-bottom: 1px solid var(--brd); }

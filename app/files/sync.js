@@ -1,7 +1,5 @@
-// ============================================================
-// workbench86 Files Sync: two workbench86 tabs keep the same
+// Files Sync: two workbench86 tabs keep the same
 // files (app/files/store.js) without either losing a text
-// ============================================================
 
 // Every tab of this page reads and writes the same records. A record carries the stamp
 // of its last write. A tab writes a file only while the record still has the stamp it
@@ -20,7 +18,7 @@ let fsMovedTo = new Map();      // name moved from here -> {to, stamp, sig} of i
 // No other tab can write: the closing page then writes without reading first.
 function fsAlone() { return fsChannel !== null && !fsOtherTabs; }
 
-// === WRITE ===
+// Write
 // The writes of fsFlush (app/files/save.js). Each record is read first, in the same
 // transaction, so no other tab writes in between. `blind`: the page is closing and no
 // other tab is open, so the records are written without the reads, which need the page
@@ -162,8 +160,7 @@ function fsAdopt(c) {
 
 // A file deleted or moved in another tab and kept here because its tab was open (fsPull):
 // when that tab closes with no change made, the file goes here too, and so does its note.
-// Before, it stayed in the tree until the page was loaded again, and the note said it was
-// open. From renderTabs (app/files/core.js), after any tab closes.
+// From renderTabs (app/files/core.js), after any tab closes.
 function fsKeptClosed() {
   let gone = false;
   fsKeptOpen.forEach(function(name) {
@@ -219,7 +216,7 @@ function fsRefresh() {
   if (activeTabKey && typeof updateBreadcrumb === 'function') { updateBreadcrumb(activeTabKey); updateStatusBarFileType(); }
 }
 
-// === TAKE WHAT ANOTHER TAB WROTE ===
+// Take what another tab wrote
 // Only files this tab has not changed since it last wrote or read them. A file changed
 // here too is sorted out by this tab's next write (fsWrite above). `moved`: the moves
 // that came with the names (fsFollow), for a file this tab could not follow.
@@ -357,7 +354,7 @@ function fsFollowMoved(old, key) {
   if (one) { fsFollowSaid.delete('follow\n' + old); fsFollowSaid.set('follow\n' + key, [[one[0][0], key]]); }
 }
 
-// === OTHER TABS ===
+// Other tabs
 // A new tab says hello, the open ones answer, and each shows the notice once.
 function fsWatchOtherTabs() {
   try { fsChannel = new BroadcastChannel(FS_DB); } catch (e) { return; }

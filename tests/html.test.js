@@ -8,7 +8,8 @@
 // find nothing. A Markdown document, or a zip of many entries, must not keep
 // the page busy, and a zip's note must say why the rest of it was not read:
 // the Markdown reader, app/render/markdown.js, comes with the engine
-// (tests/run.sh).
+// (tests/run.sh). index.html must fetch its scripts ahead of its Content
+// Security Policy.
 //
 // Run whole: app/highlighter/constants.js, app/highlighter/render.js,
 // app/panels/display.js and app/examples.js. They touch no DOM when they load,
@@ -69,7 +70,7 @@ function shownText(html, allowed) {
              .replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 }
 
-// --- the highlighters --------------------------------------------------------
+// The highlighters
 
 // In v4 the text between the coloured words went into the page as HTML, so
 // opening a .c, .cpp, .py, .java or .go file could run a script, and in an
@@ -140,7 +141,7 @@ updateHighlight();
 check('the coloured layer keeps U+0000 inside a pair', layerText(), PAIR_TEXT + '\n');
 ed.value = '';
 
-// --- the memory view's ASCII column ------------------------------------------
+// The memory view's ASCII column
 
 // In v4 every byte from 20H to 7EH went into the column as it was, so a
 // program's data, or a hex file loaded into memory, was written into the page
@@ -172,7 +173,7 @@ check('bytes in memory show as text', asciiShown(), dotsAfter(HEX_BYTES));
 
 document.getElementById = stubGetElementById;
 
-// --- names that every object has ---------------------------------------------
+// Names that every object has
 
 // The examples were kept in plain objects, so a file named constructor was
 // taken for one: fileLabel gave undefined, and the tab bar stopped drawing,
@@ -190,7 +191,7 @@ check('such an extension gets the plain icon', ['x.constructor', 'x.__proto__', 
   var fi = getFileIcon(n); return fi.icon + ' ' + fi.cls;
 }), ['text fb-icon-file', 'text fb-icon-file', 'asm fb-icon-asm', 'code fb-icon-c', 'asm fb-icon-asm']);
 
-// --- a Markdown document -------------------------------------------------------
+// A Markdown document
 
 // The patterns for links, images, bold and italic look for the end of a mark
 // from each [, * and _: 250 lines of *_a took 1.5 s a render in Chrome, and
@@ -220,7 +221,7 @@ check('such a line breaks after its last letter, and keeps its other spaces; one
   [mdSpaced.split('<br>').length - 1, mdSpaced.indexOf('<p>a' + MD_RUN + 'a<br>\na' + MD_RUN + 'a<br>\n'),
    renderMarkdown('a \nb  \nc   \nd')], [249, 0, '<p>a \nb<br>\nc<br>\nd</p>']);
 
-// --- a zip of many entries -------------------------------------------------------
+// A zip of many entries
 
 // A zip whose entries all point at one damaged file kept the page busy for
 // seconds (4,000 entries) to minutes (65,535). No local header is read twice,
@@ -296,5 +297,17 @@ try {
 check('a note says why the rest of a zip was not read', zipLog,
   ['ERR: No file loaded from lab.zip. Left out of lab.zip: 2 files that are damaged, encrypted or too large (a.asm, b.asm). ' +
    'The rest of lab.zip was not read: at most 1000 of its files and 300 MB are read.']);
+
+// index.html: the <link rel="preload"> lines above the Content Security Policy
+// fetch the scripts at once; without them Chrome fetches them one after another.
+var INDEX = readFile(TEST_ROOT + '/index.html') || '';
+var preloads = [], scriptTags = [], tagMatch, tagRe = /<link rel="preload" as="script" href="([^"]+)">/g;
+while ((tagMatch = tagRe.exec(INDEX))) preloads.push(tagMatch[1]);
+tagRe = /<script src="([^"]+)"><\/script>/g;
+while ((tagMatch = tagRe.exec(INDEX))) scriptTags.push(tagMatch[1]);
+var cspAt = INDEX.indexOf('<meta http-equiv="Content-Security-Policy"');
+check('index.html preloads its scripts, the same files in the same order, before the Content Security Policy',
+  [preloads.length, preloads.join(' ') === scriptTags.join(' '), cspAt > 0 && INDEX.lastIndexOf('rel="preload"') < cspAt],
+  [scriptTags.length, true, true]);
 
 report('html');

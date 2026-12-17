@@ -49,7 +49,7 @@ var HW_PORTS = { has: function () { return false; } };
 function serialWritePort() {}
 function serialReadPort() { return { then: function () {} }; }
 
-// --- test helpers -----------------------------------------------------------
+// Test helpers
 
 var IS_JXA = (typeof ObjC !== 'undefined');
 

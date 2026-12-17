@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Settings: the Settings window, the cards, the views
-// ============================================================
+// Settings: the Settings window, the cards, the views
 // The Settings window has four tabs:
 // - General: the theme, the language of How to use, the processor clock.
 // - View: the bytes column, with the step's bytes by field under Current
@@ -48,7 +46,7 @@ function initSettings286() {
   drawMemViewSel286();
 }
 
-// === CARDS ===
+// Cards
 // Open at first: the registers. What you open or close is kept, by the card's
 // name, and comes back on the next visit. "Open cards as at first" in View
 // forgets it.
@@ -214,7 +212,7 @@ function drawMemViewSel286() {
   mem.classList.toggle('mem-focus-on', on && memView286 === 'focus');
 }
 
-// === SETTINGS WINDOW ===
+// Settings window
 // The keyboard (the focus in and back, Tab, Escape, keys kept out of the
 // program's key queue) is app/ui/dialog-keys.js. The window is built once
 // (index.html); General and View are drawn again after each choice.
@@ -330,7 +328,7 @@ document.addEventListener('click', function(e) {
   if (t.closest && t.closest('[data-set="cards"]')) resetCards286();
 });
 
-// === HOOKS (added the first time a view needs them) ===
+// Hooks (added the first time a view needs them)
 
 // The stack of a run starts at SS:FFF0. A push, a pop or a SUB SP for local
 // variables moves SP by less than 512 bytes; a larger jump is a MOV SP, and the
@@ -397,7 +395,7 @@ function hookViews286() {
   viewsHooked = true;
 }
 
-// === BYTES COLUMN ===
+// Bytes column
 // The address and the bytes the last Assemble gave each source line, as the
 // listing of the board's assembler shows them. It shows only beside the tab that
 // was assembled (followTab, app/editor/features.js), and only once there are
@@ -464,7 +462,7 @@ function renderBytesCol286() {
   bc.scrollTop = document.getElementById('ed').scrollTop;
 }
 
-// === STACK STRIP ===
+// Stack strip
 // The words around SP: free below it, SP itself, and the words pushed since the
 // stack started: at 0080:FFF0, where Assemble puts it, or where a MOV SP put it.
 
@@ -486,7 +484,7 @@ function renderStackStrip286() {
   view.innerHTML = h;
 }
 
-// === MEMORY: THE PROGRAM'S VIEW ===
+// Memory: the program's view
 // The data the program defines, by its label (ARRAY: 01 02 03), and every other
 // byte of segment 0080 it wrote since Assemble, except the stack.
 

@@ -1,8 +1,6 @@
-/* ============================================================
-   workbench86 Modals: Export/import, guide, ports overlay
-   ============================================================ */
+/* Modals: export/import, guide, ports overlay */
 
-/* === DELETE A FOLDER (app/files/dirs.js) === */
+/* Delete a folder (app/files/dirs.js) */
 .dir-del-pan { max-width: 460px; }
 .dir-del-pan .exp-body p { font-family: var(--sans); font-size: var(--fs-sm); line-height: 1.5; color: var(--text2); }
 .dir-del-pan .dir-del-done { margin-top: var(--sp-3); color: var(--grn); }
@@ -14,7 +12,7 @@
 .b-danger { border-color: var(--red); color: var(--red); background: var(--bg3); font-weight: 600; }
 .b-danger:hover { background: var(--red-l); border-color: var(--red); color: var(--red); }
 
-/* === EXPORT MODAL === */
+/* Export modal */
 .exp-ov {
   position: fixed;
   inset: 0;
@@ -91,7 +89,7 @@
 .shortcuts-table .shortcut-section { text-align: left; padding: var(--sp-5) var(--sp-3) var(--sp-2); color: var(--text2); font-weight: 600; }
 .shortcuts-table tr:first-child .shortcut-section { padding-top: 0; }
 
-/* === GUIDE MODAL === */
+/* Guide modal */
 .guide-ov {
   position: fixed;
   inset: 0;

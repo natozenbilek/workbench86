@@ -5,7 +5,7 @@
 // by differential testing and fixed, so they cannot come back silently. The
 // line forms of the assembler are checked against NASM in assembler.test.js.
 
-// --- 1. differential: results and flags against the 8086 ---------------------
+// 1. differential: results and flags against the 8086
 
 assemble('MOV AL,40H\nSHL AL,1\nHLT'); step();
 check('SHL 40H,1 result', AX & 0xFF, 0x80);
@@ -37,6 +37,20 @@ check('DAA 9+9 is BCD 18', AX & 0xFF, 0x18);
 
 assemble('MOV AL,50H\nADD AL,50H\nDAA\nHLT'); step();
 check('DAA 50+50 is BCD 00 with carry', [AX & 0xFF, flags().CF], [0x00, 1]);
+// AAA, AAS and DAS as the board's 80286 runs them (SingleStepTests 80286 records
+// and Intel's pseudocode): AAA adds 106H to all of AX, AAS takes 6 from AX and 1
+// from AH, and DAS sets CF on the borrow out of AL - 6. Earlier the simulator
+// did what the 8086 does: AL alone, and CF only from the second step.
+assemble('MOV AX,00FAH\nAAA\nHLT'); step();
+check('AAA with AL=FAH carries into AH: AX=0200H', [AX, flags().CF, flags().AF], [0x0200, 1, 1]);
+assemble('MOV AH,0\nSAHF\nMOV AX,0105H\nAAA\nHLT'); step();
+check('AAA with AL=05H and AF=0 leaves AX', [AX, flags().CF, flags().AF], [0x0105, 0, 0]);
+assemble('MOV AH,10H\nSAHF\nMOV AX,0103H\nAAS\nHLT'); step();
+check('AAS with AL=03H and AF=1 borrows from AH: AX=FF0DH', [AX, flags().CF, flags().AF], [0xFF0D, 1, 1]);
+assemble('MOV AH,10H\nSAHF\nMOV AL,03H\nDAS\nHLT'); step();
+check('DAS with AL=03H and AF=1 sets CF on the borrow', [AX & 0xFF, flags().CF, flags().AF], [0xFD, 1, 1]);
+assemble('MOV AL,23H\nSUB AL,05H\nDAS\nHLT'); step();
+check('DAS 23-05 is BCD 18, no borrow', [AX & 0xFF, flags().CF], [0x18, 0]);
 
 assemble('MOV AX,0FFFFH\nMOV BX,0FFFFH\nMUL BX\nHLT'); step();
 check('MUL FFFF x FFFF', [DX, AX], [0xFFFE, 0x0001]);
@@ -54,7 +68,7 @@ assemble('MOV SI,2000H\nMOV DI,3000H\nMOV BYTE PTR [2000H],0AAH\n' +
          'MOV BYTE PTR [1FFFH],0BBH\nSTD\nMOV CX,2\nREP MOVSB\nCLD\nHLT'); step();
 check('REP MOVSB with DF set', [peek(0x80, 0x3000), peek(0x80, 0x2FFF)], [0xAA, 0xBB]);
 
-// --- 2. pinned regressions ---------------------------------------------------
+// 2. pinned regressions
 
 // SBB produced no borrow when the subtrahend plus carry overflowed the width.
 assemble('MOV AL,05H\nSTC\nSBB AL,0FFH\nHLT'); step();
@@ -69,6 +83,15 @@ check('ADC carry out', [AX, flags().CF], [0x0001, 1]);
 // DIV truncated an out of range quotient instead of faulting.
 assemble('MOV DX,0010H\nMOV AX,0000H\nMOV BX,0002H\nDIV BX\nHLT'); step();
 check('DIV quotient overflow faults before writing', [halt, DX], [true, 0x0010]);
+// AAM with a base of 0 (written as DB 0D4H,0) stopped the program and left the
+// status label at READY, where every other divide error says ERROR.
+var stSeen = [], setStWas = setSt;
+setSt = function (s) { stSeen.push(s); };
+assemble('MOV AL,9\nDB 0D4H,0\nHLT'); step();
+var aamSt = stSeen.slice(); stSeen = [];
+assemble('MOV BL,0\nDIV BL\nHLT'); step();
+setSt = setStWas;
+check('AAM 0 stops with ERROR, as DIV by 0 does (before: READY)', [halt, aamSt.indexOf('ERROR') >= 0, stSeen.indexOf('ERROR') >= 0], [true, true, true]);
 
 // An undefined label was silently resolved as a hex number.
 check('undefined label is an error', assemble('MOV AX,1\nJMP DONE1\nHLT').ok, false);
@@ -207,7 +230,7 @@ document.activeElement = null;
 check('a key in a text box or the speed list, or with a menu open, is not queued', keyQueue, [0x72]);
 keyQueue = [];
 
-// --- shift counts, three-operand IMUL and BYTE PTR (v5) -----------------------
+// Shift counts, three-operand IMUL and BYTE PTR (v5)
 
 // SHL AL,4 assembled as SHL AL,1 (D0 E0): every count other than CL became 1.
 // A count other than 1 is now the 80186 form C0/C1, which the board's 80286 runs.

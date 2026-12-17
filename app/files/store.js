@@ -1,9 +1,7 @@
-// ============================================================
-// workbench86 Files Store: brings back My files, the generated
+// Files Store: brings back My files, the generated
 // folder and the open tabs kept in this browser (IndexedDB).
 // Writing them is in app/files/save.js, a second tab in
 // app/files/sync.js.
-// ============================================================
 
 // The origin (natozenbilek.github.io) is shared with other sites, so the database, the
 // channel and the localStorage key are all named workbench86. Stores: files (one record
@@ -31,11 +29,11 @@ let fsDomReady = new Promise(function(resolve) {
   else resolve();
 });
 
-// True while edits are saved in this browser. Otherwise the page works as before v3:
-// files live in memory only and edits to an example stay in its tab.
+// True while edits are saved in this browser. Otherwise files live in memory only
+// and edits to an example stay in its tab.
 function filesKept() { return fsKept; }
 
-// === OPEN AND READ ===
+// Open and read
 // Resolves to {db, saved}, or to {error} when this browser gives the page no database
 // (site data blocked, some private windows, file:// in some browsers) or a newer build
 // has it. It may also never resolve; restoreSavedFiles waits FS_OPEN_TIMEOUT at most.
@@ -69,7 +67,7 @@ function fsReadAll(db) {
   });
 }
 
-// === RESTORE ON LOAD ===
+// Restore on load
 // Called once from the init in app/main/editor.js with the examples' load promise. The
 // welcome screen waits for this: it shows only when no tab comes back. The editor takes
 // no typing meanwhile, because the saved tabs replace its text. Never rejects.
@@ -188,7 +186,7 @@ function fsRestoreTabs(st, renamed) {
     if (text === undefined) return;   // an example that no longer exists, with no edits
     if (src === undefined) {
       // Edits to an example that is gone: they become a file in My files.
-      let name = uniqueName(fileLabel(key));
+      let name = uniqueName(fileLabel(key), n => nameTaken(n) || nameClash('local', n));   // in any case, and not a folder's name
       addDynamicFile(name, text, 'local');
       openTabs.push({key: name, content: text, dirty: true});
       return;
@@ -260,13 +258,12 @@ function fsSig(r) { return (r.folder || 'local') + '\n' + (r.order || 0) + '\n' 
 // The same without the rev of the disk record, which a rename there changes too.
 function fsSigText(sig) { return typeof sig === 'string' ? sig.replace(/^([^\n]*\n[^\n]*\n)[^\n]*/, '$1') : sig; }
 
-// === LOCAL STORAGE ===
+// Local storage
 // The breakpoints and the Watch rows are kept in the browser's local storage
 // (app/main/editor.js, app/editor/features.js). When a write there fails, one
 // line above the editor names all that is not kept (fsLost). When the site's
 // storage is blocked from the start, the files' line names them too, and no
-// second line comes. Before, the Watch rows were lost without a word, and the
-// files' line named the files only.
+// second line comes.
 let fsLostKinds = [], fsLsBlocked = false;
 function fsLost(kind) {
   if (fsLostKinds.includes(kind)) return;
@@ -280,7 +277,7 @@ function fsBlockedText() {
   return 'Files' + (fsLsBlocked ? ', breakpoints and the Watch rows' : '') + ' cannot be kept in this browser: its site storage is blocked or unavailable. Download what you want to keep.';
 }
 
-// === NOTICE ===
+// Notice
 // Lines above the editor, until they are dismissed. For news about the files only;
 // assembler errors keep the red banner below it. A line with a `key` replaces the
 // earlier line with that key; the same text is not shown twice: told again, it moves

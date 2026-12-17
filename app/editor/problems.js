@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Problems: what the Problems tab under the editor shows
-// ============================================================
+// Problems: what the Problems tab under the editor shows
 //
 // The rows and the words of the Problems tab, from what the check while typing
 // (app/editor/analysis.js) found, or Assemble where the check does not run;

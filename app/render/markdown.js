@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Markdown: a small reader for assignment texts
-// ============================================================
+// Markdown: a small reader for assignment texts
 // Turns Markdown into HTML for the read-only view of a .md file, such as the
 // odev.md a teacher puts in a zip next to the skeleton .asm. It knows headings
 // (# and underlined), paragraphs, lists (nested by indentation), fenced code
@@ -25,8 +23,8 @@ const MD_MAX_DEPTH = 8;
 // The patterns for links, images, bold and italic look for the end of a mark
 // from each [, * and _, so a line costs up to its length times their number.
 // A document gets this much in all; a line that would go past it is shown as
-// plain text. Before, 250 lines of *_a took 1.5 s a render in Chrome, and of
-// ![ 10 s and more in JavaScriptCore.
+// plain text. Without the limit, 250 lines of *_a take 1.5 s a render in
+// Chrome, and of ![ 10 s and more in JavaScriptCore.
 const MD_MAX_WORK = 20000000;
 
 function mdEsc(s) {

@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Serial Core: WebSerial connection, read/write, UI
-// ============================================================
+// Serial Core: WebSerial connection, read/write, UI
 
 let serialPort = null;
 let serialReader = null;
@@ -24,11 +22,24 @@ let simLockOverride = false;  // "Simulate anyway" pressed while connected
 let prolificWarned = false;   // W03 already shown on this page: it is said once
 let termShownConnected = false;   // the connection state the terminal last followed (setTerminalShown286)
 
-const WB_VERSION = 'v5';
+// A release changes the version everywhere at once: the ?v= of every <link> and
+// <script> tag of index.html and of the preload lines at its top (tests/html.test.js
+// checks that they match), the ?v= of howto/index.html with the version on its first
+// card and in its speaker notes, the version drawn in howto/img/d-version-check.*.svg,
+// WB_PREVIOUS below, the version the READMEs and the manuals say they describe (with
+// the previous version the manuals name), and the heading of the Unreleased entries
+// of CHANGELOG.md, with the day it goes live. A fix between two releases keeps the
+// version: only the files it changes get ?v=N.1, and CHANGELOG.md gives it a heading
+// of its own. tests/run.sh fails while a version heading has no
+// whole date.
+const WB_VERSION = 'v6';
 // The version before this one and its dated copy, next to this page: the note above the
 // editor links to it, so that work that goes wrong here can go on there, with the same
 // files (they are kept in the browser, for every build of this site). The dated copy is
 // named for the day of the deploy; tests/run.sh fails while it is not filled in.
+// When the next version goes live, this one is kept in a dated folder of its own,
+// next to the others: in that copy the path gets ../ in front (../2026-12-10/), so
+// that its link leads one folder up, and the note says the copy is kept as it was.
 const WB_PREVIOUS = { name: 'v4.1', path: '2026-12-10/' };
 const SERIAL_BAUD = 9600;
 const SERIAL_STOP_BITS = 2;
@@ -39,7 +50,7 @@ const PAT_PROMPT = 'PAT:';
 // These are the non-fatal ones: take a new reader and keep the connection.
 const SERIAL_SOFT_ERRORS = ['BreakError', 'FramingError', 'ParityError', 'BufferOverrunError'];
 
-// --- Connect / Disconnect ---
+// Connect / Disconnect
 async function serialConnect() {
   if (serialConnected) { await serialDisconnect(); return; }
   if (!('serial' in navigator)) {
@@ -194,7 +205,7 @@ function serialCode(code, msg, err = 1) {
 // "Error U01" / "Warning W01": letters and digits, so it is never read as the board's own "ERROR 30".
 function codeTag(code) { return (code[0] === 'W' ? 'Warning ' : 'Error ') + code; }
 
-// --- Serial read loop ---
+// Serial read loop
 // A line error (BREAK, framing, parity, overrun; a PAT RESET can cause one) errors only
 // the current stream, and the port then hands out a new port.readable. So the loop takes
 // a new reader and keeps the connection. Only a fatal error, or the stream ending while
@@ -283,13 +294,13 @@ function boardBackAtPrompt() {
   updateSerialUI();                              // status bar pill: BOARD RUNNING -> BOARD
 }
 
-// --- Received text, by absolute position ---
+// Received text, by absolute position
 // rxMark() counts every character received on this page, so a mark taken before a
 // command stays valid when the read loop trims serialRxBuf.
 function rxMark() { return serialRxBase + serialRxBuf.length; }
 function rxSince(mark) { return serialRxBuf.slice(Math.max(0, mark - serialRxBase)); }
 
-// --- Low-level send ---
+// Low-level send
 // Each returns false when nothing could be sent. A failed write sets serialTxError,
 // which stops the running job (see uploadSegmentsAndRun).
 async function serialSendRaw(text) {
@@ -368,7 +379,7 @@ async function sendAndWait(cmd, pattern, timeoutMs, gen = serialGen) {
   });
 }
 
-// --- One job at a time on the board ---
+// One job at a time on the board
 // Upload and Run, G, T, Send, DTR reset and the console helpers share one busy flag, so
 // their commands never mix on the line. Each job checks it itself (buttons, palette,
 // Enter key and console all end up here). While it is set the Upload button is disabled.
@@ -434,7 +445,7 @@ function reportBoardResult(result) {
   serialCode(code, msg);
 }
 
-// --- Terminal input ---
+// Terminal input
 async function serialTermSend() {
   if (serialRefuseBusy()) return;
   let input = document.getElementById('serialInput');
@@ -449,7 +460,7 @@ async function serialTermSend() {
   input.value = '';
 }
 
-// --- Run / Trace commands ---
+// Run / Trace commands
 // G and T name segment 0080 explicitly, like every C and G of the upload (see upload.js),
 // and use the entry ORG of the last upload: opening another example changes progOrg,
 // not what is on the board. Before any upload they fall back to the assembled ORG.
@@ -485,7 +496,7 @@ async function sendTrace() {
   updateSerialTerminal();
 }
 
-// --- DTR Reset ---
+// DTR Reset
 async function sendDtrReset() {
   if (serialRefuseBusy()) return;
   if (!serialConnected || !serialPort) { serialCode('C06', 'Connect to device first!'); return; }
@@ -508,7 +519,7 @@ async function sendDtrReset() {
   updateSerialTerminal();
 }
 
-// --- UI ---
+// UI
 function updateSerialUI() {
   let btn = document.getElementById('serialBtn');
   let dot = document.getElementById('serialDot');
@@ -539,7 +550,7 @@ function updateSerialUI() {
   applySimLock();
 }
 
-// --- Simulator lock while a board is connected ---
+// Simulator lock while a board is connected
 // One source of truth: serialConnected (+ the "Simulate anyway" override). Called from
 // updateSerialUI, i.e. on connect, on disconnect, on a lost link and around every upload.
 function simLocked() { return serialConnected && !simLockOverride; }
@@ -581,7 +592,7 @@ function updateSerialTerminal() {
   el.scrollTop = el.scrollHeight;
 }
 
-// --- Terminal under the editor: hidden until it has something to show ---
+// Terminal under the editor: hidden until it has something to show
 // Shown while a board is connected (updateSerialUI) and on every coded message but A02
 // (serialCode); the terminal button in the status bar shows or hides it at any
 // time. Hiding keeps the log. The panel's other tab, Problems
@@ -673,8 +684,11 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 if (!('serial' in navigator)) {
   let devBtn = document.getElementById('serialBtn');
   let upBtn = document.getElementById('uploadBtn');
-  if (devBtn) { devBtn.disabled = true; devBtn.title = 'WebSerial: Chrome/Edge only'; }
-  if (upBtn) { upBtn.disabled = true; upBtn.title = 'WebSerial: Chrome/Edge only'; }
+  // As the docs say: upload with Chrome or Edge. Firefox 151 and later has WebSerial
+  // behind a per-site add-on, so there it is not missing and these stay enabled.
+  let why = 'No WebSerial here: upload with Chrome or Edge, over https or localhost';
+  if (devBtn) { devBtn.disabled = true; devBtn.title = why; }
+  if (upBtn) { upBtn.disabled = true; upBtn.title = why; }
 } else if (navigator.serial && navigator.serial.addEventListener) {
   // Unplugged adapter: the port's 'disconnect' event bubbles up to navigator.serial.
   navigator.serial.addEventListener('disconnect', e => {
@@ -682,17 +696,19 @@ if (!('serial' in navigator)) {
   });
 }
 
-// === NEW VERSION NOTE ===
+// New version note
 // Shown until it is closed in this browser for this version (workbench86_version_note).
 function versionNoteShow() {
   let seen = null;
   try { seen = localStorage.getItem('workbench86_version_note'); } catch (_) {}
   let note = document.getElementById('versionNote'), msg = document.getElementById('versionNoteMsg');
   if (!note || !msg || seen === WB_VERSION) return;
-  let a = document.createElement('a');
+  // A dated copy says so by its path (WB_PREVIOUS above), not by the address
+  // it is opened at: a folder named for a day can hold any copy.
+  let a = document.createElement('a'), dated = WB_PREVIOUS.path.indexOf('../') === 0;
   a.href = WB_PREVIOUS.path;
   a.textContent = 'the previous version, ' + WB_PREVIOUS.name + ',';
-  msg.textContent = 'This is ' + WB_VERSION + ', a new version. If something goes wrong in it, ';
+  msg.textContent = 'This is ' + WB_VERSION + (dated ? ', kept here as it was' : ', a new version') + '. If something goes wrong in it, ';
   msg.appendChild(a);
   msg.appendChild(document.createTextNode(' is still there, with your files.'));
   note.hidden = false;

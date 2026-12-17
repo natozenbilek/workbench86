@@ -21,7 +21,7 @@ function readFile(path) {
 eval(['app/highlighter/constants.js', 'app/editor/patcalls-inc.js', 'app/editor/symbols.js']
   .map(function (f) { return readFile(TEST_ROOT + '/' + f); }).join('\n'));
 
-// === The text ===
+// The text
 var TEXT = patcallsIncText();
 var NAMES = Object.keys(PATCALLS);
 var eqLines = TEXT.split('\n').filter(function (l) { return /^\w+\s+EQU\b/.test(l); });
@@ -38,7 +38,7 @@ check('the same text each time', patcallsIncText() === TEXT, true);
 check('no line over 72 characters', TEXT.split('\n').filter(function (l) { return l.length > 72; }), []);
 check('the line of a name', [patcallsIncLine('WRCHAR') > 0, TEXT.split('\n')[patcallsIncLine('wrchar') - 1].indexOf('WRCHAR') === 0, patcallsIncLine('NOPE')], [true, true, 0]);
 
-// === The rules ===
+// The rules
 var SRC = [
   'INCLUDE PATCALLS.INC',          // 1
   'START: MOV AL,COUNT ; START',   // 2
@@ -96,7 +96,7 @@ check('the messages', [gotoMessage(t(12, at(12, 'NOWHERE'))), gotoMessage(t(14, 
 check('the hints', [gotoHint(t(6, at(6, 'START')), 'Ctrl'), gotoHint(t(1, 0), '⌘'), gotoHint(t(8, at(8, 'WRCHAR')), 'Ctrl')],
   ['Ctrl+click: go to line 2', '⌘+click: open PATCALLS.INC (built-in)', 'Ctrl+click: WRCHAR in PATCALLS.INC (built-in)']);
 
-// === Against the assembler ===
+// Against the assembler
 // The address of a line: its own item, or for a label alone on its line, the next item.
 function lineAddr(out, ln) {
   for (var i = 0; i < out.length; i++) if (out[i].ln >= ln) return out[i].ln === ln || out[i].type ? out[i].addr : null;
@@ -147,7 +147,7 @@ sources.forEach(function (s) {
   });
 });
 check('every jump goes where the assembler jumps', wrong, null);
-// README.md, README.tr.md and CHANGELOG.md give these two numbers: change them there too.
+// docs/manual.md, docs/manual.tr.md and CHANGELOG.md give these two numbers: change them there too.
 check('jumps checked, and how many go to a name defined twice', [jumps, twice], [1215, 383]);
 
 report('patcalls');

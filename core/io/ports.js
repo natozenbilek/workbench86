@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 I/O Ports: Read/write handlers, port logic
-// ============================================================
+// I/O Ports: Read/write handlers, port logic
 
 function ioWrite(port, val) {
   port &= 0xFF; val &= 0xFF;
@@ -47,7 +45,7 @@ function ioRead(port) {
 
 // prev = the port-1 byte as it was BEFORE this write. It must be passed in by
 // ioWrite: reading ioPorts[PORT_PORT1] here would already see the new value,
-// which is what used to make the WR edge test below unreachable.
+// and the WR edge test below would never fire.
 function handlePort1Write(val, prev) {
   let pzo = (val >> P1_PZO) & 1;
   if (pzo !== (piezoOn ? 1 : 0)) {

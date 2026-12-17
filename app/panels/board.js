@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Panels Board: LED bars and on-screen keypad
-// ============================================================
+// Panels Board: LED bars and on-screen keypad
 // The LEDs card draws the two 8-bit LED bars of the Applications Module, which
 // sit on UPORT1 (90H) and UPORT2 (92H). It only reads ioPorts and never calls
 // ioRead: ioRead logs the access (and a read of UIRQADR clears the pending

@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 PATCALLS.INC (built-in): a read-only tab of its own
-// ============================================================
+// PATCALLS.INC (built-in): a read-only tab of its own
 //
 // Cmd+click or Ctrl+click on INCLUDE PATCALLS.INC, or on a PATCALLS name
 // (app/editor/goto.js), opens this tab: the text of app/editor/patcalls-inc.js,

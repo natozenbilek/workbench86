@@ -1,9 +1,7 @@
-// ============================================================
-// workbench86 Files Folder: My files in a folder on this computer
+// Files Folder: My files in a folder on this computer
 // (File System Access API, Chrome and Edge only): bind, reconnect,
 // stop, and the Explorer controls. Reading and writing the folder
 // is in app/files/folder-io.js.
-// ============================================================
 
 // A file of the folder is in dynamicFiles with folder 'disk' and a `disk` record:
 //   name   its path in the folder: odev1.asm, or lab3/odev1.asm in its folder lab3. The
@@ -47,7 +45,7 @@ FB_ICONS.folderLink = '<path d="M1.5 3.5h4.5l1.5 1.5h7v8.5h-13z" fill="none" str
 FB_ICONS.refresh = '<path d="M13 8a5 5 0 1 1-1.5-3.5" fill="none" stroke="currentColor"/><path d="M12.5 1.5v3.5H9" fill="none" stroke="currentColor"/>';
 FB_ICONS.eject = '<path d="M8 2.5l5 6H3z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-linejoin="round"/><path d="M3 12.5h10" stroke="currentColor"/>';
 
-// === STATE ===
+// State
 // Offered only where the files are kept: the handle and the safety copies of the
 // folder's files live in the workbench86 database.
 function folderCanBind() { return typeof window.showDirectoryPicker === 'function' && filesKept(); }
@@ -128,7 +126,7 @@ function fdStateText() {
   return 'My files is the folder ' + n + ' on this computer. Ctrl+S saves the open file there.';
 }
 
-// === BIND, RECONNECT, STOP ===
+// Bind, reconnect, stop
 async function folderPick() {
   if (fdDir || fdPicking || !folderCanBind()) return;
   let dir;
@@ -217,7 +215,7 @@ async function folderRestore() {
 // Coming back from another program: it may have changed the folder.
 window.addEventListener('focus', function() { if (fdDir && fdState === 'ready') folderSync(); });
 
-// === EXPLORER ===
+// Explorer
 // From buildExDropdown (app/files/tree.js): on the My files row, the zip button
 // (app/files/zip.js), the folder's name and buttons (all shown on hover and keyboard
 // focus, so the default layout does not change); Reconnect when permission must be

@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Step effects: what the last Step wrote to memory, from where
-// ============================================================
+// Step effects: what the last Step wrote to memory, from where
 // Settings > View, in the Memory card's row: "What a Step wrote" (hidden unless
 // chosen). Shown, after a Step the Memory card shows the bytes the step wrote, a line under the
 // card says what went there and by which address registers
@@ -256,6 +254,12 @@ function stepFxRead286(st) {
   return fx;
 }
 
+// A step of more than one instruction by its name (app/main/sim.js, fold286):
+// "The Step over", "The Next iteration"; a Run's, or one with no name, "The Run".
+function stepFxWhat286(kind) {
+  let names = { over: 'Step over', out: 'Step out', iter: 'Next iteration', loopend: "run to the loop's end", region: 'region' };
+  return 'The ' + (names[kind] || 'Run');
+}
 // The line under the Memory card.
 function stepFxLine286(fx) {
   if (!fx) return { html: '<span class="ml-dim">Step a program to see what each instruction writes to memory.</span>' };
@@ -264,10 +268,11 @@ function stepFxLine286(fx) {
   let sorted = lins.map((l, i) => [l, was[i], now[i]]).sort((a, b) => a[0] - b[0]);
   let bytesWord = n => n === 1 ? '1 byte' : n.toLocaleString('en-US') + ' bytes';
   if (fx.kind === 'run') {
-    if (!lins.length) return { html: '<span class="ml-dim">The Run (' + fx.steps.toLocaleString('en-US') + ' instructions) wrote no memory.</span>' };
+    let what = stepFxWhat286(st.net && st.net.kind);
+    if (!lins.length) return { html: '<span class="ml-dim">' + what + ' (' + fx.steps.toLocaleString('en-US') + ' instructions) wrote no memory.</span>' };
     let runs = linRuns286(lins).map(r => '<span class="ml-nb">' + esc(runText286(r, { DS: DS, ES: ES, SS: SS, CS: CS })) + '</span>');
     let list = runs.slice(0, 3).join(', ') + (runs.length > 3 ? ' and ' + (runs.length - 3).toLocaleString('en-US') + ' more' : '');
-    return { html: '<span class="ml-dim">The Run (' + fx.steps.toLocaleString('en-US') + ' instructions) wrote ' + bytesWord(lins.length) + ':</span> ' + list };
+    return { html: '<span class="ml-dim">' + what + ' (' + fx.steps.toLocaleString('en-US') + ' instructions) wrote ' + bytesWord(lins.length) + ':</span> ' + list };
   }
   if (fx.kind === 'none') return { html: '<span class="ml-dim">The last step wrote no memory.</span>' };
   if (fx.kind === 'plain') {
@@ -314,7 +319,7 @@ function stepFxDrawMem286() {
   if (wrap) wrap.classList.toggle('mg-ptr', memLinkOn286);
   if (!memLinkOn286) return;
   let html;
-  if (running) html = '<span class="ml-dim">Running. When it stops, this line says what the Run wrote.</span>';
+  if (running) html = '<span class="ml-dim">Running. When it stops, this line says what ' + stepFxWhat286(typeof fold286 !== 'undefined' && fold286 ? fold286.kind : 'run').replace(/^The/, 'the') + ' wrote.</span>';   // app/main/sim.js
   else html = stepFxLine286(stepFx286()).html;
   if (html !== memLinkText286) { line.innerHTML = html; memLinkText286 = html; line.title = line.textContent; }   // the whole line, when it is cut short
   if (running || !grid) return;

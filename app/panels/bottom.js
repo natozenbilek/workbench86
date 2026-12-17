@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Panel under the editor: the Terminal and Problems tabs
-// ============================================================
+// Panel under the editor: the Terminal and Problems tabs
 //
 // Terminal is the serial terminal (app/serial/core.js), and the tab the panel
 // shows after every load: the choice is not stored. Problems lists the errors

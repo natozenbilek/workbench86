@@ -8,7 +8,7 @@
 # browser. node is used when it is available, otherwise osascript falls back to
 # JavaScriptCore, which is present on any macOS install. Exits non zero if a
 # suite reports a failure, or while a version heading of CHANGELOG.md has no
-# whole date, such as YYYY-MM-DD or 2026-12-DD (CONTRIBUTING.md, Releases).
+# whole date, such as YYYY-MM-DD or 2026-12-DD (WB_VERSION, app/serial/core.js).
 
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

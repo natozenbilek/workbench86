@@ -372,6 +372,43 @@ check('$-TBL after a DUP block', asmLines[0].bytes, [0xB9, 0x04, 0x00]);
 var colorRun = assemble('MOV AL,COLOR\nHLT\nCOLOR DB 3');
 check('MOV AL,variable is an error that says to write [COLOR]', [colorRun.ok, /write \[COLOR\]/.test(colorRun.log)], [false, true]);
 
+var manyJumps = 'ORG 100H\nMAIN: NOP\n';
+for (var mj = 0; mj < 1000; mj++) manyJumps += 'MOV CX,3\nJMP T' + mj + '\nB' + mj + ': INC AX\nT' + mj + ': DEC CX\nJNZ B' + mj + '\n';
+var manyRun = assemble(manyJumps + 'JMP MAIN');
+check('1,000 short jumps forward settle, each to its label (before: after 8 passes, from about 760 on, some went 1 to 126 bytes off)',
+  [manyRun.ok, asmLines.filter(function (a) { return a.bytes[0] === 0xEB && a.bytes[1] !== 1; }).length], [true, 0]);
+var denseJumps = 'ORG 100H\n';
+for (var dj = 0; dj < 20000; dj++) denseJumps += 'JMP D' + dj + '\nD' + dj + ':\n';
+var denseRun = assemble(denseJumps + 'HLT');
+check('20,000 jumps forward, each to the next line, settle (before: 763 went to the wrong place)',
+  [denseRun.ok, asmLines.filter(function (a) { return a.bytes[0] === 0xEB && a.bytes[1] === 0; }).length], [true, 20000]);
+var pastJumps = 'ORG 100H\n';
+for (var pj = 0; pj < 12900; pj++) pastJumps += 'JZ N' + pj + '\nJMP E\nN' + pj + ':\n';
+var pastRun = assemble(pastJumps + 'E: HLT'), pastBad = [];
+var pastTo = function (a) { return a.bytes[0] === 0xE9 ? (a.addr + 3 + (a.bytes[1] | a.bytes[2] << 8)) & 0xFFFF : a.addr + 2 + (a.bytes[1] << 24 >> 24); };
+for (var pk = 0; pk + 1 < asmLines.length; pk += 2) {
+  var pz = asmLines[pk], pm = asmLines[pk + 1];
+  if (pz.bytes[0] !== 0x74 || pastTo(pz) !== pm.addr + pm.bytes.length || pastTo(pm) !== asmLines[asmLines.length - 1].addr) pastBad.push(pz.addr);
+}
+check('12,900 JZ each past a JMP to the end settle, each JZ over its JMP and each JMP to the end (before: Assemble errors)',
+  [pastRun.ok, asmLines.length, pastBad.length], [true, 25801, 0]);
+var twoLayouts = assemble('ORG 100H\nMOV AX,L6\nL1:\nJC L5\nJZ L4\nL6:\nLOOPZ L4\nJCXZ L0\nJZ L6\nL7:\nJNZ L1\nL3:\nDB (L3-L7) AND 7FH DUP(0)\nL4:\nJZ L0\nJC L6\nDB 96 DUP(0)\nL5:\nCALL L0\nADD BX,L1-L5\nMOV AX,L1\nJNZ L6\nJZ L1\nDB (L0-L1) AND 7FH DUP(0)\nL0:');
+var typoRun = assemble('ORG 100H\nL3: ADD BX,TYPO-L3\nNOP\nNOP\nADD BX,137-(L2-L3)\nL2: HLT');
+check('a program with a layout where a short jump is out of reach and one where all reach still assembles, and a typo gives its own error alone',
+  [twoLayouts.ok, typoRun.ok, typoRun.log.indexOf('does not settle') < 0, typoRun.log.indexOf('TYPO') >= 0], [true, false, true, true]);
+// A body with two layouts, then ADDs each of which grows by 3 bytes one pass
+// after the one before: in the eighth pass the last grows, and all that moves
+// after it moves together, so the bytes were right; they stay as they were.
+var cascade = 'ORG 100H\nL2:\nCALL L1\nADD BX,115-(L2-L0)\nL1:\nLOOP L2\nJMP L2\nJCXZ L2\nL0:\nHLT\nADD BX,B1-A1\nA1:\n';
+for (var ck = 2; ck <= 7; ck++) cascade += 'ADD BX,B' + ck + '-A' + ck + '\nDB 124 DUP(0)\nB' + (ck - 1) + ':\nA' + ck + ':\n';
+var cascadeRun = assemble(cascade + 'ADD BX,300\nDB 124 DUP(0)\nB7:');
+check('a program whose eighth pass gave the right bytes gets the same bytes (before the fix: L0 one byte further down, so the ADD came to 80H, in 4 bytes)',
+  [cascadeRun.ok, asmLines[0].bytes, asmLines[1].bytes], [true, [0xE8, 0x03, 0x00], [0x83, 0xC3, 0x7F]]);
+var swingRun = assemble('ORG 100H\nL1: ADD BX,131-(L2-L1)\nL2: HLT');
+var swingEqu = assemble('SZ EQU L2-L1\nORG 100H\nNOP\nL1: ADD BX,131-SZ\nL2: NOP\nHLT');
+check('a label whose address moves back and forth from one pass to the next is an error at once, on its line, not on an EQU that follows it (before: a wrong number in ADD)',
+  [swingRun.ok, swingRun.log.indexOf('The address of L2 does not settle') >= 0, swingEqu.ok, /Line 5\b[^\n]*The address of L2 does not settle/.test(swingEqu.log)], [false, true, false, true]);
+
 check('the status bar counts one instruction as one (before: "Assembled 1 instructions.")',
   [assemble('HLT').log.split('.')[0], assemble('NOP\nHLT').log.split('.')[0]], ['Assembled 1 instruction', 'Assembled 2 instructions']);
 

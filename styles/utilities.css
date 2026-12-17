@@ -1,10 +1,8 @@
-/* ============================================================
-   workbench86 Utilities: Scroll shadows, tooltips, utility classes,
+/* Utilities: scroll shadows, tooltips, utility classes,
    inline style replacements, resize handles, command palette,
-   search bar, status bar, breadcrumb, loading states
-   ============================================================ */
+   search bar, status bar, breadcrumb, loading states */
 
-/* === SCROLL SHADOWS === */
+/* Scroll shadows */
 .scroll-shadow {
   position: relative;
 }
@@ -36,7 +34,7 @@
    shadow under the run bar (styles/panels.css) shows once the cards have scrolled. */
 .rp::before, .rp::after { display: none; }
 
-/* === RESIZE HANDLES === */
+/* Resize handles */
 .resize-handle {
   width: 5px;
   cursor: col-resize;
@@ -54,7 +52,7 @@
 body.resizing { cursor: col-resize !important; user-select: none !important; }
 body.resizing * { cursor: col-resize !important; }
 
-/* === STATUS BAR === */
+/* Status bar */
 .status-bar {
   display: flex;
   align-items: center;
@@ -91,7 +89,7 @@ body.resizing * { cursor: col-resize !important; }
 .sb-log { display: block; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }   /* block: an ellipsis needs it */
 .sb-left { flex: 1; min-width: 0; }   /* long messages end in an ellipsis instead of pushing the right items out */
 
-/* === BREADCRUMB === */
+/* Breadcrumb */
 .breadcrumb {
   display: flex;
   align-items: center;
@@ -111,7 +109,7 @@ body.resizing * { cursor: col-resize !important; }
 .bc-item:last-child { color: var(--text2); }
 .bc-item:hover { color: var(--text); }
 
-/* === HEADER OVERFLOW MENU === */
+/* Header overflow menu */
 /* ⋮: How to use, Ports, Export / Import, ISA Guide and the theme, at every width */
 .hd-overflow {
   position: relative;
@@ -201,7 +199,7 @@ body.resizing * { cursor: col-resize !important; }
 .status-bar .sb-term.on { color: var(--blu); }
 .sb-term .ico { width: 14px; height: 14px; }
 
-/* === COMMAND PALETTE === */
+/* Command palette */
 .cmd-palette {
   position: fixed;
   inset: 0;
@@ -267,7 +265,7 @@ body.resizing * { cursor: col-resize !important; }
   border: 1px solid var(--brd);
 }
 
-/* === SEARCH BAR === */
+/* Search bar */
 /* Two rows, find above and replace below, so every button stays inside the
    editor column; × closes it at the top right, as in the dialogs. */
 .search-bar {
@@ -314,7 +312,7 @@ body.resizing * { cursor: col-resize !important; }
 .search-break { flex-basis: 100%; height: 0; }
 .search-btn.active { background: var(--blu-l); border-color: var(--blu); color: var(--blu); }
 
-/* === CUSTOM TOOLTIPS === */
+/* Custom tooltips */
 [data-tip] { position: relative; }
 [data-tip]::after {
   content: attr(data-tip);
@@ -345,7 +343,7 @@ body.resizing * { cursor: col-resize !important; }
 .hd-debug::after { left: auto; right: 0; transform: none; }
 .hd-overflow-btn::after { left: auto; right: 0; transform: none; }
 
-/* === LOADING SPINNER === */
+/* Loading spinner */
 /* Assemble has a tooltip on the same ::after: the spinner takes its place and
    none of its look (the tooltip rules hid it, so it was never drawn). */
 /* The label goes at once (assembling takes some 20 ms); the button keeps its
@@ -376,7 +374,7 @@ body.resizing * { cursor: col-resize !important; }
 :root[data-theme='light'] .bp.loading::after { border-top-color: #fff; background: none; box-shadow: none; }   /* white as the light theme's filled labels; not the light tooltip's fill */
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* === ERROR BANNER === */
+/* Error banner */
 .error-banner {
   background: var(--red-l);
   border-bottom: 1px solid var(--red-line);
@@ -406,7 +404,7 @@ body.resizing * { cursor: col-resize !important; }
   font-size: var(--fs-lg);
 }
 
-/* === IMPORT NOTE: an imported program is in memory, not the editor's (app/main/editor.js) === */
+/* Import note: an imported program is in memory, not the editor's (app/main/editor.js) */
 .import-note {
   display: flex;
   align-items: center;
@@ -424,7 +422,7 @@ body.resizing * { cursor: col-resize !important; }
 .import-note a { color: var(--blu); }   /* the new version note's link: the page's blue, in both themes */
 #importNoteMsg { flex: 1; min-width: 0; overflow-wrap: anywhere; }   /* a long file name wraps */
 
-/* === FILE NOTICE: files not kept, another tab open, one line each (app/files/store.js) === */
+/* File notice: files not kept, another tab open, one line each (app/files/store.js) */
 .file-notice {
   display: flex;
   align-items: center;
@@ -457,7 +455,7 @@ body.resizing * { cursor: col-resize !important; }
 }
 .file-notice-close:hover, .file-notice-close:focus-visible { opacity: 1; }
 
-/* === MY FILES IN A FOLDER ON THIS COMPUTER (app/files/folder.js) === */
+/* My files in a folder on this computer (app/files/folder.js) */
 /* Buttons on the My files row, like the file rows: on hover and keyboard focus. */
 .fb-folder-hd .fb-acts { margin-left: auto; }
 .fb-folder-hd:hover .fb-acts, .fb-folder-hd:focus-within .fb-acts { display: flex; }
@@ -501,7 +499,7 @@ body.resizing * { cursor: col-resize !important; }
 .fb-file.fb-unsaved .fb-name::after { content: ' \2022'; color: var(--amb); }
 .fb-reconnect { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4) var(--sp-2) calc(26px + 16px + var(--sp-2)); font-family: var(--sans); font-size: var(--fs-sm); line-height: 1.45; color: var(--text2); white-space: normal; }
 
-/* === EMPTY STATES === */
+/* Empty states */
 .empty-state {
   color: var(--text3);
   font-family: var(--sans);
@@ -511,7 +509,7 @@ body.resizing * { cursor: col-resize !important; }
   line-height: 1.6;
 }
 
-/* === INLINE STYLE REPLACEMENTS === */
+/* Inline style replacements */
 .desc-gap { margin-top: 6px; }
 @media (min-width: 769px) { .desc-gap { margin-top: var(--sp-2); } }   /* the tighter cards (styles/panels.css) */
 .mem-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: center; }   /* wraps in a narrow debug panel */
@@ -521,7 +519,7 @@ body.resizing * { cursor: col-resize !important; }
 .hex-import-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center; }   /* the message goes under the buttons when it needs the room */
 .trace-empty { color: var(--text3); font-size: var(--fs-xs); }
 
-/* === FILE BROWSER ICONS === */
+/* File browser icons */
 .fb-icon { width: 16px; height: 16px; flex-shrink: 0; }
 .fb-icon-folder { color: var(--amb); }
 .fb-icon-asm { color: var(--blu); }
@@ -532,14 +530,14 @@ body.resizing * { cursor: col-resize !important; }
 .fb-icon-cpp { color: var(--pur); }
 .fb-icon-file { color: var(--text3); }
 
-/* === KEYBOARD NAV === */
+/* Keyboard nav */
 .panel-focused { box-shadow: inset 0 0 0 2px var(--blu); }
 /* Outline for keyboard focus only. .fb-kbd marks focus moved by Alt+1 or the arrow keys,
    which Chrome does not count as keyboard focus when a modifier key is held. */
 .fb-file:focus, .fb-folder-hd:focus { outline: 2px solid var(--blu); outline-offset: -2px; }
 .fb-file:focus:not(:focus-visible):not(.fb-kbd), .fb-folder-hd:focus:not(:focus-visible):not(.fb-kbd) { outline: none; }
 
-/* === RESPONSIVE IMPROVEMENTS === */
+/* Responsive improvements */
 @media (max-width: 1024px) {
   .status-bar { padding: 0 var(--sp-4); }
 }
@@ -574,7 +572,7 @@ body.resizing * { cursor: col-resize !important; }
   .hd > .b::before, .hd-r > .b::before, .hd-overflow > .b::before { top: calc(min(0px, calc((100% - 44px) / 2)) + .5px); bottom: calc(min(0px, calc((100% - 44px) / 2)) - .5px); }
 }
 @media (max-width: 400px) {
-  .sim-ctrls .b { padding-left: var(--sp-3); padding-right: var(--sp-3); }   /* the six buttons on one row on a phone 375px wide or more */
+  .sim-ctrls .b { padding-left: 5px; padding-right: 5px; }   /* the six buttons on one row on a phone 375px wide or more */
 }
 @media (max-width: 640px) {
   /* One column that scrolls: files, then the editor, at least 60 % of the
@@ -674,7 +672,7 @@ body.resizing * { cursor: col-resize !important; }
   #setOv .set-pane, #setOv .set-pane .exp-body, #setOv .set-pane.exp-body { flex: none; overflow: visible; }
 }
 
-/* === LIGHT THEME OVERRIDES === */
+/* Light theme overrides */
 :root[data-theme='light'] .resize-handle:hover,
 :root[data-theme='light'] .resize-handle.dragging { background: var(--blu); }
 :root[data-theme='light'] .status-bar { background: var(--bg2); border-top-color: var(--brd); }
@@ -686,3 +684,36 @@ body.resizing * { cursor: col-resize !important; }
 
 /* Placeholders as readable as the other faint text */
 input::placeholder, textarea::placeholder { color: var(--text3); opacity: 1; }
+/* Step and its ▾ (app/main/editor.js, toggleStepMenu): one split button, the
+   menu of the other ways to step under it, at its left edge */
+.step-split { position: relative; display: inline-flex; }
+.step-split #stepBtn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.sim-ctrls .step-split .step-more-btn { border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; padding-left: 2px; padding-right: 2px; }
+.step-menu { left: 0; right: auto; min-width: min(190px, var(--room, calc(100cqw - 8px))); max-width: var(--room, calc(100cqw - 8px)); }   /* inside the panel and its scrollbar (toggleStepMenu sets --room and moves it left) */
+.sim-ctrls:has(#stepMenu.open) [data-tip]::after { display: none; }   /* no tooltip behind the open menu */
+.hd-overflow-menu .b:disabled:not(.loading):not([aria-busy='true']), .hd-overflow-menu .b:disabled:not(.loading):not([aria-busy='true']):hover { border-color: transparent; }   /* an item that is off is no box (over the border styles/base.css gives a disabled .b) */
+/* The ▾ makes the run bar wider. So that it has no more rows than before the ▾
+   at any width of the panel (styles/panels.css narrows it below 510 px), the
+   ▾ is narrower there and on a phone, and the bar gives up a few pixels more. */
+@container (max-width: 509px) {
+  .sim-ctrls .step-split #stepBtn { padding-right: 1px; }
+  .sim-ctrls .step-split .step-more-btn { padding-left: 0; padding-right: 1px; font-size: 11px; }
+  .sim-ctrls .sep { margin: 0 -1px; }
+}
+@container (max-width: 420px) {
+  .sim-ctrls .b { padding-left: 2px; padding-right: 2px; }
+}
+@media (max-width: 400px) {
+  .sim-ctrls .step-split #stepBtn { padding-right: 2px; }
+  .sim-ctrls .step-split .step-more-btn { padding-left: 0; padding-right: 1px; font-size: 11px; }
+}
+/* The rules above narrow the bar's buttons, not the menu's items */
+.sim-ctrls .step-menu .b { padding: var(--sp-3) var(--sp-6); }
+/* A click or a tap on ▾ takes 24 px, as the header's buttons (above), half of the rest on each
+   side, over the edge of Step and of what follows */
+.sim-ctrls .step-more-btn { position: relative; z-index: 1; }
+/* Above Step and Fwd while one of them is hovered too (a hovered button rises,
+   above), so that the edge ▾ takes from them stays its own; their tooltips open
+   below their row, where ▾ is not */
+.sim-ctrls:has(#stepBtn:hover, #stepFwdBtn:hover) .step-more-btn { z-index: 31; }
+.sim-ctrls .step-more-btn::before { content: ''; position: absolute; top: 0; bottom: 0; left: min(0px, calc((100% - 24px) / 2)); right: min(0px, calc((100% - 24px) / 2)); }

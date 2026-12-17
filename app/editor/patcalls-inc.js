@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 PATCALLS.INC (built-in): the text of the read-only tab
-// ============================================================
+// PATCALLS.INC (built-in): the text of the read-only tab
 //
 // INCLUDE PATCALLS.INC reads no file: the names are the PATCALLS table of
 // core/cpu/core.js. This file writes that table out as the text the tab shows

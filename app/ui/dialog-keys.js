@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 dialogs and the keyboard
-// ============================================================
+// Dialogs and the keyboard
 // Every dialog overlay (.exp-ov, .guide-ov) opened over another one goes on top
 // of it, whichever opened first.
 // dialogKeys(ov, close, home) also makes a dialog work from the keyboard:

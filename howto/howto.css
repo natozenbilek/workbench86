@@ -1,8 +1,6 @@
-/* ============================================================
-   workbench86 How to use: slide cards
+/* How to use: slide cards
    Colours come from ../styles/variables.css (the app's own tokens,
-   dark by default, light under :root[data-theme='light']).
-   ============================================================ */
+   dark by default, light under :root[data-theme='light']). */
 
 :root {
   --hdr: 52px;
@@ -37,7 +35,7 @@ a { color: var(--blu); }
 .skip { position: absolute; left: 8px; top: -60px; z-index: 50; background: var(--bg2); color: var(--text); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--brd2); }
 .skip:focus { top: 8px; }
 
-/* ---------------------------------------------------------------- page header */
+/* Page header */
 .hw-hd {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 12px;
@@ -67,7 +65,7 @@ a { color: var(--blu); }
 .hw-prog { position: sticky; top: var(--hdr); z-index: 19; height: 3px; background: var(--bg3); }
 .hw-prog span { display: block; height: 100%; width: 0; background: var(--blu); transition: width var(--tr-slow); }
 
-/* ---------------------------------------------------------------- deck and cards */
+/* Deck and cards */
 .deck { padding: 24px 16px 64px; display: flex; flex-direction: column; align-items: center; gap: 28px; outline: none; }
 .slide { width: 100%; display: flex; flex-direction: column; align-items: center; scroll-margin-top: calc(var(--hdr) + 16px); }
 .frame {
@@ -129,7 +127,7 @@ pre.codeblk { margin: 0; padding: 16px 20px; font-size: var(--f-code); line-heig
 .abil li { position: relative; padding-left: 34px; line-height: 1.25; }
 .abil li::before { content: ""; position: absolute; left: 4px; top: .3em; width: 14px; height: 8px; border-left: 4px solid var(--grn); border-bottom: 4px solid var(--grn); transform: rotate(-45deg); }
 
-/* ---------------------------------------------------------------- layouts */
+/* Layouts */
 /* split: text 5/12, figure 7/12 */
 .lay-split { display: grid; grid-template-columns: 5fr 7fr; column-gap: 44px; }
 .lay-split .col-t { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
@@ -172,12 +170,13 @@ pre.codeblk { margin: 0; padding: 16px 20px; font-size: var(--f-code); line-heig
 .co.d-b > i { left: calc(50% - 15px); top: auto; bottom: -38px; }
 .co.d-al > i { left: -8px; top: -38px; }
 
-/* S28: a screenshot strip over a drawing, sized together to the figure box */
+/* S9 and S29: two figures one over the other (S9 two screenshots, S29 a screenshot strip over a
+   drawing), sized together to the figure box; --kst is the sum of their heights over their width */
 .fx-stack { width: min(100cqw, (100cqh - 16px) / var(--kst)); display: flex; flex-direction: column; gap: 16px; }
 .fx-stack > .fx-shot, .fx-stack > .fx-svg { width: 100%; }
 
 /* S2: two crops with an arrow between them */
-.fx-comp { --cw: min(100cqw, (100cqh - 150px) / 1.19); width: var(--cw); display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.fx-comp { --cw: min(100cqw, (100cqh - 150px) / 1.21); width: var(--cw); display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .fx-comp .fx-shot { width: 100%; }
 .comp-lbl { font-size: var(--f-legend); font-weight: 700; }
 .c-blu { color: var(--blu); }
@@ -199,7 +198,7 @@ pre.codeblk { margin: 0; padding: 16px 20px; font-size: var(--f-code); line-heig
 .hero-ver { margin: 14px 0 0; font-size: var(--f-credit); color: var(--text3); }
 .lay-chrome .ft { z-index: 1; }
 
-/* ---------------------------------------------------------------- tables */
+/* Tables */
 .tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--f-table); line-height: 1.25; color: var(--text); }
 .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid var(--brd); }
 .tbl thead th { font-size: calc(var(--f-table) * .9); font-weight: 700; color: var(--text2); border-bottom: 2px solid var(--brd2); padding-top: 4px; }
@@ -230,7 +229,7 @@ pre.codeblk { margin: 0; padding: 16px 20px; font-size: var(--f-code); line-heig
 .k-section .fig, .k-agenda .fig { position: absolute; left: 64px; right: 64px; bottom: 58px; height: 440px; }
 .ttl-focal { text-wrap: balance; }
 
-/* ---------------------------------------------------------------- speaker notes (?notes) */
+/* Speaker notes (?notes) */
 .notes { display: none; }
 .show-notes .notes {
   display: block; width: var(--fw, 100%); max-width: 100%; margin-top: 10px; padding: 12px 16px;
@@ -242,7 +241,7 @@ pre.codeblk { margin: 0; padding: 16px 20px; font-size: var(--f-code); line-heig
 /* leave room under the card for the notes */
 .show-notes .frame { width: min(100%, calc((100vh - var(--hdr) - 240px) * 16 / 9)); }
 
-/* ---------------------------------------------------------------- presentation mode (F) */
+/* Presentation mode (F) */
 .present body { overflow: hidden; background: #000; }
 .present .hw-hd, .present .skip { display: none; }
 .present .hw-prog { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: transparent; }
@@ -258,7 +257,7 @@ pre.codeblk { margin: 0; padding: 16px 20px; font-size: var(--f-code); line-heig
 /* no presentation mode on phones and touch screens: the reading view is the page there */
 @media (max-width: 899px), (pointer: coarse) { .hb-present { display: none; } }
 
-/* ---------------------------------------------------------------- narrow screens: cards stack and reflow */
+/* Narrow screens: cards stack and reflow */
 @media (max-width: 899px) {
   :root:not(.present) {
     --f-hero: 46px; --f-focal: 22px; --f-title: 17px; --f-body: 16px; --f-legend: 15px;

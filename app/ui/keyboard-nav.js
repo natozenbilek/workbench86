@@ -1,6 +1,6 @@
-// workbench86 Keyboard Navigation & ARIA: self-initializing IIFE
+// Keyboard navigation and ARIA: self-initializing IIFE
 // The tree and the debug panel take arrow keys and Enter only while they have real
-// focus. (After Alt+1, a click into the editor used to leave Enter going to the tree.)
+// focus, so that after Alt+1 a click into the editor gives Enter to the editor.
 (function () {
   var ITEMS = '.fb-file, .fb-folder-hd';
 

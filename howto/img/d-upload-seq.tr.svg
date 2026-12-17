@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 1152 500" width="1152" height="500" role="img" aria-labelledby="d-upload-seq-tr-t d-upload-seq-tr-d" lang="tr">
 <title id="d-upload-seq-tr-t">Yüklemenin adımları</title>
-<desc id="d-upload-seq-tr-d">Sıra diyagramı. Solda workbench86 (sayfa), sağda kartın ROM monitor programı. Beş adım: 1. sayfa CR LF gönderir, kart 2 s içinde PAT: ile cevap vermezse U01. 2. C 0080:0100, kart adresi geri yazar, 3 s, gelmezse U02. 3. her byte için, 18 kez, B0 gibi iki hex rakam; kart : ile cevap verir, 2 s, gelmezse [!] ve sonda W02. 4. ESC CR (1B 0D), kart PAT: yazar; 3 s içinde gelmezse sayfa bir boş satır gönderip 2 s daha bekler, yine gelmezse U03. 5. G 0080:0100; 8 s içinde PAT:, ERROR ya da sessizlik: üç sonuç. Sağda kırmızı bir çubuk 2. ile 4. adımı kapsıyor: U04, kart araya PAT:, ERROR ya da [FF] yazarsa durur, G gönderilmez.</desc>
+<desc id="d-upload-seq-tr-d">Sıra diyagramı. Solda workbench86 (sayfa), sağda kartın ROM monitör programı. Beş adım: 1. sayfa CR LF gönderir, kart 2 s içinde PAT: ile cevap vermezse U01. 2. C 0080:0100, kart adresi geri yazar, 3 s, gelmezse U02. 3. her byte için, 18 kez, B0 gibi iki hex rakam; kart : ile cevap verir, 2 s, gelmezse [!] ve sonda W02. 4. ESC CR (1B 0D), kart PAT: yazar; 3 s içinde gelmezse sayfa bir boş satır gönderip 2 s daha bekler, yine gelmezse U03. 5. G 0080:0100; 8 s içinde PAT:, ERROR ya da sessizlik: üç sonuç. Sağda kırmızı bir çubuk 2. ile 4. adımı kapsıyor: U04, kart araya PAT:, ERROR ya da [FF] yazarsa durur, G gönderilmez.</desc>
 <defs><style>
 .wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
 .wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
@@ -25,7 +25,7 @@
 <rect class="f-blu-l s-blu" x="160" y="14" width="280" height="48" rx="6" stroke-width="3"/>
 <text class="tx f-text" x="300" y="46" font-size="24" font-weight="700" text-anchor="middle">workbench86 (sayfa)</text>
 <rect class="f-grn-l s-grn" x="620" y="14" width="280" height="48" rx="6" stroke-width="3"/>
-<text class="tx f-text" x="760" y="46" font-size="24" font-weight="700" text-anchor="middle">ROM monitor (kart)</text>
+<text class="tx f-text" x="760" y="46" font-size="24" font-weight="700" text-anchor="middle">ROM monitör (kart)</text>
 <path class="s-blu" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" d="M300,62 L300,476"/>
 <path class="s-grn" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" d="M760,62 L760,476"/>
 <path class="s-blu" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M304,100 L756,100"/>

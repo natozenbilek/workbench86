@@ -1,6 +1,4 @@
-/* ============================================================
-   workbench86 Base: Reset, body, layout grid, header, buttons
-   ============================================================ */
+/* Base: reset, body, layout grid, header, buttons */
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 /* Code shows the characters typed: JetBrains Mono would otherwise draw ===, ->
@@ -21,7 +19,7 @@ body {
   flex-direction: column;
 }
 
-/* === HEADER === */
+/* Header */
 .hd {
   display: flex;
   align-items: center;
@@ -43,7 +41,7 @@ body {
 /* Header button group styling */
 .hd-r .b { font-size: var(--fs-sm); padding: var(--sp-2) var(--sp-4); min-height: 30px; border-radius: var(--r-md); }
 
-/* === BUTTONS: 3-level hierarchy === */
+/* Buttons: 3-level hierarchy */
 
 /* Ghost (tertiary): text-only, minimal chrome */
 .b {
@@ -112,7 +110,7 @@ body {
 .b-blu:hover { background: var(--blu-h); border-color: var(--blu-h); color: #111; box-shadow: 0 1px 6px var(--blu-sh); }
 .b-blu:active { background: var(--blu-a); border-color: var(--blu-a); }
 
-/* === STATUS PILL === */
+/* Status pill */
 .pill {
   font-family: var(--mono);
   font-size: var(--fs-sm);
@@ -141,7 +139,7 @@ body {
 .p-err::before { background: var(--red); box-shadow: 0 0 6px var(--red); }
 @keyframes pill-pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
 
-/* === MAIN 3-COL LAYOUT === */
+/* Main 3-col layout */
 .mn {
   display: grid;
   grid-template-columns: 220px 1fr 1fr;   /* left column: keep in step with DEF_LEFT in resize-handles.js */
@@ -150,7 +148,7 @@ body {
   overflow: hidden;
 }
 
-/* === LEFT PANEL === */
+/* Left panel */
 .lp {
   display: flex;
   flex-direction: column;
@@ -160,7 +158,7 @@ body {
   background: var(--bg2);
 }
 
-/* === FILE BROWSER === */
+/* File browser */
 .file-browser { display: flex; flex-direction: column; background: var(--bg2); min-width: 0; overflow: hidden; flex: 1; }
 .file-browser-hd {
   display: flex;
@@ -277,7 +275,7 @@ body {
 .fb-dragging { opacity: .5; }
 .fb-folder.fb-drop { background: var(--blu-l); outline: 1px dashed var(--blu); outline-offset: -1px; }
 
-/* === SIM BAR === */
+/* Sim bar */
 .sim-bar {
   display: flex;
   flex-wrap: wrap;            /* a second row instead of running off a narrow panel */
@@ -308,7 +306,7 @@ body {
 .sim-ctrls .b { padding: var(--sp-2) var(--sp-4); min-height: 26px; font-size: var(--fs-sm); }
 
 
-/* === SERIAL CONNECTION === */
+/* Serial connection */
 .serial-status { display: flex; align-items: center; gap: var(--sp-2); font-family: var(--mono); font-size: var(--fs-sm); }
 .serial-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); display: inline-block; transition: all var(--tr-slow); }
 .serial-dot.connected { background: var(--grn); box-shadow: 0 0 6px var(--grn); }
@@ -325,7 +323,7 @@ body {
    Text stays --text: amber text is too faint on the light theme. */
 .b-upload:disabled[aria-busy='true'] { border-color: var(--amb); background: var(--amb-l); color: var(--text); opacity: 1; pointer-events: auto; cursor: progress; }
 
-/* === CONTEXT MENU === */
+/* Context menu */
 .ctx-menu {
   position: fixed;
   z-index: 999;
@@ -350,7 +348,7 @@ body {
 .ctx-item:hover { background: var(--bg4); color: var(--text); }
 .ctx-sep { height: 1px; background: var(--brd); margin: 3px 0; }
 
-/* === OUTPUT BOX === */
+/* Output box */
 .out-box {
   font-family: var(--mono);
   font-size: var(--fs-sm);
@@ -365,7 +363,7 @@ body {
   color: var(--text);
 }
 
-/* === RESPONSIVE === */
+/* Responsive */
 /* Down to 641 px the three columns stay side by side, sized by
    app/ui/resize-handles.js; below that they stack (also utilities.css). */
 @media (max-width: 640px) {

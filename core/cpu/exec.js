@@ -1,12 +1,10 @@
-// ============================================================
-// workbench86 CPU: Main Execution Engine (opcode dispatch)
+// CPU: Main Execution Engine (opcode dispatch)
 // Depends on: core.js, decode.js, alu.js, int28.js
-// ============================================================
 
 // The ALU group in the reg field and opcode bits 3-5 of 00-3D and 80-83.
 const ALU_NAMES = ['ADD','OR','ADC','SBB','AND','SUB','XOR','CMP'];
 
-// === MAIN EXECUTION ===
+// Main execution
 function execOne() {
   if (halt) return;
 
@@ -37,7 +35,7 @@ function execOne() {
   let op = fetchByte();
   let wide = op & 1;
 
-  // === String OPs with REP support ===
+  // String ops with REP support
   let stringOps = {
     0xA4: 'MOVS', 0xA5: 'MOVS',
     0xAA: 'STOS', 0xAB: 'STOS',
@@ -372,7 +370,7 @@ function execOne() {
       switch(modrm.reg) {
         case 0: case 2: case 4: case 6: sf(OF, msb ^ gf(CF)); break; // ROL/RCL/SHL/SAL
         // ROR and RCR: the top two bits of the result. For RCR that is the old
-        // MSB XOR the old CF, as Intel defines it; it used to be computed like RCL.
+        // MSB XOR the old CF, as Intel defines it, not the rule of RCL.
         case 1: case 3: sf(OF, msb ^ nxt); break;
         case 5: sf(OF, (val >> (bits-1)) & 1); break;                        // SHR: MSB of the original operand
         case 7: sf(OF, 0); break;                                            // SAR never overflows
@@ -522,29 +520,38 @@ function execOne() {
   // DAS (2F)
   else if (op === 0x2F) {
     let al = getAL(), oldAL = al, oldCF = gf(CF);
-    if ((al & 0x0F) > 9 || gf(AF)) { al -= 6; sf(AF, 1); } else { sf(AF, 0); }
-    if (oldAL > 0x99 || oldCF) { al -= 0x60; sf(CF, 1); } else { sf(CF, 0); }
+    // As the 80286 does (Intel's pseudocode): the borrow out of AL - 6 sets CF
+    // too, even when the second step does not run. 8086 descriptions clear it.
+    let cf = 0;
+    if ((al & 0x0F) > 9 || gf(AF)) { cf = oldCF | (al < 6 ? 1 : 0); al -= 6; sf(AF, 1); } else { sf(AF, 0); }
+    if (oldAL > 0x99 || oldCF) { al -= 0x60; cf = 1; }
+    sf(CF, cf);
     al &= 0xFF; setAL(al);
     sf(ZF, al === 0); sf(SF, (al >> 7) & 1); sf(PF, parity8(al));
     curInstr = 'DAS'; curDesc = `DAS: AL ${hex8(oldAL)}\u2192${hex8(al)}`;
   }
   // AAA (37)
   else if (op === 0x37) {
+    // The 80286 adds 106H to all of AX, so a carry out of AL + 6 reaches AH
+    // too (AL = FAH: AH goes up by 2). The 8086 adds 6 to AL and 1 to AH.
     if ((getAL() & 0x0F) > 9 || gf(AF)) {
-      setAL((getAL() + 6) & 0x0F); setAH(getAH() + 1); sf(AF, 1); sf(CF, 1);
+      AX = (AX + 0x106) & 0xFFFF; setAL(getAL() & 0x0F); sf(AF, 1); sf(CF, 1);
     } else { setAL(getAL() & 0x0F); sf(AF, 0); sf(CF, 0); }
     curInstr = 'AAA'; curDesc = `AAA: AX=${hex16(AX)}`;
   }
   // AAS (3F)
   else if (op === 0x3F) {
+    // The 80286 takes 6 from all of AX, then 1 from AH, so a borrow out of
+    // AL - 6 reaches AH too (AL = 03H: AH goes down by 2). The 8086 takes 6
+    // from AL alone.
     if ((getAL() & 0x0F) > 9 || gf(AF)) {
-      setAL((getAL() - 6) & 0x0F); setAH(getAH() - 1); sf(AF, 1); sf(CF, 1);
+      AX = (AX - 6) & 0xFFFF; setAH(getAH() - 1); setAL(getAL() & 0x0F); sf(AF, 1); sf(CF, 1);
     } else { setAL(getAL() & 0x0F); sf(AF, 0); sf(CF, 0); }
     curInstr = 'AAS'; curDesc = `AAS: AX=${hex16(AX)}`;
   }
   // AAM (D4 0A)
   else if (op === 0xD4) {
-    let imm = fetchByte(); if (imm === 0) { halt = true; curInstr = 'AAM'; curDesc = 'AAM: divide by 0'; }
+    let imm = fetchByte(); if (imm === 0) { halt = true; curInstr = 'AAM'; curDesc = 'AAM: divide by 0'; setSt('ERROR'); }
     else { setAH(Math.floor(getAL() / imm)); setAL(getAL() % imm); sf(ZF, getAL()===0); sf(SF, (getAL()>>7)&1); sf(PF, parity8(getAL())); curInstr = 'AAM'; curDesc = `AAM: AX=${hex16(AX)}`; }
   }
   // AAD (D5 0A)

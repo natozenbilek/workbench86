@@ -150,7 +150,7 @@ function graderFreshIo() {
   graderClock = null; graderIdle = 0; graderFloorT = 0; graderRec = null; graderPic = null; graderShadow = false;
 }
 
-// ---- time, the timeline and the 8259 ----------------------------------------
+// Time, the timeline and the 8259
 
 // Milliseconds since the run began, as the board would take them. scale makes
 // every clock and wait of the program longer or shorter (check.js uses it to

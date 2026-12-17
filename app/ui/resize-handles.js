@@ -1,7 +1,5 @@
-// ============================================================
-// workbench86 Panel Resize Handles
+// Panel resize handles
 // Drag handles between .lp / .ep / .rp columns inside .mn
-// ============================================================
 
 (function () {
   var STORAGE_KEY = 'workbench86_panel_sizes';
@@ -10,7 +8,7 @@
   var MIN_RIGHT  = 200;
   var DEF_LEFT   = 220;   // keep in step with base.css .mn; fits New / Open / Download in one row
 
-  // ── helpers ────────────────────────────────────────────────
+  // Helpers
 
   function getContainer() { return document.querySelector('.mn'); }
 
@@ -62,7 +60,7 @@
   // `pref` is an optional {left, editor, right} whose proportions are kept;
   // without it the editor and the debug panel split the leftover space evenly.
   // Measuring the container directly is deliberate: reading the computed grid
-  // template before layout has settled yields "none", which used to collapse
+  // template before layout has settled yields "none", which would collapse
   // every column onto its minimum and leave the right of the window empty.
   function fitToContainer(mn, pref) {
     var totalW = mn.getBoundingClientRect().width - 10; // subtract 2 handles
@@ -92,7 +90,7 @@
     fitToContainer(mn, null);
   }
 
-  // ── handle creation ────────────────────────────────────────
+  // Handle creation
 
   function createHandle(id) {
     var h = document.createElement('div');
@@ -116,7 +114,7 @@
     return true;
   }
 
-  // ── drag logic ─────────────────────────────────────────────
+  // Drag logic
 
   function startDrag(e, handle) {
     if (e.button !== 0) return;
@@ -182,7 +180,7 @@
     document.addEventListener('mouseup',   onUp);
   }
 
-  // ── init ───────────────────────────────────────────────────
+  // Init
 
   function init() {
     var mn = getContainer();

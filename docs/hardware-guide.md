@@ -82,7 +82,7 @@ Technical Systems (LJ Create). It is modular:
 The Applications Module carries LED bars, a DC motor with an optical disc
 encoder, a potentiometer, an ADC and a DAC, an ultrasonic transmitter and
 receiver, an optical link, and a piezo sounder. Programs reach them through the
-MUART ports at `80H` to `9EH`; the full port map is in the project README. For
+MUART ports at `80H` to `9EH`; the full port map is in [manual.md](manual.md#ports-and-peripherals). For
 the connection checks in this guide only two matter: `UPORT1` (`90H`) and
 `UPORT2` (`92H`), which drive the two 8-bit LED bars.
 
@@ -155,10 +155,10 @@ which is why step 8 is a physical button press.
    and what the board sends back, interleaved in one stream.
 
 This is the terminal for `examples/hardware/hw-led-all-on.asm` (18 bytes, ends in
-an endless loop). It was produced by the project's offline harness, which runs
-this build's upload code against a modelled monitor. The lines the page writes
-are exact. The board's echo lines (`C 0080:0100`, `0080:0100 00 B0 B0` and so on)
-come from the model; a real monitor's echo may look different.
+an endless loop). The lines the page writes are exact. The board's echo lines
+(`C 0080:0100`, `0080:0100 00 B0 B0` and so on) come from a model of the monitor,
+run by scripts that are not part of the repository; a real monitor's echo may
+look different.
 
 ```
 === UPLOAD: 18B @ 100H (C + ESC exit) ===
@@ -181,10 +181,9 @@ G 0080:0100
 --- Program is running on the board. Press PAT RESET before the next upload.
 ```
 
-In the offline harness the page sends this program exactly as the April 2026
-build did, byte for byte and at the same pace. That build is the last one known
-to work on a board. For a program at another ORG only the four address digits
-after `C` and `G` differ.
+Against that model, the page sends this program byte for byte and at the same
+pace as the upload last seen working on a board, in April 2026. For a program at another ORG only
+the four address digits after `C` and `G` differ.
 
 ### Reading that output
 
@@ -196,7 +195,7 @@ after `C` and `G` differ.
 | `TX: C 0080:0100` | Enter change-memory mode at 0080:0100. The page waits for the address digits in the board's echo |
 | `[WARN] No response to C command` | The echo did not come. The upload stops |
 | The stream of hex pairs | One byte per line. After each byte the page waits for the monitor's colon prompt before sending the next |
-| `[!]` between bytes | That byte's prompt did not come back within 2 seconds. The page carries on, but the byte may not have been stored. Earlier builds could print a false `[!]` in a long session, when the page trimmed its receive buffer; this build counts the trimmed characters, so a `[!]` now means the prompt really did not arrive |
+| `[!]` between bytes | That byte's prompt did not come back within 2 seconds. The page carries on, but the byte may not have been stored. The page counts the characters it trims from its receive buffer in a long session, so a `[!]` means the prompt really did not arrive |
 | `[ABORT] The board left change-memory mode. Upload stopped, G not sent.` then `[Error U04] ...` | The board printed `PAT:`, an `ERROR` line or the start of its reset banner while bytes were still going out. The rest would have been typed at the command prompt, so the page stops |
 | `[ABORT] link closed during upload` | Disconnect was pressed, or the link was lost. Nothing more is sent |
 | `[OK] segment @0100: 18 bytes.` | All bytes of that segment were sent |
@@ -205,7 +204,7 @@ after `C` and `G` differ.
 | `TX: G 0080:0100` | Start execution at that address |
 | `=== SUCCESS ===` | The `PAT:` prompt returned within 8 seconds, so the program handed control back to the monitor (normally through `INT 28H` with `AH=4`, EXIT) |
 | `=== FAILED: the board reported ERROR 30 ... ===` | The monitor printed an `ERROR` line after `G`, for example `ERROR 30` and a register dump. The status bar repeats the line |
-| `--- Program is running on the board. Press PAT RESET before the next upload.` | No prompt within 8 seconds. **Expected** for any program ending in an endless loop (`JMP $`, machine code `EB FE`), which is how the LED examples keep their pattern lit. The status bar pill shows **BOARD RUNNING** and the page keeps listening |
+| `--- Program is running on the board. Press PAT RESET before the next upload.` | No prompt within 8 seconds. **Expected** for any program ending in an endless loop (`HERE: JMP HERE`, machine code `EB FE`), which is how the LED examples keep their pattern lit. The status bar pill shows **BOARD RUNNING** and the page keeps listening |
 | `[OK] Board is back at PAT: (the program returned, or PAT RESET was pressed).` | A `PAT:` arrived after that message. The board is ready for the next upload |
 
 Non-printable bytes are shown, not hidden. Characters 32 to 126 appear as text,
@@ -226,7 +225,7 @@ Every `C`, `G` and `T` that Upload and Run and the terminal buttons send names
 segment 0080; only the console-only Intel HEX path in section 5 still sends
 `G 0100` without it. With an offset alone the monitor uses the segment it
 currently holds, and the April 2026 board sessions saw that segment become FFFF
-after some resets during probe tests. The April 2026 build
+after some resets during probe tests. The upload of April 2026
 sent `C 0080:0100` and `G 0080:0100`, and that is the form seen working on a
 board. `C` and `G` at other offsets, and `T` in this form, have not been seen on
 a board yet.
@@ -289,7 +288,7 @@ upload paths exist.
 
 | | Per-byte `C` path | Intel HEX path |
 |---|---|---|
-| Status | Default. Wired to **Upload and Run** | Alternative, no button in this build |
+| Status | Default. Wired to **Upload and Run** | Alternative, no button |
 | Monitor commands | `C` per segment, ESC CR, `G 0080:<ORG>` | `L`, `/t1`, HEX records, `G 0100` (no segment) |
 | Load address | The program's own ORG, per segment | Hardcoded 0100H |
 | Speed | Slow: waits for a prompt per byte, plus 50 ms | Faster: up to 32 data bytes per record |
@@ -305,7 +304,7 @@ path.
 workaround. A board that ignores `C` and a board that ignores `L` look nearly
 identical from the page: the bytes go out and nothing sensible comes back.
 
-The HEX path has no button in this build. It is a global function, so it is
+The HEX path has no button. It is a global function, so it is
 called from the browser's developer console (F12) while connected. It assumes
 `ORG 0100H`, because both the record addresses and the final `G` are fixed at
 0100H:
@@ -333,8 +332,8 @@ each, followed by the end record `:00000001FF`.
   `G` uses (`G 0080:0500` for `ORG 0500H`), and it is the address you would type
   by hand.
 
-Skipping the gaps matters for upload time. Measured with the project's offline
-harness (not on a board): `examples/assignments/pa27-display-interrupts.asm` fell
+Skipping the gaps matters for upload time. Measured against the model of the
+monitor, not on a board: `examples/assignments/pa27-display-interrupts.asm` fell
 from 5895 bytes sent, of which 5862 were zero fill, to about 33 bytes;
 `examples/assignments/pa29-motor-speed-display.asm` fell from 299 to 172.
 
@@ -399,7 +398,7 @@ different problems: "my program is wrong" and "the link is wrong". If the probe
 works, the cable, the adapter, the monitor and the upload protocol are all fine,
 and you can go back to your own code with confidence.
 
-In this build the **Ports** tab of Settings holds only the MUART register table with
+The **Ports** tab of Settings holds only the MUART register table with
 **Read Current** and **Write**. Those buttons act on the simulator's port array,
 not on the board (there is no live port bridge; see section 9). The probe
 routines are loaded on the page but have no buttons, so run them from the
@@ -480,7 +479,7 @@ question in this project.
 ### 7.3 Notes from the April 2026 board sessions
 
 These two notes come from the April 2026 lab sessions with a real board. They
-are notes, not verified specs, and nothing in this build depends on them. The
+are notes, not verified specs, and nothing in workbench86 depends on them. The
 display note was taken from the course's `MESSAGE.ASM` and `PATCALLS.INC` at the
 time.
 
@@ -505,6 +504,25 @@ time.
 - **Registers across INT 28H.** On real hardware, `INT 28H` may clobber
   registers, especially `DX`. Save the registers you need before the call.
 
+### 7.4 Four checks for whoever sets up the lab
+
+Run these four checks on a new lab bench, and again after a new version of the
+page goes live. If all four pass, the board, the adapter and the page work
+together. Before each check, press PAT RESET and wait for a fresh `PAT:`.
+
+| # | Do | Expect | Seen on a board |
+|---|---|---|---|
+| 1 | Upload `examples/hardware/hw-led-all-on.asm` | `TX: C 0080:0100`; all eight Port 2 LEDs light; `--- Program is running on the board.` | The same 18 bytes as the upload seen working in April 2026; not yet with this version |
+| 2 | If PAT RESET does not turn the LEDs off, upload `examples/hardware/hw-led-all-off.asm` first: it ends with EXIT, which turns them off. Then change the `ORG` of `hw-led-all-on.asm` to `0200H` and upload it | `TX: C 0080:0200` and `TX: G 0080:0200`; the LEDs light again | Not yet |
+| 3 | Upload `examples/assignments/pa29-motor-speed-display.asm` (`ORG 0500H`, timer handler at `ORG 0600H`) | `TX: C 0080:0500`, `TX: C 0080:0600` and `TX: G 0080:0500`; no error code. pa29 ends in a loop, so the run ends with `Program is running on the board` | Not yet |
+| 4 | While connected, press PAT RESET three times | A fresh `[FF]` and `PAT:` each time. A `W01` now and then is fine | Not yet |
+
+Checks 2 to 4 cover what has not yet been seen on a board: `C` and `G` at ORGs
+other than `0100H`, the upload of a program with several ORG blocks, and `W01`
+on a real adapter (see "After a serial port error" in section 8, and item 5 of
+section 9). If a check fails, open an issue with the error code and the
+terminal's Copy log, and say which check it was.
+
 ---
 
 ## 8. Troubleshooting
@@ -512,11 +530,11 @@ time.
 | Symptom | Likely cause | What to do |
 |---|---|---|
 | No `PAT:` prompt after RESET | Board is not in the monitor, or the link settings differ, or the wrong port was granted | Press PAT RESET again. Confirm the terminal is showing anything at all; garbage characters mean the port is right but the settings are wrong, silence means the wrong port or a dead cable. Disconnect, click Device again, pick a different port |
-| **Device** button is greyed out, tooltip `WebSerial: Chrome/Edge only` | The browser does not expose the Web Serial API, or the page is not in a secure context | Open the page in Chrome or Edge, served over https or localhost. The simulator still works in any browser |
+| **Device** button is greyed out, tooltip `No WebSerial here: upload with Chrome or Edge, over https or localhost` | The browser does not expose the Web Serial API, or the page is not in a secure context | Open the page in Chrome or Edge, served over https or localhost. The simulator still works in any browser |
 | Alert `WebSerial API is not supported in this browser.` | Same cause, hit at click time | Same fix |
 | Opened from `file://`, no connection | WebSerial requires a secure context | Serve the folder: `python3 -m http.server 8000`, then open <http://localhost:8000>. Do not double-click `index.html` |
 | The browser's port picker is empty | Adapter driver missing, adapter not plugged in, or the port is held by another program | Install the driver and confirm the OS lists the adapter. Close minicom, PuTTY, screen or the Arduino IDE: only one program may hold the port |
-| `Error C01: Could not open the serial port. Another program or tab is probably using it. ...` | The port is open in another tab or program | Close other workbench86 tabs and programs such as minicom, PuTTY or a serial monitor. Unplug and replug the USB adapter, then click Device again |
+| `Error C01: Could not open the serial port. Another program or tab is probably using it. ...` | The port is open in another tab or program | Close other workbench86 tabs and programs such as minicom, PuTTY or a serial monitor. Unplug and replug the USB adapter, then click Device again. On Linux, if nothing else uses the port, your user is not in the `dialout` group (`uucp` on Arch): run `sudo usermod -aG dialout $USER`, then log out and in again |
 | `Warning W03: This USB adapter has a Prolific PL2303 chip. ...` (Windows) | The port picked in Device belongs to a Prolific adapter (USB vendor 067B). Copies of this chip do not open with Prolific's current driver. The page says so once, before the port opens, and then opens it as usual | Nothing, if the board connects. If `Error C07` follows, see "Prolific PL2303 adapters on Windows" below |
 | `Error C07: Could not open the USB adapter (Prolific PL2303 chip). ...` (Windows) | Prolific's current Windows driver refuses older and copied PL2303 chips: the port is listed but does not open, Device Manager shows the adapter as `THIS IS NOT PROLIFIC`, `PHASED OUT` or Code 10, and `chrome://device-log` shows `Failed to open serial port: FILE_ERROR_FAILED` | See "Prolific PL2303 adapters on Windows" below |
 | `Error B01: The board reported "ERROR 33 : Uninitialized Interrupt Vector"` | The CPU took an interrupt whose vector nobody set. Likely causes: a DOS or BIOS call such as `INT 21H` or `INT 10H` (the board has neither; the monitor's services are `INT 28H`), `INT 40H` written for `INT 28H` (`USER` is 40 decimal), or an interrupt enabled with `STI` or in the MUART before its vector was written, or written to the wrong vector number. Seen in the lab on 2026-10-16 | Exit with `MOV AH,4` and `INT 28H`. Write each vector before enabling its interrupt. Send the terminal's **Copy** text and the `.asm` if it stays |
@@ -540,9 +558,8 @@ time.
 
 ### After a serial port error
 
-Earlier builds stopped reading after the first serial error while the header
-still said "connected", so later uploads could not work. That was reproduced with
-the offline harness, not yet on a board. This build handles it like this:
+After a serial error the page keeps reading, so the next upload works. This
+has been tried against the model of the monitor, not yet on a board:
 
 - A line error (`BreakError`, `FramingError`, `ParityError`, `BufferOverrunError`)
   is printed in the terminal and the page keeps reading. Nothing to do.
@@ -607,7 +624,7 @@ bytes).
 
 | Code | Meaning | What to do |
 |---|---|---|
-| C01 | The serial port could not be opened; another tab or program is using it | Close other workbench86 tabs and programs such as minicom or PuTTY, unplug and replug the adapter, click Device |
+| C01 | The serial port could not be opened; another tab or program is using it | Close other workbench86 tabs and programs such as minicom or PuTTY, unplug and replug the adapter, click Device. On Linux, if nothing else uses it: `sudo usermod -aG dialout $USER`, then log out and in |
 | C02 | The port is still open from an earlier connection and could not be reopened | Unplug and replug the adapter, click Device |
 | C03 | Other error while opening the port | Unplug and replug the adapter, click Device |
 | C04 | Board link lost: adapter unplugged, board off, or a fatal read error | Check the cable, click Device, PAT RESET |
@@ -641,7 +658,7 @@ show. Whether `WRBYTE` and the other text calls do the same was not recorded.
 
 **Still unconfirmed: a way to light the display.** A program that needs the
 physical 7-segment display should drive it without the `INT 28H` text calls. The
-April 2026 build tried writing 7-segment codes straight into `KYDBUF`
+April 2026 sessions tried writing 7-segment codes straight into `KYDBUF`
 (`0000:047D`), as `examples/scripts/keyboard-display-nezih.asm` does, but it is not
 confirmed that this lights the display, and the controller address in section 7.2
 is still unknown. If you test it on a board, please report the result.
@@ -666,12 +683,12 @@ Stated plainly, so you do not spend a lab session rediscovering them.
    only: assemble, then Upload and Run. There is no mirroring of individual
    `IN`/`OUT` operations to the board while the simulator runs. The Ports tab
    reads and writes the simulator's port array, never the board.
-5. **The upload path of this build is verified offline only.** The April 2026
-   build was seen working on a board with `C 0080:0100` and `G 0080:0100`.
-   `C 0080:<ORG>` and `G 0080:<ORG>` at other ORGs, the per-segment upload of
-   multi-ORG programs, and the new checks of this build were verified with the
-   offline harness and in the simulator, not on a real board. A confirmation
-   from a lab board is wanted.
+5. **Uploads at other ORGs have been checked against the model only.** The
+   upload of April 2026 was seen working on a board with `C 0080:0100` and
+   `G 0080:0100`. `C 0080:<ORG>` and `G 0080:<ORG>` at other ORGs, the
+   per-segment upload of multi-ORG programs and the checks during an upload
+   have been tried against the model of the monitor and in the simulator, not
+   on a real board. A confirmation from a lab board is wanted.
 6. **The `T 0080:xxxx` form has not been seen on a board.** The T button now
    traces at the ORG of the last upload instead of always 0100.
 7. **The `[ABORT]` check rests on one assumption.** It stops an upload when the
@@ -681,7 +698,7 @@ Stated plainly, so you do not spend a lab session rediscovering them.
 8. **The Intel HEX path is hardcoded to 0100H** for both the record addresses
    and the final `G`, its `G` has no `0080:` prefix, and it has no button in
    the user interface.
-9. **The probe routines have no buttons in this build** and must be called from
+9. **The probe routines have no buttons** and must be called from
    the browser console.
 
 If you resolve any of these on a physical board, especially item 1, record what

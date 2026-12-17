@@ -1,8 +1,6 @@
-// ============================================================
-// workbench86 CPU: Instruction Fetch, Decode, ModR/M, String Ops
-// ============================================================
+// CPU: Instruction Fetch, Decode, ModR/M, String Ops
 
-// === INSTRUCTION FETCH & DECODE ===
+// Instruction fetch & decode
 function fetchByte() { let v = rb(pa(CS, IP)); IP = (IP + 1) & 0xFFFF; return v; }
 function fetchWord() { let lo = fetchByte(), hi = fetchByte(); return lo | (hi << 8); }
 function signExt8(v) { return (v & 0x80) ? (v | 0xFF00) : v; }
@@ -58,7 +56,7 @@ function writeRM(mrm, val, segOvr) {
   mrm.wide ? ww(mrm._ea, val) : wb(mrm._ea, val);
 }
 
-// === STRING OPERATIONS ===
+// String operations
 function execStringOp(op, wide, segOvr) {
   let srcSeg = segOvr !== undefined ? segOvr : DS;
   let inc = wide ? 2 : 1;

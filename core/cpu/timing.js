@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 CPU Timing: 80286 clock count and elapsed time
-// ============================================================
+// CPU Timing: 80286 clock count and elapsed time
 // Counts the 80286 processor clocks of each executed instruction, so the page
 // can show how long a program would take on the board. The counts are the real
 // address mode column of the instruction set summary in the 80C286 datasheet

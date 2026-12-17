@@ -1,10 +1,8 @@
-// ============================================================
-// workbench86 Files Folder I/O: reading the bound folder and its
+// Files Folder I/O: reading the bound folder and its
 // folders, Ctrl+S, rename and move, New folder, and the bytes of a
 // file (see app/files/folder.js)
-// ============================================================
 
-// === READ THE FOLDER ===
+// Read the folder
 // Brings My files in line with the folder without losing a text: a file changed only
 // in the folder is taken from there, one changed only here stays unsaved, and one
 // changed in both keeps the text here and says so (Ctrl+S then asks before replacing).
@@ -156,7 +154,7 @@ function fdFailed(e) {
   if (was !== fdState) buildExDropdown();
 }
 
-// === SAVE (Ctrl+S) ===
+// Save (Ctrl+S)
 // The folder's copy is read first: one changed since it was read here, or a file of
 // that name the page did not know, is replaced only after a confirm. The browser writes
 // a temporary file and swaps it in on close, so a failed save leaves the old file whole.
@@ -236,7 +234,7 @@ async function fdDirOf(dir, path, create) {
 }
 function fdBase(path) { return path.slice(path.lastIndexOf('/') + 1); }
 
-// === NEW FOLDER ===
+// New folder
 // From dirNew (app/files/dirs.js): made in the folder at once, as an empty folder.
 // Files go into it with Ctrl+S, as everywhere.
 function folderMakeDir(path) {
@@ -267,7 +265,7 @@ function folderMakeDir(path) {
   return true;
 }
 
-// === RENAME AND MOVE ===
+// Rename and move
 // From renameFile (app/files/tree.js) and a move (app/files/dirs.js): n is the file's
 // new path in the folder. A file the folder has is renamed or moved there too: with
 // move() where the browser has it, otherwise by writing the same bytes under the new
@@ -368,7 +366,7 @@ async function fdMoveOne(dir, from, to) {
   await src.removeEntry(fdBase(from));
 }
 
-// === TEXT AND BYTES ===
+// Text and bytes
 async function fdRead(file) {
   let d = fdDecode(new Uint8Array(await file.arrayBuffer()));
   d.mtime = file.lastModified; d.size = file.size;

@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 CPU: INT 28H Handler (PAT Monitor calls)
-// ============================================================
+// CPU: INT 28H Handler (PAT Monitor calls)
 
 function handleInt28() {
   let fn = getAH();

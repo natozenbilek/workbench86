@@ -13,7 +13,12 @@ function liveGoCmd(dir) {
     { label: 'Go to Definition',     key: '',         run: () => gotoDefinitionCmd() },
     { label: 'Open PATCALLS.INC (built-in)', key: '', run: () => openPatcallsTab() },
     { label: 'Run',                key: '',           run: () => doToggleRun() },
-    { label: 'Step',               key: '',           run: () => doStep() },
+    { label: 'Step',               key: 'F11',        run: () => doStep() },
+    { label: 'Step Over',          key: 'F10',        run: () => doStepOver() },
+    { label: 'Step Out',           key: 'Shift+F11',  run: () => doStepOut() },
+    { label: 'Back Out of the Call', key: '',         run: () => doBackOut() },
+    { label: 'Next Loop Iteration', key: '',          run: () => doNextIteration() },
+    { label: "Run to the Loop's End", key: '',        run: () => doLoopEnd() },
     { label: 'Step Back',          key: '',           run: () => doStepBack() },
     { label: 'Step Forward',       key: '',           run: () => doStepForward() },
     { label: 'Toggle Breakpoint on This Line', key: 'F9', run: () => bpToggleHere() },   // app/main/editor.js

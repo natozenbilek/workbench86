@@ -3,7 +3,7 @@
 This is a living list of what is known to be wrong, missing or not yet verified
 in workbench86. It replaces the older self-assessment (`docs/ANALYSIS.md`), which
 claimed the project had no serious defects. That claim was not true: a later
-review reproduced several defects with a headless harness. Fixed defects are no
+review reproduced several defects. Fixed defects are no
 longer listed here; they are in `CHANGELOG.md`, and each engine fix has a pinned
 test in `tests/engine.test.js`.
 
@@ -12,9 +12,10 @@ please open an issue with a minimal reproduction.
 
 ## Not yet seen on a board
 
-The upload path changed in v2. It was checked with an offline harness that
-models the PAT monitor, not on a real board. The April 2026 build, the last one
-seen working on a board, sent only `C 0080:0100` and `G 0080:0100`. Still to be
+The upload path changed in v2. It was checked with scripts that run it against a
+model of the PAT monitor (they are not part of the repository), not on a real
+board. The upload last seen working on a board, in April
+2026, sent only `C 0080:0100` and `G 0080:0100`. Still to be
 confirmed with a board:
 
 - `C 0080:<ORG>` and `G 0080:<ORG>` for an ORG other than 0100H.
@@ -27,15 +28,14 @@ confirmed with a board:
 - Lighting the 7-segment display by writing 7-segment codes into `KYDBUF`
   (`0000:047D`). While the board is connected, `INT 28H` `WRCHAR` text goes to
   the serial terminal instead (observed on a board in April 2026).
-- Recovery from serial line errors (`Warning W01`) on the students' own USB
-  adapters. The failure and the fix were reproduced only with the offline
-  harness.
+- Recovery from serial line errors (`Warning W01`) on the students' own USB to
+  RS-232 converters. The failure and the fix were reproduced only against that model.
 - The flags after `POPF` and `IRET`. The simulator keeps bits 12-15, 5 and 3 at 0
   and bit 1 at 1, as Intel describes the 80286 in real mode; Intel's 80286
   manual itself only says real-mode programs should not rely on bits 12-15.
 - The pitch of each key in `examples/assignments/pa24-organ-keypad.asm`. The
   simulator plays the same fixed tone for every key.
-- `Warning W03` with a real Prolific adapter on Windows. It was checked only with
+- `Warning W03` with a real Prolific converter on Windows. It was checked only with
   stubbed serial ports.
 - The 80186 forms the assembler produces since v5: shifts and rotates by a number
   (`C0`, `C1`) and `IMUL` with a constant (`69`, `6B`). The 80286 has them, and the
@@ -50,8 +50,13 @@ confirmed with a board:
   gives the ASCII code of each label, letters in upper case, like the PC keyboard.
 - The board's processor clock. Time on the panel is the 80286 clock count divided
   by the clock chosen next to it (8 MHz unless changed). Reading the crystal on
-  the CPU card, or timing a long loop of known length on the board, would settle
+  the CPU board, or timing a long loop of known length on the board, would settle
   it.
+- `AAA`, `AAS` and `DAS` where the 80286 differs from the 8086. `AAA` adds 106H
+  to the whole of AX, so AL=FAH gives AX=0200H, not 0100H; `AAS` takes 6 from
+  AX and then 1 from AH; `DAS` sets CF when AL - 6 borrows. The simulator
+  follows the SingleStepTests records of a real 80286 and agrees with all
+  5,000 cases of each, but this has not yet been run on the board.
 
 ## Still open
 
@@ -119,7 +124,7 @@ confirmed with a board:
   assembled takes the other tab's steps for its program (how its lines moved)
   with the saved text; 16 saves are kept. A text that comes another way (the
   bound folder, Open over the file), or more than 16 saves after the last one
-  this tab took, is compared with its own in one step, as before: a line
+  this tab took, is compared with its own in one step: a line
   edited and a copy of its old text put below it at once can then stop Run at
   the copy, not at the line the breakpoint is drawn on.
 - Two workbench86 tabs that store breakpoints in the same moment, each for
@@ -207,7 +212,7 @@ confirmed with a board:
 
 These are rules of this assembler that differ from MASM. They keep what
 workbench86 always did, so a program that assembled before gives the same bytes.
-Each is documented in the README.
+Each is documented in [manual.md](manual.md#how-the-assembler-works).
 
 - A bare label is its address, as an immediate, where MASM reads a variable:
   `MOV AX,COUNT` loads the address of a `COUNT DW` variable. Write `[COUNT]` to
@@ -251,21 +256,17 @@ The assembler rejects these with an error:
 ### Simulator
 
 What the model leaves out on purpose (the prefetch queue, the bus, the PAT
-monitor's own code) is in the README's
-[Model and simplifications](../README.md#model-and-simplifications).
+monitor's own code) is in the manual's
+[Model and simplifications](manual.md#model-and-simplifications).
 
 - A letter outside ASCII (`ı`, `İ`, `ş`, `ğ`, `é`, `€`) typed for a running
   program does not reach `GETIN`: no code page for it is known on the board,
-  and its low byte was another character or a control code (`ı` gave 31H, the
-  digit 1; `ğ` gave 1FH). The other keys of a Turkish keyboard, and `@` with
+  and its low byte alone would be another character or a control code (`ı`
+  would give 31H, the digit 1; `ğ` 1FH). The other keys of a Turkish keyboard, and `@` with
   AltGr, go in as on any keyboard.
 - A Run is one step of the history: Back after a Run returns to where it
   started, not to a point inside it, and a Run adds nothing to the Execution
   Trace.
-- Taking an interrupt and the handler's first instruction are one step, for
-  Step and Run alike. So a breakpoint on a handler's first line does not stop
-  a Run that enters the handler by an interrupt: put it on the line of the
-  handler's second instruction.
 - Back and Fwd sound the piezo from the `PZO` bit alone. A `TONE` is not kept
   in the history: Back or Fwd to a step where it sounds plays nothing (`PZO`
   clear) or 1 kHz (`PZO` set), and after a `NOTOFF` or `TONE` with BX=0 that
@@ -282,12 +283,12 @@ monitor's own code) is in the README's
   it counts the timer on by at most 100; a timer loaded with more than about
   100 (64H) still stops the run at the `HLT`. It wakes only for a request it
   can take, with its vector set: with no `INT 25H` vector the run stops at the
-  `HLT`, where the board would jump to whatever the vector holds (README,
+  `HLT`, where the board would jump to whatever the vector holds (`docs/manual.md`,
   Model and simplifications).
 - No interrupt is held off for the instruction after `STI`: a request waiting
   at `STI` and `HLT` is taken before the `HLT`, and the `HLT` then stops. On
   the board the `HLT` runs first and the interrupt ends it.
-- The Applications Module inputs have had no controls since build 15: the
+- The Applications Module inputs have no controls: the
   potentiometer always reads 80H, nothing is ever in front of the ultrasonic
   pair, and the optical link is never blocked.
 - Only timer 1 raises an interrupt request. IR0 and IR1 have vectors, but
@@ -299,8 +300,12 @@ monitor's own code) is in the README's
   the bit is an input when its direction bit is 0, and writing it does nothing
   there. A write of 0F7H with bit 5 an input sounds the piezo in the simulator
   (`core/io/ports.js`, `handlePort1Write`).
-- After Assemble, SS is 0080 and SP FFF0. On the board SS was 0F80 and SP 0800
+- After Assemble, SS is 0080 and SP FFF0. On the board, SS = 0F80 and SP = 0800
   (`docs/hardware-guide.md`, section 6), so stack behaviour can differ.
+- A jump through a register or memory (`JMP BX`), which an assembled program
+  can hold only as bytes written with `DB`, goes nowhere that the loop finder
+  knows. So it closes no loop for Next iteration and To the loop's end
+  (`app/main/loops.js`).
 
 ### Import and Export
 
@@ -322,18 +327,45 @@ monitor's own code) is in the README's
   0080:0200. Two start addresses that differ are refused.
 - Export's form takes an address of one to four hex digits, as older builds
   did, so a source line such as `add: db 12` reads as a row (0ADD: DB 12); one
-  with an instruction (`fade: MOV AL,1`) is refused. A comment that begins
-  with `start` (or `starts`, `starting`), after `;` or `//`, is a start line
-  when its next word, after a mark or `at`, `from`, `address` or `is`, reads
-  as an address (hex digits, at least one of them a digit, also with O, l or I
-  typed for 0 or 1, `0x` before or `h` after), and it is refused unless it is
-  `; start` and up to four hex digits (`; start 0300H`, `; start: 0300`,
-  `;start0300`, `; start O300`, `; start at 0300`). Another word, or a count
-  of one or two digits followed by words, leaves it a comment
-  (`; start of the table`, `; start 2nd loop`, `; start 2 loops`); so does a
-  start in letters only (`; start: FADE`), and the program then starts as if
-  there were no start line, which the note says. A place given twice holds the
-  last byte given, and the count of bytes counts it once.
+  with an instruction (`fade: MOV AL,1`) is refused.
+- A place given twice holds the last byte given, and the count of bytes counts
+  it once.
+- A comment line can be read as a start line. The rules, one at a time:
+  - It begins with `start` (or `starts`, `starting`), after `;` or `//`. A
+    comment after a row is not a start line (`0100: 90 ; start 0300`).
+  - Its next word reads as an address: hex digits, at least one of them a
+    digit, also with O, l or I typed for 0 or 1, full-width digits, `0x`
+    before or `h` after.
+  - Marks may come before that word: `:` `=` `#` `$` `(` `[` `<` `"` `'` `.`
+    `_` `@` `>` `-` `->` `=>` `→` `⇒`, a dash or minus sign, or the
+    full-width form of any of these.
+  - So may one or more of the words `at`, `from`, `address`, `addr`,
+    `offset`, `cs`, `ip` and `is` (`; start CS:IP 0080:0300`,
+    `; start at address 0300`).
+  - Such a line must be `; start` or `// start` and up to four hex digits.
+    Any other form is refused (`; start 0300H`, `; start: 0300`,
+    `;start0300`, `; start O300`, `; start at 0300`, `; start IP=0300`).
+- These stay comments, and the program then starts as if there were no start
+  line, which the note says:
+  - another word (`; start of the table`, `; start 2nd loop`);
+  - letters alone (`; start add`, `; start: FADE`). Four hex letters (A-F)
+    after `; start` or `// start` and a space are a start, though, as Export
+    writes one (`; start FADE`);
+  - a count of one or two digits followed by words, also with a colon as a
+    label has (`; start 2 loops`, `; start_1: outer loop`).
+- A comment that begins with `start` and a number of three digits or more
+  (`; start 8086 code`) is refused; the message says not to begin a comment
+  so.
+- A line that begins with an address and has no colon is refused when what
+  follows reads as bytes:
+  - also with one more slip: a one-digit address before two bytes or more
+    (`8 B8 34 12`), O, l or I typed in the address or in a byte
+    (`O100 B8 34 12`, `0100 B8 34 O2`), or a dash, two hyphens, or a
+    full-width stop or comma in place of the colon;
+  - so a line of prose such as `Add 10 20` or `1 23 45` is refused too.
+- These are skipped, as prose: a word with O, l or I in it and no digit
+  (`Code 1`, `al 12`, `IF OF DF`), a letter before bytes (`a 12 34`), and a
+  digit before one byte (`0 3F`, as in a table of 7-segment codes).
 - The editor's source does not apply to imported bytes: breakpoints and the
   highlighted line need an assembled program. Reset assembles the editor's
   text: when it assembles, it replaces the imported bytes; when it does not,
@@ -424,10 +456,10 @@ monitor's own code) is in the README's
   (which part is built is not known), and a macro is a name like any other. A
   line of Python that goes on over lines, inside brackets, is read line by
   line: each line of it is left out and counted.
-- With the files hidden, the debug panel can be dragged only as wide as it could
+- With the files hidden, the Debug panel can be dragged only as wide as it could
   be with them shown.
 - Below about 1024 px the three columns are narrow (at 800 px: 220 px for the
-  files, 285 px each for the editor and the debug panel), and at 640 px or less
+  files, 285 px each for the editor and the Debug panel), and at 640 px or less
   the page is one long column to scroll; after an Assemble with errors it
   scrolls so that the banner, the editor and the status bar show (a 1280×800
   laptop at 200 % is 640×400); with the panel under the editor open, the status
@@ -445,9 +477,8 @@ monitor's own code) is in the README's
 
 ### Tooling
 
-- There is no automated browser test suite. The engine is exercised by a
-  headless harness and the example corpus; the user interface is checked by
-  hand.
+- There is no automated browser test suite. The tests run the engine without
+  a browser, on the example corpus too; the user interface is checked by hand.
 
 ### Grader
 

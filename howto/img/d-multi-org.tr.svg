@@ -43,7 +43,6 @@
 <text class="tm f-grn" x="100" y="240" font-size="22" font-weight="700" text-anchor="end">0080:</text>
 <text class="tx f-text3" x="110" y="36" font-size="24" font-weight="600">toplam yaklaşık 172 byte</text>
 <rect class="f-amb-l s-amb" x="858.9" y="14" width="277.1" height="34" rx="17" stroke-width="2"/>
-<text class="tx f-amb" x="997.5" y="38" font-size="22" font-weight="700" text-anchor="middle">henüz kartta denenmedi</text>
 <text class="tm f-blu" x="110" y="92" font-size="24" font-weight="700">TX: C 0080:0500</text>
 <path class="s-blu" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M124,102 L124,192"/>
 <path class="s-blu" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M118.4,181.4 L124,192 L129.6,181.4"/>

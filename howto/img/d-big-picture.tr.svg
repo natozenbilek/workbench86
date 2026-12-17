@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 1152 420" width="1152" height="420" role="img" aria-labelledby="d-big-picture-tr-t d-big-picture-tr-d" lang="tr" data-focus="agenda">
 <title id="d-big-picture-tr-t">Sayfadan karta giden yol</title>
-<desc id="d-big-picture-tr-d">Soldan sağa üç kutu. Solda tarayıcı: içinde Editör, Simülatör ve Terminal, altında WebSerial şeridi. Ortada USB-RS232 çevirici; tarayıcıya USB ile bağlı, altında "sürücü gerekir" yazıyor. Sağda DIGIAC 2000 kartı: ROM'daki monitor programı PAT: yazıyor, altında 80286 ve RAM, sekiz LED ve kırmızı PAT RESET düğmesi. Çevirici ile kart arasında RS-232 kablosu, üzerinde 9600 8N2. Üstte iki ok: Terminal'den karta "C, byte'lar, G", karttan Terminal'e "PAT:, cevaplar".</desc>
+<desc id="d-big-picture-tr-d">Soldan sağa üç kutu. Solda tarayıcı: içinde Editör, Simülatör ve Terminal, altında WebSerial şeridi. Ortada USB-RS232 çevirici; tarayıcıya USB ile bağlı, altında "sürücü gerekir" yazıyor. Sağda DIGIAC 2000 kartı: ROM'daki monitör programı PAT: yazıyor, altında 80286 ve RAM, sekiz LED ve kırmızı PAT RESET düğmesi. Çevirici ile kart arasında RS-232 kablosu, üzerinde 9600 8N2. Üstte iki ok: Terminal'den karta "C, byte'lar, G", karttan Terminal'e "PAT:, cevaplar".</desc>
 <defs><style>
 .wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
 .wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
@@ -97,7 +97,7 @@ svg[data-focus="board"] .fx-board .fs{stroke-width:5}
 <rect class="f-grn-l s-grn fs" x="820" y="104" width="312" height="296" rx="6" stroke-width="3"/>
 <text class="tx f-text" x="838" y="152" font-size="26" font-weight="700">DIGIAC 2000</text>
 <rect class="f-bg2 s-grn" x="838" y="180" width="276" height="76" rx="6" stroke-width="2"/>
-<text class="tx f-text" x="852" y="210" font-size="24" font-weight="700">ROM'daki monitor</text>
+<text class="tx f-text" x="852" y="210" font-size="24" font-weight="700">ROM'daki monitör</text>
 <text class="tx f-text" x="852" y="240" font-size="24" font-weight="700">programı</text>
 <text class="tm f-grn" x="1100" y="240" font-size="24" font-weight="700" text-anchor="end">PAT:</text>
 <rect class="f-bg2 s-grn" x="838" y="266" width="276" height="44" rx="6" stroke-width="2"/>
@@ -134,7 +134,7 @@ svg[data-focus="board"] .fx-board .fs{stroke-width:5}
 </g>
 <g class="num">
 <circle class="f-text s-bg2" cx="750" cy="195" r="19" stroke-width="3"/>
-<text class="tx f-bg2" x="750" y="204" font-size="26" font-weight="700" text-anchor="middle">1</text>
+<text class="tx f-bg2" x="750" y="204" font-size="26" font-weight="700" text-anchor="middle">2</text>
 </g>
 <g class="chk">
 <circle class="f-grn s-bg2" cx="750" cy="195" r="19" stroke-width="3"/>
@@ -142,7 +142,7 @@ svg[data-focus="board"] .fx-board .fs{stroke-width:5}
 </g>
 <g class="num">
 <circle class="f-text s-bg2" cx="352" cy="244" r="19" stroke-width="3"/>
-<text class="tx f-bg2" x="352" y="253" font-size="26" font-weight="700" text-anchor="middle">2</text>
+<text class="tx f-bg2" x="352" y="253" font-size="26" font-weight="700" text-anchor="middle">1</text>
 </g>
 <g class="chk">
 <circle class="f-grn s-bg2" cx="352" cy="244" r="19" stroke-width="3"/>

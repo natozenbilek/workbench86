@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Editor: Instruction & register tooltips data
-// ============================================================
+// Editor: Instruction & register tooltips data
 
 const INSTR_TOOLTIPS = {
   MOV:'Copy source to destination. MOV dst, src',

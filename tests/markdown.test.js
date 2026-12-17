@@ -6,7 +6,7 @@
 var md = renderMarkdown;
 function has(s, part) { return s.indexOf(part) >= 0; }
 
-// --- nothing in the file runs ---------------------------------------------
+// Nothing in the file runs
 var x = md('<script>alert(1)</script>');
 check('a script tag stays text', has(x, '&lt;script&gt;alert(1)&lt;/script&gt;') && !has(x, '<script'), true);
 x = md('<img src=x onerror=alert(1)> and <b>bold</b>');
@@ -16,7 +16,7 @@ check('a script in a code block stays text', has(x, '&lt;script&gt;') && !has(x,
 x = md('| a | b |\n|---|---|\n| <script>x</script> | `<i>` |');
 check('a script in a table cell stays text', has(x, '&lt;script&gt;x&lt;/script&gt;') && !has(x, '<script') && !has(x, '<i>'), true);
 
-// --- links ------------------------------------------------------------------
+// Links
 x = md('[click](javascript:alert(1))');
 check('a javascript: link is not a link', !has(x, '<a') && has(x, 'click'), true);
 check('the whole javascript: address is dropped', md('[click](javascript:alert(1))'), '<p>click</p>');
@@ -38,7 +38,7 @@ check('an address in angle brackets is a link', has(x, '<a href="http://example.
 x = md('![a cat](https://example.com/cat.png)');
 check('an image shows its alt text and loads nothing', has(x, '[image: a cat]') && !has(x, '<img'), true);
 
-// --- blocks -----------------------------------------------------------------
+// Blocks
 check('headings', md('# Lab 2\n## Task'), '<h1>Lab 2</h1><h2>Task</h2>');
 x = md('| Port | Address |\n|:-----|-------:|\n| UPORT1 | 90H |\n| UPORT2 | 92H |');
 check('a table: head, rows and alignment',
@@ -57,12 +57,12 @@ check('a numbered list keeps its first number', has(x, '<ol start="3">'), true);
 check('a block quote', md('> Read **PA02** first.'), '<blockquote><p>Read <strong>PA02</strong> first.</p></blockquote>');
 check('a rule', md('a\n\n---\n\nb'), '<p>a</p><hr><p>b</p>');
 
-// --- inside a line ------------------------------------------------------------
+// Inside a line
 check('bold and italic', md('**bold**, *italic* and _also_'), '<p><strong>bold</strong>, <em>italic</em> and <em>also</em></p>');
 check('a name with underscores stays as it is', md('use MAX_COUNT_2 here'), '<p>use MAX_COUNT_2 here</p>');
 check('code inside a line is not formatted', md('`**not bold** <b>`'), '<p><code>**not bold** &lt;b&gt;</code></p>');
 
-// --- odd input must not hang or break the page ------------------------------------
+// Odd input must not hang or break the page
 var t0 = Date.now();
 x = md(new Array(3001).join('>') + ' hi');
 check('3,000 nested quotes render, without running out of stack', has(x, '<blockquote>') && has(x, 'hi'), true);
@@ -81,7 +81,7 @@ var tds = function (s) { return (s.match(/<td>/g) || []).length; };
 check('a short row is filled up to the header', tds(md(wide)), 6300);
 check('the tables of one document add at most 10,000 empty cells', tds(md(wide + '\n> ' + wide.trim().split('\n').join('\n> '))), 9903);
 
-// --- more of the syntax -----------------------------------------------------------------
+// More of the syntax
 x = md('See [`INT 28H` reference](https://example.com/int28)');
 check('code inside a link label', has(x, '>See <a') || has(x, '<a href="https://example.com/int28" target="_blank" rel="noopener noreferrer"><code>INT 28H</code> reference</a>'), true);
 check('no NUL left in the output', md('[`a`](https://x.com) and [`b`](javascript:x)').indexOf('\u0000'), -1);

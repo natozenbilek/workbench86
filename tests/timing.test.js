@@ -16,7 +16,7 @@ function readFile(path) {
   try { return require('fs').readFileSync(path, 'utf8'); } catch (e) { return null; }
 }
 
-// --- 1. instruction lengths against the assembler -------------------------
+// 1. instruction lengths against the assembler
 var manifest = JSON.parse(readFile(TEST_ROOT + '/examples/manifest.json') || '[]');
 var lenChecked = 0, lenBad = [];
 for (var i = 0; i < manifest.length; i++) {
@@ -33,7 +33,7 @@ for (var i = 0; i < manifest.length; i++) {
 check('instruction lengths checked', lenChecked >= 1400, true);
 check('instruction lengths match the assembler', lenBad.slice(0, 5).join(', '), '');
 
-// --- 2. clock counts -------------------------------------------------------
+// 2. clock counts
 // Steps the program and returns the clocks of each instruction in order.
 function clockTrace(src, cap) {
   var r = assemble(src);
@@ -154,7 +154,7 @@ irqPending = IRQ_IR2;
 c1 = clk286; execOne();                      // IR2 to 0080:0101 (the NOP itself), then the NOP
 check('interrupt to the interrupted instruction', clk286 - c1, 27);
 
-// --- 3. snapshots and reset --------------------------------------------------
+// 3. snapshots and reset
 assemble(['ORG 100H', 'MOV AX,1', 'MUL AX', 'MOV AH,0FH', 'INT 28H', 'HLT'].join('\n'));
 execOne(); execOne();
 var before = clk286;

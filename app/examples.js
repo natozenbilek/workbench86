@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Example Loader: Fetches .asm files from examples/
-// ============================================================
+// Example Loader: Fetches .asm files from examples/
 
 // Both tables have no prototype, so that a file named constructor, toString or
 // __proto__ is not taken for an example.

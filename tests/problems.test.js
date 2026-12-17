@@ -26,7 +26,7 @@ function readFile(path) {
   try { return require('fs').readFileSync(path, 'utf8'); } catch (e) { return null; }
 }
 
-// === The page: just what the three files touch ===
+// The page: just what the three files touch
 var __made = [];
 function fakeEl(tag) {
   var el = {
@@ -90,8 +90,10 @@ function bannerNow() { return [__els.errorBanner.hidden ? null : __els.errorMsg.
 // Reset (app/main/sim.js) and Upload's check (app/serial/upload.js), as they
 // answer, for analysis.js to wrap: a Reset that is run counts, and Upload with
 // no file open says A01.
-var __resets = 0;
+var __resets = 0, __loadedResets = 0, __loaded = true;
 function doReset() { __resets++; return doAssemble(); }
+// resetLoaded (app/main/sim.js), Reset with no file open: false where no program was loaded.
+function resetLoaded() { if (!__loaded) return false; __loadedResets++; return true; }
 function assembleForUpload() {
   if (!activeTabKey) { sLog('Error A01: Upload cancelled: no file is open. Open the .asm tab, then Upload and Run.', 1); return false; }
   return doAssemble() === true;
@@ -130,7 +132,7 @@ function marksOf(errors) {
   return m;
 }
 
-// === Rows and words ===
+// Rows and words
 var v = problemsView({ marks: marksOf([{ ln: 6, msg: 'Unknown label X' }, { ln: 4, msg: 'first' }, { ln: 4, msg: 'second' }]) });
 check('a row a message, by line; a line keeps the order of its messages', texts(v), ['Line 4: first', 'Line 4: second', 'Line 6: Unknown label X']);
 check('the line and the message of a row', [v.rows[0].ln, v.rows[0].msg], [4, 'first']);
@@ -140,14 +142,14 @@ check('one error', [v.label, v.name], ['Problems (1)', 'Problems, 1 error']);
 v = problemsView({ marks: new Map() });
 check('no error: a count of 0 and the empty text', [v.label, v.name, v.rows, v.empty], ['Problems (0)', 'Problems, no errors', [], 'No problems']);
 
-// === Not checked: no count, and why ===
+// Not checked: no count, and why
 function plain(info) { var w = problemsView(info); return [w.label, w.name, w.rows.length, w.empty]; }
 check('Check while typing off, no Assemble yet', plain({ off: true }), ['Problems', 'Problems', 0, 'Check while typing is off (Settings, View). Assemble lists the errors here.']);
 check('not an .asm tab, or no tab', plain({ na: true }), ['Problems', 'Problems', 0, 'Errors are found while typing in an .asm file.']);
 check('too long or too slow to check, no Assemble yet', plain({ stopped: true }), ['Problems', 'Problems', 0, 'Not checked while typing: Assemble lists the errors here.']);
 check('not checked yet', plain({ waiting: true }), ['Problems', 'Problems', 0, 'Checking…']);
 
-// === Assemble's errors where the check does not run ===
+// Assemble's errors where the check does not run
 v = problemsView({ asm: marksOf([{ ln: 3, msg: 'm' }]), why: 'off' });
 check('off: the rows of the last Assemble, a count, and a note that says so', [v.label, texts(v), v.note, v.empty],
   ['Problems (1)', ['Line 3: m'], 'Check while typing is off: these are the errors of the last Assemble.', '']);
@@ -161,7 +163,7 @@ v = problemsView({ asm: new Map(), why: 'off', gone: 2 });
 check('off: every error on a line changed since: no count, and no "found no errors"', [v.label, v.name, v.note, v.empty],
   ['Problems', 'Problems', '', 'Check while typing is off: the errors of the last Assemble were on lines changed since. Assemble again to check them.']);
 
-// === The examples and broken copies, on the page of plain objects ===
+// The examples and broken copies, on the page of plain objects
 var seed = 20261207;
 function rnd(n) { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; }
 var BAD = ['MOVV AX,1', 'ADD AL,', 'JMP NOWHERE', 'MOV AL,300H', 'POP CS', 'DB 1,,2', 'LOOP', 'MOV CS,AX', 'X EQU Y'];
@@ -238,7 +240,7 @@ two.ana = { src: __ed.value, result: { errors: [{ ln: 2, msg: 'first' }, { ln: 2
 liveBadge();
 check('two messages on one line: two on the button, two rows', [badgeCount(), texts(shown())], [2, ['Line 2: first', 'Line 2: second']]);
 
-// === liveSame: the lines a shortest edit keeps ===
+// liveSame: the lines a shortest edit keeps
 // On random texts of a few kinds of line and random edits: every kept line is
 // the same text, in the same order, as many as the longest common subsequence;
 // null only when more lines differ than allowed.
@@ -267,7 +269,7 @@ for (var t = 0; t < 400; t++) {
 }
 check('liveSame on 400 random edits: the same lines, in order, as many as the longest common part; null only past the limit', [sameBad.slice(0, 2), sameNull > 0], [[], true]);
 
-// === Check while typing off: Assemble fills the list ===
+// Check while typing off: Assemble fills the list
 var three = 'ORG 0100H\nSTART: MOV AL,5\n  MOVV BX,1\n  ADD AL,\n  JMP NOWHERE\n  HLT';
 openTab(three);
 setLiveCheck(false);
@@ -371,7 +373,7 @@ activeTabKey = 'macros.inc'; __ed.value = three;
 check('a refused Assemble in a .md tab: the .inc tab keeps its rows and the red lines updLn takes',
   [refused.ok, texts(shown()), liveMarks(), Array.from(problemsAsmMarks286().keys())], [false, b3.lines, null, b3.lines.map(lineOf)]);
 
-// === The line of the cursor ===
+// The line of the cursor
 // Its errors wait while it is typed on (above), not when another tab changes
 // a line far from it.
 openTab(three);
@@ -405,7 +407,7 @@ check('a change reaches the cursor\'s line: a Backspace at its end, a character 
   [liveEditReaches('MOV AX,1\nNOP', 'MOV AX,\nNOP', 7), liveEditReaches('NOP\n; MOVV', 'NOP\n MOVV', 4), liveEditReaches('NOP\nNOP\nX', 'NOP\nNOP\nY', 2)],
   [true, true, false]);
 
-// === The Tab stop of the list ===
+// The Tab stop of the list
 // Rows of one message on lines 3, 5 and 7, the stop on line 5. Its line typed
 // on: the row goes and the stop waits on another; the row back: the stop too.
 var orr = 'ORG 0100H\nX: NOP\n  ORR AX,1\n  NOP\n  ORR AX,1\n  NOP\n  ORR AX,1\n  HLT';
@@ -458,7 +460,7 @@ liveShowLine = showLine1;
 check('the Tab stop in another tab: placed by the row it was on, not by the error wanted in that tab, and with no want from it; a click and the button take a want away',
   [otherTab, afterClick, __get('probWant286')], [[0, null], null, null]);
 
-// === A click on a row ===
+// A click on a row
 // Another tab adds two lines at the top while the row is pressed (the list
 // waits for the click): it goes to the error's line now. Its line changed
 // too: it goes nowhere.
@@ -481,7 +483,7 @@ check('a row clicked while another tab changes the text: its error\'s line now; 
 liveShowLine = showLine;
 setLiveCheck(true);
 
-// === A rename, an example's copy, a delete ===
+// A rename, an example's copy, a delete
 // The rows of the last Assemble, its red numbers, the Markdown view and the
 // text the Tab stop follows go with a rename (fileKeyFollow) and an example's
 // copy (copyOnEdit), and go when the file is deleted (fileKeyForget).
@@ -514,7 +516,7 @@ check('an example\'s copy takes its rows, red numbers, Markdown view and the Tab
   ['copy.asm', 'copy.asm', 'copy.asm', 'copy.asm', null, 'copy.asm']);
 mdMode.clear();
 
-// === The Assemble banner, the status bar, and what is read out ===
+// The Assemble banner, the status bar, and what is read out
 // redraw: what updLn does at every key and at a tab switch (app/main/editor.js).
 function redraw() { if (!liveMarks()) problemsAsmMarks286(); liveBadge(); }
 // What a screen reader is told: the status bar's short line, once and
@@ -651,8 +653,9 @@ __ed.value = '\n' + three; redraw();
 check('a file closed and opened again loses its banner at its first edit; a renamed one keeps it until then',
   [reopened, renamed, bannerNow()], [[null, ''], true, [null, '']]);
 // No file open (the welcome screen): Assemble says so, and the program loaded
-// stays. So does Upload (A01), and Reset resets nothing. Each message goes
-// when a file comes to the front (opened, or made).
+// stays. So does Upload (A01). Reset starts the program loaded again without
+// an Assemble, and where none was loaded, says so. Each message goes when a
+// file comes to the front (opened, or made).
 openTab('ORG 0100H\n  MOV AX,1\n  HLT');
 assemble('ORG 0100H\n  MOV AX,1\n  HLT');
 var loaded = pLen;
@@ -672,13 +675,17 @@ openTabs = []; activeTabKey = null; redraw();
 __log = [];
 var resets = __resets;
 doReset();
-var resetSays = [__resets - resets, __log.slice(), pLen, bannerNow()[0]];
+var resetSays = [__resets - resets, __loadedResets, __log.slice(), bannerNow()[0]];
+__loaded = false;
+doReset();
+resetSays.push(__resets - resets, __loadedResets, __log.slice(), pLen, bannerNow()[0]);
+__loaded = true;
 openTab('ORG 0100H\n  HLT'); redraw();
 opened.push(bannerNow());
-check('no file open: Upload says A01 and Reset resets nothing; each message stays while no file is open, and goes when one comes to the front',
+check('no file open: Upload says A01 and Reset starts the program loaded again without an Assemble, or says none is loaded; each message stays while no file is open, and goes when one comes to the front (before, Reset reset nothing)',
   [keptNoFile, upNoFile, /^Error A01: .*no file is open/.test(upSays), resetSays, opened],
   [['Open a file to assemble it.', 'Open a file to assemble it.'], false, true,
-   [0, ['ERR: Nothing was reset: open a file first (Reset assembles it again).'], loaded, 'Nothing was reset: open a file first (Reset assembles it again).'],
+   [0, 1, [], null, 0, 1, ['ERR: Nothing was reset: no program is loaded. Open a file to assemble it.'], loaded, 'Nothing was reset: no program is loaded. Open a file to assemble it.'],
    [[null, ''], [null, ''], [null, '']]]);
 // F8 says why it does not move where nothing is marked: no error found by the
 // check; not checked (a file too long or too slow), with no Assemble; the

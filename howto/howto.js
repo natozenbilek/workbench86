@@ -1,8 +1,6 @@
-// ============================================================
-// workbench86 How to use: navigation, language, theme, figures
+// How to use: navigation, language, theme, figures
 // Vanilla, no build step. The page works without this file too:
 // the cards are plain HTML and the figures show placeholders.
-// ============================================================
 (function () {
   'use strict';
 
@@ -39,7 +37,7 @@
   function lang() { return html.lang === 'tr' ? 'tr' : 'en'; }
   function isPresent() { return html.classList.contains('present'); }
 
-  // ---------------------------------------------------------------- figures
+  // Figures
   var cache = {};
   var uidN = 0;
 
@@ -175,7 +173,7 @@
     });
   }
 
-  // ---------------------------------------------------------------- sideways scroll cue (phones)
+  // Sideways scroll cue (phones)
   var markT = 0;
   function markScroll() {
     clearTimeout(markT);
@@ -194,7 +192,7 @@
     }, 120);
   }
 
-  // ---------------------------------------------------------------- scale
+  // Scale
   function rescale() {
     var k;
     if (isPresent()) {
@@ -209,7 +207,7 @@
     html.style.setProperty('--k', String(k));
   }
 
-  // ---------------------------------------------------------------- current slide
+  // Current slide
   var countEl = document.getElementById('count');
   var progEl = document.getElementById('prog');
 
@@ -274,7 +272,7 @@
     if (i !== null && i !== cur) goTo(i, true);
   });
 
-  // ---------------------------------------------------------------- presentation mode
+  // Presentation mode
   function enterPresent() {
     html.classList.add('present');
     rescale();
@@ -321,7 +319,7 @@
     });
   }
 
-  // ---------------------------------------------------------------- keys
+  // Keys
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target;
@@ -344,7 +342,7 @@
     }
   });
 
-  // ---------------------------------------------------------------- language
+  // Language
   function setLang(l, save) {
     html.lang = l;
     var T = TEXT[l];
@@ -379,7 +377,7 @@
     });
   });
 
-  // ---------------------------------------------------------------- theme
+  // Theme
   var btnTheme = document.getElementById('btnTheme');
   if (btnTheme) btnTheme.addEventListener('click', function () {
     var light = html.getAttribute('data-theme') !== 'light';
@@ -391,7 +389,7 @@
     if (e.newValue === 'light') html.setAttribute('data-theme', 'light'); else html.removeAttribute('data-theme');
   });
 
-  // ---------------------------------------------------------------- start
+  // Start
   try { if (new URLSearchParams(location.search).has('notes')) document.body.classList.add('show-notes'); } catch (e) {}
   setLang(lang(), false);
   rescale();

@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Highlighter Render: Syntax highlighting functions
-// ============================================================
+// Highlighter Render: Syntax highlighting functions
 
 function currentFileType() {
   if (!activeTabKey) return 'asm';
@@ -118,8 +116,7 @@ function highlightLine(line) {
 // unless the word starts the line as a label (MOVS:) or as the name of an
 // EQU, DB, DW or ORG (MOVS EQU 6, MOVS ORG 0100H). SEG is refused in an operand too, except as the
 // whole target of a jump, a call or a loop (JMP SEG). Elsewhere they are
-// names, as the assembler takes them. Before, MOVS EQU 6 was drawn plain with
-// "Not supported here", and MOV AX,SEG as a name.
+// names, as the assembler takes them.
 function hlRefusedAt(line, at, word) {
   let before = line.slice(0, at), after = line.slice(at + word.length);
   if (/^\s*$/.test(before) && /^(?:\s*:|\s+(?:EQU|DB|DW|ORG)\b)/i.test(after)) return false;

@@ -4,7 +4,7 @@
 // without their empty parts, a folder named __proto__ is only a name, and what
 // Windows cannot hold is refused.
 
-// --- the parts of a path ---------------------------------------------------
+// The parts of a path
 check('a plain name', [fileDir('odev1.asm'), fileBase('odev1.asm'), fileExt('odev1.asm')], ['', 'odev1.asm', 'asm']);
 check('a path', [fileDir('lab3/odev1.asm'), fileBase('lab3/odev1.asm'), fileExt('lab3/odev1.asm')], ['lab3', 'odev1.asm', 'asm']);
 check('a deeper path', [fileDir('a/b/c.inc'), fileBase('a/b/c.inc')], ['a/b', 'c.inc']);
@@ -24,7 +24,7 @@ check('Turkish: ş and Ş, ğ and Ğ, written whole or apart (NFD)', [pathSame('
 check('folders by number', ['lab10', 'lab2', 'Lab1', 'b', 'a'].sort(pathOrder), ['a', 'b', 'Lab1', 'lab2', 'lab10']);
 check('Lab5 and lab5 keep one order', [pathOrder('Lab5', 'lab5') < 0, pathOrder('lab5', 'Lab5') > 0], [true, true]);
 
-// --- a typed name ----------------------------------------------------------
+// A typed name
 function ok(s, dir) { var r = pathClean(s, dir); return r.path !== undefined ? r.path : 'ERR'; }
 function err(s, dir) { return pathClean(s, dir).error !== undefined; }
 check('a plain name passes', ok('odev1.asm'), 'odev1.asm');
@@ -56,7 +56,7 @@ var long = ['a', 'b', 'c'].map(function (c) { return new Array(80).join(c); }).j
 check('a path of more than 240 characters is refused', [long.length > 240, err(long)], [true, true]);
 check('the error says why', pathClean('a:b').error.indexOf(': * ? " < > |') > 0, true);
 
-// --- a name for New and Rename: .asm, counted in the limits -----------------
+// A name for New and Rename: .asm, counted in the limits
 function asm(s) { var r = pathAsm(s); return r.path !== undefined ? r.path : r.error; }
 check('.asm when there is no extension, not after a dot in a folder', [asm('odev1'), asm('lab3/odev1'), asm('lab.3/odev1'), asm('notes.md')], ['odev1.asm', 'lab3/odev1.asm', 'lab.3/odev1.asm', 'notes.md']);
 check('96 characters and .asm make 100 and pass; 97 do not, and the refusal says the .asm did it', [asm(new Array(97).join('x')).length, asm('lab3/' + new Array(98).join('x'))], [100, 'A name can have at most 100 characters, the .asm it gets included: this name has 97, and .asm makes 101.']);
@@ -68,7 +68,7 @@ var said = pathClean(new Array(200001).join('.') + 'b.asm').error, colon = pathC
 check('a long refused name is shown cut in the middle, with its start and its extension', [said.length, /^\.{70}…\.+b\.asm: a name cannot start or end with a dot\.$/.test(said), colon.length, /^a:z+…z+\.asm: a name cannot have/.test(colon), pathSay('x.asm'), pathSay(new Array(122).join('y')).length], [160, true, 154, true, 'x.asm', 120]);
 check('the cut does not split an emoji', /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(pathSay(new Array(101).join('\uD83D\uDE00')) + pathSay('a' + new Array(101).join('\uD83D\uDE00'))), false);
 
-// --- a name from a zip that the boxes would refuse ---------------------------
+// A name from a zip that the boxes would refuse
 check('a device name gets _ after it', [pathFix('aux.asm'), pathFix('CON'), pathFix('nul.tar.gz'), pathFix('com0.asm')], ['aux_.asm', 'CON_', 'nul_.tar.gz', 'com0_.asm']);
 check('a device name with spaces before its extension gets _ after the device', [pathFix('nul .asm'), pathFix('AUX  .txt'), pathFix('conin$ .asm'), pathSaveName('nul .asm')], ['nul_ .asm', 'AUX_  .txt', 'conin$_ .asm', 'nul_ .asm']);
 check('Windows characters become _, dots at the ends go', [pathFix('a:b?.asm'), pathFix('x.'), pathFix('..'), pathFix(' ')], ['a_b_.asm', 'x', '', '']);
@@ -90,13 +90,13 @@ var longName = new Array(131).join('y') + '.asm';
 })();
 check('a long name is cut in front of its extension', [pathFix(longName).length, pathFix(longName).slice(-4), pathClean(pathFix(longName)).path === pathFix(longName)], [100, '.asm', true]);
 
-// --- a folder that moves ------------------------------------------------------
+// A folder that moves
 check('a folder moves with its files and folders', pathMoveDir(['lab3/a.asm', 'lab3/alt/b.asm'], 'lab3', 'x/lab4'), {paths: ['x/lab4/a.asm', 'x/lab4/alt/b.asm'], clash: null});
 check('older names that would get one path: the move is refused', [pathMoveDir(['a/b.asm', 'a//b.asm'], 'a', 'c'), pathMoveDir(['lab3/x.asm', '/lab3/x.asm'], 'lab3', 'lab4').clash], [{paths: ['c/b.asm', 'c/b.asm'], clash: [0, 1]}, [0, 1]]);
 check('a folder with Işık.asm and ışık.asm cannot move', pathMoveDir(['ders/Işık.asm', 'ders/ışık.asm'], 'ders', 'ders2').clash, [0, 1]);
 check('names that are one on Windows and macOS: refused too', [pathMoveDir(['lab3/Odev.asm', 'lab3/ok.asm', 'lab3/odev.ASM'], 'lab3', 'lab4').clash, pathMoveDir(['lab3/\u00F6.asm', 'lab3/o\u0308.asm'], 'lab3', 'lab4').clash], [[0, 2], [0, 1]]);
 
-// --- a free name -----------------------------------------------------------
+// A free name
 function takenOf(list) { return function (n) { return list.indexOf(n) >= 0; }; }
 check('a free name stays', pathUnique('x.asm', takenOf([])), 'x.asm');
 check('-2 before the extension', pathUnique('x.asm', takenOf(['x.asm'])), 'x-2.asm');
@@ -106,12 +106,12 @@ check('a dot in the folder is not the extension', pathUnique('lab.3/odev1', take
 check('a name with no extension', pathUnique('Makefile', takenOf(['Makefile'])), 'Makefile-2');
 check('a name that starts with a dot', pathUnique('a/.asm', takenOf(['a/.asm'])), 'a/.asm-2');
 
-// --- the name a download and a zip give a file -------------------------------
+// The name a download and a zip give a file
 check('a download name: .asm when there is no extension', [pathSaveName('Odev1'), pathSaveName('Makefile'), pathSaveName('x.'), pathSaveName('.hidden')], ['Odev1.asm', 'Makefile.asm', 'x.asm', 'hidden.asm']);
 check('a download name: as it is, or made safe as a zip makes it', [pathSaveName('odev1.asm'), pathSaveName('notes.md'), pathSaveName('aux.asm'), pathSaveName('a:b.asm'), pathSaveName('...')], ['odev1.asm', 'notes.md', 'aux_.asm', 'a_b.asm', '_.asm']);
 check('a download name is one Load files from a zip takes back', ['x.', '.hidden', 'Odev1', 'aux.asm', 'a:b.asm'].map(function (n) { return pathClean(pathSaveName(n)).path === pathSaveName(n) && fileExt(pathSaveName(n)) !== ''; }), [true, true, true, true, true]);
 
-// --- folders that are one on Windows and macOS --------------------------------
+// Folders that are one on Windows and macOS
 function foldOf(dirs, kept, files) { var out = []; pathFoldNames(dirs, kept, files).forEach(function (v, k) { out.push(k + '=' + v); }); return out.sort(); }
 check('one spelling each: nothing to fold', foldOf(['lab1', 'lab2', 'lab1/sub'], [], ['lab1/a.asm']), []);
 check('the spelling kept first wins, so a case-only rename stands', foldOf(['Lab3', 'lab3'], ['lab3'], ['Lab3/x.asm', 'Lab3/y.asm']), ['lab3=lab3']);
@@ -123,7 +123,7 @@ check('a folder with its accents apart (NFD, from macOS) is one with its NFC twi
 check('ı, I, İ and i are one letter: one folder', foldOf(['Iş', 'iş'], [], ['Iş/a.asm', 'iş/b.asm']), ['iş=Iş']);
 check('each level on its own', foldOf(['Lab1', 'lab1', 'Lab1/Sub', 'lab1/sub'], ['lab1/sub'], []), ['lab1/sub=sub', 'lab1=Lab1']);
 
-// --- the tree --------------------------------------------------------------
+// The tree
 var t = pathTree([['lab3/a.asm', 'A'], ['b.asm', 'B'], ['lab3/alt/c.asm', 'C'], ['__proto__/p.asm', 'P'], ['constructor/q.asm', 'Q'], ['/x.asm', 'X'], ['a.b/', 'AB']], ['bos', 'lab3/bos']);
 check('files at the top keep their order', t.files, ['B', 'X', 'AB']);
 check('folders in order, empty ones too', pathSubdirs(t).map(function (n) { return n.name; }), ['__proto__', 'bos', 'constructor', 'lab3']);

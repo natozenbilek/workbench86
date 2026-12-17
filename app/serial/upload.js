@@ -1,8 +1,6 @@
-// ============================================================
-// workbench86 Serial Upload: HEX upload, C command, probes, LED tests
-// ============================================================
+// Serial Upload: HEX upload, C command, probes, LED tests
 
-// --- Intel HEX helpers ---
+// Intel HEX helpers
 function ihexChecksum(bytes) {
   let sum = 0;
   for (let b of bytes) sum += b;
@@ -23,7 +21,7 @@ function ihexLine(addr, data) {
   return hex;
 }
 
-// === METHOD 1: Intel HEX upload via L + /t1 ===
+// Method 1: Intel HEX upload via L + /t1
 // Console only (no button calls it). Holds the busy flag like Upload and Run.
 async function uploadHexAndRun(machineCode, label) {
   if (serialRefuseBusy()) return;
@@ -89,7 +87,7 @@ async function uploadHexAndRun(machineCode, label) {
   }
 }
 
-// === METHOD 2: C command + ESC exit (shared core) ===
+// Method 2: C command + ESC exit (shared core)
 // One block at one address, then G. Used by the LED tests and the probes. The wire
 // sequence is uploadSegmentsAndRun's with a single segment.
 async function uploadViaC(machineCode, label, opts = {}) {
@@ -107,13 +105,12 @@ async function uploadCmdAndRunNoWait(machineCode, label) {
   return uploadViaC(machineCode, label, { waitForHalt: false });
 }
 
-// === METHOD 2b: multi-segment C upload (skip inter-ORG gaps) ===
-// Same per-byte 'C'/ESC protocol as the April 2026 build, which was the last one seen
-// working on a board: CR LF and wait for PAT:, then per segment 'C 0080:hhhh', one byte
-// per line with a wait for ':', ESC CR and a wait for PAT:, and finally 'G 0080:hhhh'.
-// Differences from that build: the address is each segment's ORG instead of always
-// 0100, and a multi-ORG program repeats the C..ESC CR block per segment (gaps between
-// ORGs are not sent). C, G and T always name segment 0080: with an offset alone the
+// Method 2b: multi-segment C upload (skip inter-ORG gaps)
+// The per-byte 'C'/ESC protocol, as seen working on a board: CR LF and wait for PAT:,
+// then per segment 'C 0080:hhhh', one byte per line with a wait for ':', ESC CR and a
+// wait for PAT:, and finally 'G 0080:hhhh'. The address is each segment's ORG, and a
+// multi-ORG program repeats the C..ESC CR block per segment (gaps between ORGs are
+// not sent). C, G and T always name segment 0080: with an offset alone the
 // monitor uses whatever segment it currently holds, which was FFFF after some resets.
 // Holds the busy flag for the whole job. After every await it stops if the link was
 // closed or re-opened (Disconnect, Device) or a write failed, so nothing more is sent.
@@ -231,7 +228,7 @@ async function uploadSegmentsAndRun(segments, entryAddr, label, opts = {}) {
   }
 }
 
-// === LED test programs ===
+// LED test programs
 function makeLedProgram(ledVal) {
   return [
     0xB0, 0xFF, 0xE6, 0x80, 0xE6, 0x82, 0xE6, 0x84,
@@ -254,7 +251,7 @@ async function directLedTest(portVal, label) {
   await uploadCmdAndRunNoWait(mc, label || ('LED ' + portVal.toString(16).toUpperCase()));
 }
 
-// === Upload assembled program from editor ===
+// Upload assembled program from editor
 // Assemble what is in the editor NOW, so the board gets the code the student sees,
 // not an older assemble or simulator memory that a Run/Step has since modified.
 function assembleForUpload() {
@@ -340,7 +337,7 @@ async function uploadProgram() {
   reportBoardResult(result);
 }
 
-// === Display probes ===
+// Display probes
 async function probeDisplay() {
   if (serialRefuseBusy()) return;
   if (!serialConnected) { serialCode('C06', 'Connect to device first!'); return; }
@@ -419,7 +416,7 @@ async function probeDisplay4() {
   updateSerialTerminal();
 }
 
-// === Per-port hardware forwarding: UNIMPLEMENTED PLACEHOLDERS ===
+// Per-port hardware forwarding: unimplemented placeholders
 // Live per-port forwarding to the board is NOT supported. There is no
 // protocol here for mirroring a single IN/OUT to the device while a program is
 // running, and none is planned in this layer. The two functions below exist only

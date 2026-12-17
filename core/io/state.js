@@ -1,8 +1,6 @@
-// ============================================================
-// workbench86 I/O State: Port array, peripheral state, audio, timer
-// ============================================================
+// I/O State: Port array, peripheral state, audio, timer
 
-// === I/O PORT ADDRESS MAP ===
+// I/O port address map
 const PORT_PIC_CMD   = 0x40;  // PIC command register (EOI)
 const PORT_PIC_MASK  = 0x42;  // PIC interrupt mask
 const PORT_CREG1     = 0x80;  // Control register 1
@@ -61,7 +59,7 @@ let irqPending=0, irqMask=0xFF;
 
 // Keyboard input queue: the keys a program reads with GETIN. One rule for every
 // way a key typed on the page gets here (keypress and keydown below, the clock
-// list in app/render/core.js), as README says:
+// list in app/render/core.js), as docs/manual.md says:
 // - a printable ASCII character, 20H to 7EH, as its code, and Enter as 0DH.
 //   Nothing else: no control character (Safari on a Mac can name Shift+F10
 //   "\u0010"), no DEL, no letter outside ASCII (the low byte of ı was 31H, the
@@ -78,7 +76,7 @@ let keyQueue = [];
 function keyQueueSkips() {
   let a = document.activeElement;
   if (a && (a.id === 'ed' || a.id === 'spd' || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return true;
-  return !!document.querySelector('.ctx-menu, #overflowMenu.open, .exp-ov:not([hidden]), .guide-ov:not([hidden])');
+  return !!document.querySelector('.ctx-menu, #overflowMenu.open, #stepMenu.open, .exp-ov:not([hidden]), .guide-ov:not([hidden])');
 }
 // The code a key event puts in the queue, or -1 for none.
 function keyQueueCode(e) {
@@ -118,7 +116,7 @@ function stopPiezo(){
 // and ran on into the bytes after it.
 function timerFresh286() { timerValue = 0; timerReload = 0; timerCount = 0; timerEnabled = 0; irqPending = 0; }
 
-// === TIMER TICK ===
+// Timer tick
 function timerTick() {
   if (!(timerEnabled & 1)) return;
   timerCount++;
@@ -145,7 +143,7 @@ function irqTakeable() {
   return false;
 }
 
-// === CHECK PENDING INTERRUPTS ===
+// Check pending interrupts
 function checkInterrupts() {
   if (!gf(IF_)) return;
   if (!irqPending) return;

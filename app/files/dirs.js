@@ -1,7 +1,5 @@
-// ============================================================
-// workbench86 Files Dirs: folders in My files: make, rename, move,
+// Files Dirs: folders in My files: make, rename, move,
 // delete; their right-click items and keys (F2, Del)
-// ============================================================
 // A file in a folder is keyed by its path there (app/files/paths.js). A folder
 // is there while a file is in it, and while it is in the 'dirs' record of this
 // browser: one made with New folder, or by typing a path in the New or Rename
@@ -36,7 +34,7 @@ function dirWentTo(dir, since) {
   return f ? f[1].to.slice(0, f[1].to.length - (f[0].length - dir.length)) : null;
 }
 
-// === WHERE ===
+// Where
 // The root new files of My files go to, and the Explorer group a root shows in.
 function mineRoot() { return folderBound() ? 'disk' : 'local'; }
 function groupOf(root) { return root === 'local' ? (folderBound() ? FD_BROWSER : 'My files') : root === 'disk' ? 'My files' : root; }
@@ -95,7 +93,7 @@ function nameCheck(input, root) {
   return {path: dirCanon(root, c.path)};
 }
 
-// === THE 'dirs' RECORD ===
+// The 'dirs' record
 // Changed by a function of the list, applied here and, in one transaction, to
 // the record as it is: a folder another tab made meanwhile is kept. Other tabs
 // hear {workbench86: 'dirs', moved} and read it again; `moved`: [from, to] for each
@@ -242,13 +240,13 @@ function dirsKeepNames(root, paths) {
     .map(a => has(a) ? a : all.find(d => d !== a && pathSame(d, a) && has(d)) || a);
 }
 
-// === OPEN FOLDERS ACROSS A REBUILD ===
+// Open folders across a rebuild
 // buildExDropdown keeps open the folders that were open; a renamed folder is
 // open under its new path, a new one and the folders around it are opened.
 let fbOpenAlso = [], fbOpenMoved = null;
 function fbFolderPath(root, dir) { return dir ? groupOf(root) + '/' + dir : groupOf(root); }
 
-// === FILES ===
+// Files
 // A file under a new key: its tabs, the active tab, the Markdown view and the
 // check while typing follow (also app/files/folder.js). False, and nothing
 // changes, when another file has that key: the stored record is keyed by name,
@@ -350,7 +348,7 @@ function fileMove(key, to) {
   return true;
 }
 
-// === FOLDERS ===
+// Folders
 // New folder: made at once, kept in this browser (in a bound folder, made there).
 function dirNew(root, input) {
   let c = pathClean(input, true);
@@ -494,7 +492,7 @@ function dirDeleteDialog(root, dir, n, subs) {
   ov.hidden = false;
 }
 
-// === THE NAME BOXES ===
+// The name boxes
 // New folder, and New file in a folder: the box opens in that folder, with its path
 // in front (New file); Rename a folder: in its row, with its path, its name selected.
 function dirNewInline(root, dir) {
@@ -526,7 +524,7 @@ function dirRenameInline(root, dir) {
   });
 }
 
-// === MENU, ROW BUTTONS, KEYS ===
+// Menu, row buttons, keys
 // From the Explorer's context menu (app/files/tree.js), on a folder of My files.
 function dirMenuItems(addItem, addSep, root, dir, hd) {
   let open = !hd.nextElementSibling.classList.contains('collapsed');

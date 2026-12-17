@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Transpiler Compiler: C/Python/Go/Java → ASM
-// ============================================================
+// Transpiler Compiler: C/Python/Go/Java → ASM
 
 // The code of each line, without its comments: a string, trimmed, or null for a
 // line with none (blank, a comment, a line #if 0 leaves out, a docstring).

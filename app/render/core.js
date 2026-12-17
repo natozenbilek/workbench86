@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Render Core: Status, registers, memory, stack, trace
-// ============================================================
+// Render Core: Status, registers, memory, stack, trace
 
 function setSt(s) {
   // While a board is connected the status bar pill describes the BOARD link, not the simulator.
@@ -50,7 +48,7 @@ function errorBannerClose() {
 }
 // keepBanner: an assembler error stays in the banner above the editor. With
 // err too, the message is red in the status bar alone: a refusal such as
-// Watch's 17th row (before, it replaced the assembler's errors in the banner).
+// Watch's 17th row, which leaves the assembler's errors in the banner.
 function sLog(m,err,keepBanner) {
   let e=document.getElementById('log');
   if(!e) return;
@@ -203,11 +201,18 @@ let prevRegVals = {};
 function updBackFwd() {
   let bb=document.getElementById('stepBackBtn'),bf=document.getElementById('stepFwdBtn');
   let locked=typeof simLocked==='function'&&simLocked();
-  if(bb){bb.disabled=running||!stepPast.length||locked;backFwdLabel286(bb,'\u2190 Back','Step back','Undo the last Step or Run',stepPast.length,'to undo');}
-  if(bf){bf.disabled=running||!stepFuture.length||locked;backFwdLabel286(bf,'Fwd \u2192','Fwd, redo step','Redo a step undone with Back',stepFuture.length,'to redo');}
+  // Which step Back or Fwd would take, and how many instructions it holds (app/panels/neteffect.js)
+  let say = typeof netStepSay286 === 'function' ? netStepSay286 : null;
+  let past = stepPast.length ? stepPast[stepPast.length - 1] : null, next = stepFuture.length ? stepFuture[stepFuture.length - 1] : null;
+  if(bb){bb.disabled=running||!stepPast.length||locked;backFwdLabel286(bb,'\u2190 Back','Step back','Undo the last Step or Run',stepPast.length,'to undo',past&&say?'the last is '+say(past,ic-past.ic):'');}
+  if(bf){bf.disabled=running||!stepFuture.length||locked;backFwdLabel286(bf,'Fwd \u2192','Fwd, redo step','Redo a step undone with Back',stepFuture.length,'to redo',next&&say?'the next is '+say(next,next.ic-ic):'');}
+  for(let id of ['stepOverBtn','stepOutBtn','stepIterBtn','stepLoopEndBtn']){let b=document.getElementById(id);if(b)b.disabled=running||locked;}   // they run as a Run does
+  let bo=document.getElementById('backOutBtn');if(bo)bo.disabled=running||!stepPast.length||locked;   // as Back
+  let more=document.getElementById('stepMoreBtn');if(more)more.disabled=locked;
+  if(locked&&typeof stepMenuClose286==='function')stepMenuClose286();   // app/main/editor.js
 }
-function backFwdLabel286(btn, label, name, tip, n, what) {
-  let count = n + (n === 1 ? ' step ' : ' steps ') + what;
+function backFwdLabel286(btn, label, name, tip, n, what, which) {
+  let count = n + (n === 1 ? ' step ' : ' steps ') + what + (n && which ? '; ' + which : '');
   let aria = n ? name + ', ' + count : name, dataTip = n ? tip + ' (' + count + ')' : tip;
   if (btn.textContent !== label) btn.textContent = label;
   if (btn.getAttribute('aria-label') !== aria) btn.setAttribute('aria-label', aria);   // only on a change: a Run calls this at every step
@@ -255,7 +260,7 @@ function renderAll() {
 
   document.getElementById('irD').textContent=curInstr;
   document.getElementById('desc').textContent=curDesc;
-  document.getElementById('diffBox').textContent=lastDiff;
+  document.getElementById('diffBox').textContent = typeof netCardText286 === 'function' ? netCardText286() : lastDiff;   // all the last step changed (app/panels/neteffect.js)
   document.getElementById('cyN').textContent=clk286;
   document.getElementById('inN').textContent=ic;
   renderTime286();

@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Assembler: Instruction encoding
-// ============================================================
+// Assembler: Instruction encoding
 
 // The string instructions, alone or after a REP prefix.
 const STRING_OP_BYTES = {
@@ -53,8 +51,8 @@ function splitOperands(s) {
   return parts;
 }
 
-// How many operands each mnemonic takes. A line with more or fewer is an error,
-// where the extra operands used to be dropped (ADD AX,BX,CX was ADD AX,BX).
+// How many operands each mnemonic takes. A line with more or fewer is an error:
+// ADD AX,BX,CX is not ADD AX,BX.
 const OPERAND_COUNTS = {
   INT:[1,1], PUSH:[1,1], POP:[1,1], INC:[1,1], DEC:[1,1], NOT:[1,1], NEG:[1,1],
   MUL:[1,1], DIV:[1,1], IDIV:[1,1], IMUL:[1,3], JMP:[1,1], CALL:[1,1],
@@ -184,7 +182,7 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
 
   if (mn === 'IN' || mn === 'OUT') {
     // The data goes through AL or AX only, and the port is DX or a number up
-    // to 255. IN BL,80H used to read into AL without an error.
+    // to 255: IN BL,80H is an error, not a read into AL.
     let isIn = mn === 'IN';
     let accStr = (isIn ? operands[0] : operands[1]).trim();
     let portStr = (isIn ? operands[1] : operands[0]).trim();
@@ -210,8 +208,8 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
     let src = parseOperand(operands[1], defs, lbls, addr);
     if (!dst || !src) return {err: `Bad ${mn} operands`};
     // The first operand is a register or memory. A constant or a segment register
-    // there used to be encoded as [BX+SI], so ADD COUNT,1 for a variable COUNT
-    // added to the word at [BX+SI] without an error.
+    // there is an error; encoded as it stands it would be [BX+SI], so ADD COUNT,1
+    // for a variable COUNT would add to the word at [BX+SI].
     if (dst.type !== 'reg16' && dst.type !== 'reg8' && dst.type !== 'mem') return {err: needRegOrMem(mn, operands[0], operands[1])};
     return mn === 'TEST' ? assembleTEST(dst, src) : assembleALU(mn, aluMap[mn], dst, src);
   }
@@ -221,7 +219,7 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
     let op = parseOperand(operands[0], defs, lbls, addr);
     if (!op || (op.type !== 'reg16' && op.type !== 'reg8' && op.type !== 'mem')) return {err: needRegOrMem(mn, operands[0])};
     let grp = {MUL:4,IMUL:5,DIV:6,IDIV:7,NOT:2,NEG:3}[mn];
-    // BYTE PTR picks the byte form; it used to be dropped (op.wide||1 is 1 for 0).
+    // BYTE PTR picks the byte form: op.wide is 0 then, which op.wide||1 would lose.
     let wide = (op.type==='reg16')?1:(op.type==='reg8'?0:(op.wide!==undefined?op.wide:1));
     if (op.type==='reg16'||op.type==='reg8') return {bytes:[wide?0xF7:0xF6, 0xC0|(grp<<3)|op.reg]};
     let modrm = encodeModRM(grp, op);
@@ -243,7 +241,7 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
         let n = resolveImm(cnt, defs, lbls, addr);
         if (n < 0 || n > 0xFF) return {err: `Shift count ${n} is outside 0 to 255`};
         // A count other than 1 is the 80186 form C0/C1 with the count as a byte,
-        // which the board's 80286 runs. Every count used to become 1.
+        // which the board's 80286 runs.
         if (n !== 1) { base = wide ? 0xC1 : 0xC0; tail = [n]; }
       }
     }
@@ -327,7 +325,7 @@ function encodeModRM(reg, op) {
   return bytes;
 }
 
-// === MOV ENCODING ===
+// MOV encoding
 function assembleMOV(dst, src, defs, lbls, addr) {
   if (dst.type === 'seg' && dst.reg === 1) return {err: 'MOV cannot load CS; the 80286 rejects it'};
   checkSizes('MOV', dst, src);
@@ -379,7 +377,7 @@ function assembleMOV(dst, src, defs, lbls, addr) {
   return {err: 'Unsupported MOV combination'};
 }
 
-// === ALU ENCODING ===
+// ALU encoding
 function assembleALU(mn, grp, dst, src) {
   checkSizes(mn, dst, src);
   checkImmFor(dst, src);
@@ -418,7 +416,7 @@ function assembleALU(mn, grp, dst, src) {
   return {err: `Unsupported ${mn} combination`};
 }
 
-// === TEST ENCODING ===
+// TEST encoding
 function assembleTEST(dst, src) {
   checkSizes('TEST', dst, src);
   checkImmFor(dst, src);

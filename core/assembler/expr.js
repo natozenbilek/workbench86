@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Assembler: Expressions, numbers, DB and DW lists
-// ============================================================
+// Assembler: Expressions, numbers, DB and DW lists
 //
 // Every number the assembler reads goes through evalExpr: operands, ORG, EQU,
 // DB and DW. It returns the value of the whole text or throws an error that
@@ -25,7 +23,7 @@ const EXPR_REGS = new Set(['AX','BX','CX','DX','SP','BP','SI','DI',
 
 // Binary operators and their precedence; a higher number binds tighter. The
 // MASM keywords sit at MASM's levels (SHL with *, AND above OR and XOR), and the
-// symbols keep the JavaScript order the README documented (<< below +).
+// symbols keep the JavaScript order the manual documents (<< below +).
 const EXPR_BINOPS = {
   '**': 8,
   '*': 7, '/': 7, '%': 7, 'MOD': 7, 'SHL': 7, 'SHR': 7,
@@ -98,9 +96,9 @@ function exprName(name, defs, lbls) {
   if (EXPR_UNSUPPORTED.has(u)) throw asmError(`${u} is not supported in an expression`);
   let v = (defs && defs[u] !== undefined) ? defs[u] : (lbls && lbls[u] !== undefined) ? lbls[u] : undefined;
   if (v !== undefined) return v;
-  // Hex that starts with a letter, such as FFH or FF, when no such name exists:
-  // read as hex before, and kept. Any other unknown name used to become the hex
-  // digits it starts with (DELAY was 0DEH); now it is an error.
+  // Hex that starts with a letter, such as FFH or FF, when no such name exists,
+  // is read as hex. Any other unknown name is an error, not the hex digits it
+  // starts with (DELAY is not 0DEH).
   if (/^[A-F][0-9A-F]*H?$/.test(u)) return parseInt(u.replace(/H$/, ''), 16);
   if (!exprFinalPass) return 0;
   throw asmError(`Unknown name ${name}`);
@@ -214,7 +212,7 @@ function checkFits(v, bits, what, text) {
   return v & (bits === 8 ? 0xFF : 0xFFFF);
 }
 
-// === DB AND DW LISTS ===
+// DB and DW lists
 
 // Splits a list at the commas that are outside quotes and parentheses.
 function splitDataList(s) {

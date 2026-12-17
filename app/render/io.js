@@ -1,14 +1,7 @@
-// ============================================================
-// workbench86 Render I/O: I/O log, timeline, port monitor
-// (The SVG "applications module" peripheral panel was removed in build 15;
-//  peripheral state still backs the simulation and is visible
-//  through the I/O Log, I/O Timeline and the 7-segment INT 28H
-//  display. The buttons that used to drive objectNear / opticalBlocked
-//  were part of that panel and were removed with it. The state
-//  variables themselves are still read by ports.js and stay at their
-//  reset values, false for objectNear and false for opticalBlocked,
-//  unless a future UI re-introduces a toggle.)
-// ============================================================
+// Render I/O: I/O log, timeline, port monitor
+// The state of the board's devices shows in the I/O Log, the I/O Timeline and
+// the 7-segment INT 28H display. objectNear and opticalBlocked have no control
+// on the page: ports.js reads them at their reset values, false.
 
 function renderIOTimeline() {
   let el = document.getElementById('ioTimeline');

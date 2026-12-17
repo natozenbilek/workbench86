@@ -1,8 +1,6 @@
-// ============================================================
-// workbench86 Panels Display: 7-segment renderer, memory ASCII
-// ============================================================
+// Panels Display: 7-segment renderer, memory ASCII
 
-// === 7-SEGMENT DISPLAY ===
+// 7-segment display
 function render7Seg(char) {
   const SEGS = {
     '0':[1,1,1,1,1,1,0],'1':[0,1,1,0,0,0,0],'2':[1,1,0,1,1,0,1],'3':[1,1,1,1,0,0,1],
@@ -41,7 +39,7 @@ function update7SegDisplay() {
   wrap.innerHTML = html;
 }
 
-// === MEMORY VIEW WITH ASCII ===
+// Memory view with ASCII
 function enhanceMemoryView() {
   if (typeof renderMem !== 'function') return;
   let _origRenderMem = renderMem;

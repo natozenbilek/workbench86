@@ -21,7 +21,7 @@ function readFile(path) {
   try { return require('fs').readFileSync(path, 'utf8'); } catch (e) { return null; }
 }
 
-// === The page ===
+// The page
 var EL = {};
 function el(id) {
   if (!EL[id]) EL[id] = { id: id, value: '', textContent: '', hidden: true, title: '', style: {}, files: [] };
@@ -63,10 +63,10 @@ eval(FILES_CORE.slice(FILES_CORE.indexOf('function nameClean('), FILES_CORE.inde
 eval('var FD_MAX_SIZE = ' + /const FD_MAX_SIZE = ([^;]+);/.exec(FOLDER)[1] + ';');
 
 var MAIN = readFile(TEST_ROOT + '/app/main/editor.js');
-var IMP = eval(MAIN.slice(MAIN.indexOf('// === EXPORT / IMPORT ==='), MAIN.indexOf('// === UNDO / REDO ===')) +
+var IMP = eval(MAIN.slice(MAIN.indexOf('\n// Export / import\n'), MAIN.indexOf('\n// Undo / redo\n')) +
   '\n;({ span: function () { return importSpan; } })');
 
-// === Helpers ===
+// Helpers
 function rec(type, addr, data, sumOff) {
   var b = [data.length, (addr >> 8) & 255, addr & 255, type].concat(data), s = 0;
   b.forEach(function (x) { s += x; });
@@ -101,7 +101,7 @@ function loadText(text) {
 function segBytes() { return mem.slice(0x800, 0x10800); }
 function sameBytes(a, b) { for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return a.length === b.length; }
 
-// === Intel HEX ===
+// Intel HEX
 check('a data record and the end record', got(J(rec(0, 0x100, D3), EOF)), '0100=B8 0101=34 0102=12');
 check('a wrong checksum is refused with its line', got(J(rec(0, 0x100, D3), rec(0, 0x103, [0x90], 1), EOF)), 'Line 2: the checksum is wrong.');
 check('a record longer or shorter than its count is refused',
@@ -160,7 +160,7 @@ check('no row and a first line with a colon: named as a wrong record (a space in
   ['Line 1: not an Intel HEX record (a colon, then two hex digits a byte).', 'Line 1: not an Intel HEX record (a colon, then two hex digits a byte).',
    'Line 1: not an Intel HEX record (a colon, then two hex digits a byte).']);
 
-// === Export's form ===
+// Export's form
 check('rows, comments, the start line', got(J('; workbench86 dump, segment 0080', '; rows of zeros left out', '; start 0302', '0300: B0 80 2A // x', '0308: 90 ; y')),
   '0300=B0 0301=80 0302=2A 0308=90 start 0302');
 check('a row with a wrong byte is refused (it was left out, and its program ran without it)',
@@ -215,17 +215,68 @@ check('a comment whose next word after start does not read as an address, or is 
 // the program started at 0100 or at its lowest row.
 var NOT_START = ['; start 0300H', '; start: 0300', '; Start: 300', '; start 300h', '; start 0x300', '; start at 0300', '; start = 0300', '; start 0300 main',
   '; start 00300', '; start 10300', '; start O300', '; start 3OO', '; start 0l00', ';start0300', '; start-0300', '; start #0300', '; start $0300', '; starts 0300',
-  '; start from 0300', '; start address 0300', '; starts at 0300', '; starting at 0300', '; start (0300)', '; start 0300.', '// start O300', '; startO300', '; start 100 times', '; start\uFF1A 0300'];
+  '; start from 0300', '; start address 0300', '; starts at 0300', '; starting at 0300', '; start (0300)', '; start 0300.', '// start O300', '; startO300', '; start 100 times', '; start\uFF1A 0300',
+  // the fourth audit of the Import layer: forms that were still comments, and
+  // forms the docs refuse that no check held
+  '; start addr 0300', '; start addr: 0300', '; start offset 0300', '; start IP 0300', '; start ip: 0300', '; start IP=0300',
+  '; start -> 0300', '; start => 0300', '; start \u2192 0300', '; start @0300', '; start @ 0300', '; start \u2013 0300', '; start_0300',
+  '; start.0300', '; start \uFF10\uFF13\uFF10\uFF10', '; start I00', '; start 0080:0300', '; start 1 2 3', '; start 12 34',
+  '; start at #0300', '; start 0X300',
+  // the review of that round's fix: more marks, dashes, arrows and words
+  '; start \u2014 0300', '; start \u22120300', '; start \u2010 0300', '; start \u21D2 0300', '; start >0300', '; start \uFF1D0300',
+  '; start at @0300', '; start at address 0300', '; start at offset 0300', '; start CS:IP 0080:0300', '; start ip <- 0300',
+  '; start [0300]', '; start "0300"', '; start <0300', '; start <0300>', '; start cs:0300', '; start CS=0080 IP=0300'];
 check('a start line of another form is refused with its line (' + NOT_START.length + ' forms)',
   NOT_START.map(function (t) { return got(J('0100: 90', t, '0300: F4')); }),
-  NOT_START.map(function (t) { return 'Line 2: ' + (t.length > 20 ? t.slice(0, 20) + '\u2026' : t) + ' is not a start line: a start line is ; start and up to four hex digits (; start 0300).'; }));
+  NOT_START.map(function (t) { return 'Line 2: ' + (t.length > 20 ? t.slice(0, 20) + '\u2026' : t) + ' is not a start line: a start line is ; start or // start and up to four hex digits (; start 0300). For a comment, do not begin it with start and a number.'; }));
+// A word of hex letters is a word, not a start, unless it has four letters as
+// Export writes them: "; start add" started the program at 0ADD.
+check('letters alone after start are a comment, four of them a start (Export writes FADE)',
+  ['; start add', '; start dec', '; start bcd', '; start a', '; start c', '; start BAD', '; start face'].map(function (c) { return got(J('0100: 90', c, '0300: F4')); })
+    .concat([got(J('; start FADE', 'FADE: F4'))]),
+  ['0100=90 0300=F4', '0100=90 0300=F4', '0100=90 0300=F4', '0100=90 0300=F4', '0100=90 0300=F4', '0100=90 0300=F4', '0100=90 0300=F4 start FACE', 'FADE=F4 start FADE']);
+check('a word that begins with at, ip or is is one word, not a word and an address (; start isa1 card)',
+  ['; start isa1 card', '; start ipb1 card', '; start atb1 card'].map(function (c) { return got(J('0100: 90', c, '0300: F4')); }),
+  ['0100=90 0300=F4', '0100=90 0300=F4', '0100=90 0300=F4']);
+check('a count with a colon after it and words is a comment, as a label is (; start_1: outer loop)',
+  ['; start_1: outer loop', '; start_10: inner', '; start 2: init', '; start 1: outer loop'].map(function (c) { return got(J('0100: 90', c, '0300: F4')); }),
+  ['0100=90 0300=F4', '0100=90 0300=F4', '0100=90 0300=F4', '0100=90 0300=F4']);
+check('a lead word before a word is a comment (; start cs register setup)', got(J('0100: 90', '; start cs register setup', '0300: F4')), '0100=90 0300=F4');
+check('a start of fewer than four digits, and the same start line twice',
+  [got(J('; start 300', '0300: F4')), got(J('; start 0300', '; start 0300', '0300: F4'))], ['0300=F4 start 0300', '0300=F4 start 0300']);
+// A row with one slip in it was skipped without a word.
+var SLIPS = { '8 B8 34 12': '8 has no colon after it: a row has one after its address (0100: B8 34 12).',
+  '10 B8 34 O2': '10 has no colon after it: a row has one after its address (0100: B8 34 12).',
+  '0100 B8 34 O2': '0100 has no colon after it: a row has one after its address (0100: B8 34 12).',
+  '0100 B8 34 1Z': '0100 has no colon after it: a row has one after its address (0100: B8 34 12).',
+  'O100 B8 34 12': 'O100 is not an address: a row starts with up to four hex digits (0100: B8 34 12).',
+  '0100 \u2013 B8 34 12': '0100\u2013 has no colon after it: a row has one after its address (0100: B8 34 12).',
+  '0100 -- B8 34 12': '0100-- has no colon after it: a row has one after its address (0100: B8 34 12).',
+  '0100\uFF0E B8 34 12': '0100\uFF0E has no colon after it: a row has one after its address (0100: B8 34 12).',
+  '0100\uFF0C B8 34 12': '0100\uFF0C has no colon after it: a row has one after its address (0100: B8 34 12).',
+  '0100 \u2014 B8 34 12': '0100\u2014 has no colon after it: a row has one after its address (0100: B8 34 12).',
+  'l100 B8 34 12': 'l100 is not an address: a row starts with up to four hex digits (0100: B8 34 12).',
+  'I100 B8 34 12': 'I100 is not an address: a row starts with up to four hex digits (0100: B8 34 12).',
+  '1 23 45': '1 has no colon after it: a row has one after its address (0100: B8 34 12).',
+  '0100 \u2212 B8 34 12': '0100\u2212 has no colon after it: a row has one after its address (0100: B8 34 12).' };
+check('a row with one slip is refused with its line (' + Object.keys(SLIPS).length + ' rows)',
+  Object.keys(SLIPS).map(function (s) { return got(J(s, '0108: F4')); }), Object.keys(SLIPS).map(function (s) { return 'Line 1: ' + SLIPS[s]; }));
+// Prose, assembly and tables are not rows with a slip: a word with O, l or I
+// in it and no digit, a one-character address before one word, a letter for
+// an address, and words of which not most read as bytes.
+var NOT_SLIPS = ['Code 1', 'Code 8086', 'Odd 3', 'Old 12', 'Call 21', 'Do 10', 'lab 3', 'Code. 1', 'Code - 1', 'al 12', 'dl 0f', 'DI 00',
+  'OF 10', 'IF OF DF', 'add al bl', 'Add al to bl', 'Bad ID 12', 'Be 20 or 30', 'Ace of 10 HP', 'Ed is 10 db', 'If 10 do 20', 'Do 10 of 20',
+  '0 3F', 'A 77', 'a 12 34', 'a db 12', 'IO 12 34', '0100 O2', '0100 B8 zz', '8086 Of Al ok', 'Add 10 20 O2'];
+check('prose, assembly and a table of codes are skipped, not refused as a row with a slip (' + NOT_SLIPS.length + ' lines)',
+  NOT_SLIPS.filter(function (s) { return got(J(s, '0108: F4')) !== '0108=F4'; }), []);
+check('a soft hyphen or a bidi mark between two bytes reads as a space', [got('0100: B8\u00AD34'), got('0100: B8\u202A34'), got('0100: B8\u202E34')], ['0100=B8 0101=34', '0100=B8 0101=34', '0100=B8 0101=34']);
 check('other lines are skipped: prose, a label with an empty row, a word and a colon, a word',
   got(J('My program', 'FADE:', 'Result: see below', 'ADD', '0100 ; the start', '0100: 90')), '0100=90');
 check('assembler source: a hex-named label with an instruction is refused at its line; "add: db 12" alone is a row',
   [got(J('ORG 100H', 'fade: MOV AL,1', 'HLT')), got('add: db 12')], ['Line 2: MOV is not a byte: a row holds bytes of two hex digits (0100: B8 34 12).', '0ADD=DB 0ADE=12']);
 check('a text with no row', [got(''), got('No program assembled.')], ['No bytes found. Use the form Export writes (0100: B8 34 12) or Intel HEX records.', 'No bytes found. Use the form Export writes (0100: B8 34 12) or Intel HEX records.']);
 
-// === What an Import loads, and where it starts ===
+// What an Import loads, and where it starts
 var r = loadText(J(rec(0, 0x100, D3), rec(0, 0x100, D3), EOF));
 check('the same record twice is 3 bytes, not 6', [r.log, pLen], ['Start 0100: imported 3 bytes.', 3]);
 r = loadText(J('0300: B0 80', '0200: 01'));
@@ -277,8 +328,12 @@ timerRun(); loadText('0300: F4');
 check('an Import leaves the timer and a pending interrupt as Reset\'s resetCpu286 does', timerNow(), afterReset);
 // A Step that reaches HLT (app/main/sim.js, doStep) says it as a Run does.
 function piezoBack() {}
-var SIM = readFile(TEST_ROOT + '/app/main/sim.js'), SIM_AT = SIM.indexOf('function doStep() {');
-eval(SIM.slice(SIM_AT, SIM.indexOf('\n}\n', SIM_AT) + 3));
+// doStep with what it calls in app/main/sim.js: the interrupt taken as a step
+// of its own (takeIrq286, stepOne286, irqDue) and the registers it compares.
+var SIM = readFile(TEST_ROOT + '/app/main/sim.js');
+function simFn(head) { var at = SIM.indexOf(head); return SIM.slice(at, SIM.indexOf('\n}\n', at) + 3); }
+eval(['function takeIrq286() {', 'function stepOne286() {', 'function irqDue() {', 'function doStep() {'].map(simFn).join('') +
+  /const STEP_REGS = [^;]+;/.exec(SIM)[0].replace('const', 'var'));
 loadText('0100: F4');
 doStep();
 check('a Step that reaches HLT says "HALT. 1 instr." (it said "1 instructions executed.")', [halt, __log[__log.length - 1]], [true, 'HALT. 1 instr.']);
@@ -286,6 +341,33 @@ assemble('ORG 100H\nNOP\nNOP\nHLT');
 doStep(); doStep();
 genExportHex();
 check('after two Steps Export still writes where the program starts, not where it is', [h4(IP), el('expOut').textContent.split('\n')[2]], ['0102', '; start 0100']);
+// Reset with no file open (resetLoaded, app/main/sim.js): the program in memory
+// starts again as it was loaded, its bytes back, from the last Assemble or the
+// last Import. Before, it reset nothing.
+function hushPiezo() {}
+var bpHits = new Set();
+eval(simFn('function resetStop() {') + simFn('function resetLoaded() {'));
+function byteAt(off) { return mem[pa(0x80, off)]; }
+var resets = [];
+var rsAsm = assemble('ORG 100H\nMOV BYTE PTR [V],7\nOUT 90H,AL\nHLT\nV DB 1');
+var vAt = labels.V;
+doStep(); doStep();
+var ran = [rsAsm.ok, byteAt(vAt), stepPast.length > 0, ioLog.length > 0];
+__log = [];
+resets.push([resetLoaded(), h4(IP), byteAt(vAt), stepPast.length, ioLog.length, halt, __log.join(' | ')]);
+loadText('; start 0300\n0300: B0 05 A2 10 03 F4');
+doStep(); doStep();
+ran.push(byteAt(0x310));
+__log = [];
+resets.push([resetLoaded(), h4(IP), byteAt(0x310), byteAt(0x300), stepPast.length, importedNow(), __log.join(' | ')]);
+resetCpu286(0x100); asmOutput = []; __log = [];   // a later run: the Import is not the program in memory now
+resets.push([resetLoaded(), __log.length]);
+check('Reset with no file open starts the program in memory again as it was loaded, assembled or imported; with none loaded it does nothing',
+  [ran, resets],
+  [[true, 7, true, true, 5],
+   [[true, '0100', 1, 0, 0, false, 'Reset: no file is open, so the program in memory starts again at 0100, as it was loaded.'],
+    [true, '0300', 0, 0xB0, 0, true, 'Reset: no file is open, so the program in memory starts again at 0300, as it was loaded.'],
+    [false, 0]]]);
 // F9 (app/main/editor.js, bpToggleHere) while an imported program is in memory:
 // the status bar, which a screen reader reads, says when the breakpoint applies.
 var activeTabKey = 'bp.asm', ed = __ed;   // breakpoints: the engine's (core/cpu/core.js)
@@ -319,7 +401,7 @@ check('a program of data alone over it is the editor\'s program in its place, DB
    'The imported program is no longer in memory: the editor\'s program is in its place. Import it again to run it.']);
 loadText('0300: F4');
 assemble('; nothing yet');
-check('an Assemble of a text with no program over it (Reset with no tab open) says memory is empty', [el('importNoteMsg').textContent, mem[0x800 + 0x300]],
+check('an Assemble of a text with no program over it (an .asm with only comments) says memory is empty', [el('importNoteMsg').textContent, mem[0x800 + 0x300]],
   ['The imported program is no longer in memory: there was no program to assemble in its place, so memory is empty. Import it again to run it.', 0]);
 assemble('ORG 100H\nHLT');
 check('the next Assemble takes the note away, and the second live region says nothing', [el('importNote').hidden, el('importSay').textContent], [true, '']);
@@ -330,14 +412,49 @@ check('the next Assemble takes the note away, and the second live region says no
 // (app/ui/keyboard-nav.js), as it was in v4.
 var HTML = readFile(TEST_ROOT + '/index.html'), names = HTML.match(/class="error-banner-close"[^>]*aria-label="[^"]*"/g).map(function (b) { return /aria-label="([^"]*)"/.exec(b)[1]; });
 check('index.html: three close buttons with three names, the second live region, no main landmark around the editor\'s',
-  [names.length, new Set(names).size === names.length, /<div class="sr-only" id="importSay" aria-live="polite"><\/div>/.test(HTML), (HTML.match(/role="main"/g) || []).length],
-  [3, true, true, 0]);
+  [names, /<div class="sr-only" id="importSay" aria-live="polite"><\/div>/.test(HTML), (HTML.match(/role="main"/g) || []).length, /onclick="importNoteClose\(\)" aria-label="Dismiss the import note"/.test(HTML)],
+  [['Dismiss the new version note', 'Dismiss the errors', 'Dismiss the import note'], true, 0, true]);
+// The note's x hides it, empties the second live region and gives the focus
+// back to the editor. The live region itself is emptied some seconds after it
+// spoke, and two Imports in a row say only the second.
+var edFocus = 0;
+__ed.getClientRects = function () { return [1]; }; __ed.focus = function () { edFocus++; };
+loadText('0300: F4');
+importNoteClose();
+check('the note\'s x: note hidden, live region empty, focus to the editor', [el('importNote').hidden, el('importSay').textContent, edFocus], [true, '', 1]);
+// With no editor shown: the first button above a Markdown page, else the
+// welcome screen's, as the error banner's x does.
+var qs = document.querySelector, gave = [];
+__ed.getClientRects = function () { return []; };
+['#mdBar:not([hidden]) button', '#edWelcome:not([hidden]) .ew-action'].forEach(function (want) {
+  document.querySelector = function (sel) { return sel === want ? { focus: function () { gave.push(want); } } : null; };
+  loadText('0300: F4'); importNoteClose();
+});
+document.querySelector = qs; __ed.getClientRects = function () { return [1]; };
+check('the note\'s x with no editor shown: focus to the Markdown page\'s first button, else the welcome screen\'s', gave,
+  ['#mdBar:not([hidden]) button', '#edWelcome:not([hidden]) .ew-action']);
+loadText('0300: F4');
+var sayBefore = el('importSay').textContent;
+runTimers();
+check('the live region says the note, then is emptied', [sayBefore !== '', el('importSay').textContent], [true, '']);
+freshPage(); el('hexIn').value = '0300: F4'; loadHexImport(); el('hexIn').value = '0300: F4 F4'; loadHexImport();
+var waits = Object.keys(timers).length;
+runTimers();
+check('two Imports within the wait: the first one\'s wait is let go, and only the second is said', [waits, el('importSay').textContent],
+  [1, 'The editor\'s text and its breakpoints do not apply to them. Assemble or Reset replaces them with the editor\'s program if that assembles.']);
+// A second Import while the first one's text is still in the live region: the
+// first one's emptying is let go, or it would empty the second one's too soon.
+freshPage(); el('hexIn').value = '0300: F4'; loadHexImport(); runTimers();
+el('hexIn').value = '0300: F4 F4'; loadHexImport();
+check('a second Import lets go of the first one\'s emptying', Object.keys(timers).length, 1);
+runTimers(); runTimers();
+delete __ed.getClientRects; delete __ed.focus;
 loadText('0300: F4');
 assemble('ORG 100H\nMOV AL,\nHLT');
 check('a failed Assemble (and so Reset) keeps the imported program and its note, which says so', [IP, mem[0x800 + 0x300], el('importNote').hidden, el('importNoteMsg').textContent],
   [0x300, 0xF4, false, 'Imported 1 byte, starting at 0300. The editor\'s text and its breakpoints do not apply to it. Assemble or Reset replaces it with the editor\'s program if that assembles.']);
 
-// === Export ===
+// Export
 function exportSrc(src) {
   var res = assemble(src);
   if (!res.ok) return 'does not assemble: ' + res.log;
@@ -405,7 +522,7 @@ var t5 = el('expOut').textContent.split('\n');
 check('Export stops at FFFF: no row 0000 from the next segment', [t5[t5.length - 2], el('expOut').textContent.indexOf('\n0000:') < 0], ['FFF8: 00 00 00 00 00 00 00 77 ', true]);
 mem[0x10800] = 0;
 
-// === A file from Browse and from Open ===
+// A file from Browse and from Open
 freshPage(); el('hexIn').value = '0100: 90 90 F4';
 importFile(aFile('p.bin', null, new Uint8Array([0xB8, 0x34, 0x12, 0xF4])), true);
 check('a .bin: its bytes from 0100, read as bytes', [h4(IP), mem[0x900], mem[0x903], reads, __log.join()], ['0100', 0xB8, 0xF4, ['buffer'], 'Start 0100: imported 4 bytes from p.bin.']);

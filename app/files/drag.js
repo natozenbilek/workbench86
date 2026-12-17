@@ -1,7 +1,5 @@
-// ============================================================
-// workbench86 Files Drag: moving files and folders of My files with
+// Files Drag: moving files and folders of My files with
 // the mouse
-// ============================================================
 // A file or a folder of yours, dragged onto a folder's row, onto a file (its
 // folder) or onto the group's own row (its top), moves there: the same move as
 // a path typed in Rename. Only inside its group. A folder of the bound folder is

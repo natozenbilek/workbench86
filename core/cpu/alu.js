@@ -1,8 +1,6 @@
-// ============================================================
-// workbench86 CPU: ALU Operations & Condition Code Testing
-// ============================================================
+// CPU: ALU Operations & Condition Code Testing
 
-// === ALU HELPER ===
+// ALU helper
 function doALU(grp, a, b, wide) {
   let mask = wide ? 0xFFFF : 0xFF;
   let res;
@@ -22,7 +20,7 @@ function doALU(grp, a, b, wide) {
   return res & mask;
 }
 
-// === CONDITION CODE TESTING ===
+// Condition code testing
 function testCC(cc) {
   switch(cc) {
     case 0: return gf(OF)===1;

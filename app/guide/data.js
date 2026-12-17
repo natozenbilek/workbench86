@@ -1,17 +1,39 @@
-// ============================================================
-// workbench86 Guide Data: HTML content for ISA reference tabs
-// ============================================================
+// Guide Data: HTML content for ISA reference tabs
 
 const GUIDE_HTML = {
 overview: `<h3>Overview</h3>
-<p>workbench86 is an 8086 real-mode assembler, simulator and debugger for the DIGIAC 2000 lab trainer. Peripheral state is shown in the LEDs card, the I/O Log and its timeline, the PAT Display card and the Ports tab of Settings.</p>
+<p>workbench86 is an 8086 real-mode assembler, simulator and debugger for the DIGIAC 2000 lab trainer.</p>
+<p class="guide-note">The 28 lab assignments, PA01 to PA29 (there is no PA18), and the demo, hardware and script programs are in the file explorer.</p>
+
+<h4>Debugging</h4>
+<p>Press <code>Ctrl+Enter</code> to assemble. <strong>Step</strong> runs one instruction, <strong>&larr;</strong> (Back) undoes it, and <strong>&rarr;</strong> (Fwd) does it again. <strong>Run</strong> runs until a breakpoint, <code>HLT</code>, <code>EXIT</code> or an error, such as a divide error. While it runs, the button reads <strong>Pause</strong>: press it to stop sooner. One Back undoes a whole Run.</p>
+<p>When an interrupt is due, Step takes the interrupt instead of the next instruction.</p>
+<p>A <strong>breakpoint</strong> stops Run when the program reaches its line, before that line runs. Click a line number of an <code>.asm</code> file, or press <code>F9</code> on a line, to set or remove one. Each file keeps its own breakpoints, also after a reload.</p>
+<p>What the program sends to the ports shows in the LEDs card, the I/O Log and its timeline, the PAT Display card and the Ports tab of Settings.</p>
+<p>The <strong>&#9662;</strong> beside Step has bigger steps. Each item except Back out is one step: one Back undoes it. The lines of the loop the program is in have a green bar beside their numbers.</p>
+<table><tr><th>Item</th><th>What it does</th></tr>
+<tr><td><strong>Step over</strong> (<code>F10</code>)</td><td>Runs the <code>CALL</code> on the next line until it returns</td></tr>
+<tr><td><strong>Step out</strong> (<code>Shift+F11</code>)</td><td>Runs until the <code>CALL</code> you are in returns</td></tr>
+<tr><td><strong>Back out</strong></td><td>Goes back to before the <code>CALL</code> you are in</td></tr>
+<tr><td><strong>Next iteration</strong></td><td>Runs the loop you are in until it starts again, or until it ends</td></tr>
+<tr><td><strong>To the loop's end</strong></td><td>Runs until the program leaves that loop</td></tr></table>
+<p>The lines from a comment <code>;@step</code> to a comment <code>;@end</code> are a <strong>region</strong>: when the program comes to it, Step runs it as one step. A breakpoint on one of its lines lets you step through it. <code>;@step changes AX DS:1000H..1001H</code> lists what the region may change, and after the step the status bar names anything else it changed.</p>
+
+<h4>High-Level Language Support</h4>
+<p>Open a <code>.c</code>, <code>.cpp</code>, <code>.py</code>, <code>.java</code> or <code>.go</code> file and click <strong>Translate to ASM</strong>. Supported constructs: variable declarations, endless loops, port output (<code>outport</code>), delays (<code>delay_ms</code>), adding or subtracting 1, and shifts. It reads what is inside <code>main</code>. A line there that it cannot translate exactly, such as <code>a = a * 3</code>, becomes a <code>;</code> comment, and so does every line of an <code>if</code>, an <code>else</code> or a loop with a condition; the status bar says how many there are.</p>
+
+<h4>Uploading to the Board</h4>
+<p>The board is PAT, the 80286 CPU board of the DIGIAC 2000. It connects to the computer through a USB to RS-232 converter.</p>
+<p>Upload with Chrome or Edge. Click <strong>Device</strong> and pick the converter's port. Press PAT RESET on the board and wait for <code>PAT:</code> in the terminal. Then click <strong>Upload and Run</strong>. Press PAT RESET before every upload.</p>
+
+<h4>The Simulated Machine</h4>
 <table><tr><th>Parameter</th><th>Value</th></tr>
 <tr><td>CPU</td><td>A subset of 8086 real mode, with the 80186 forms <code>PUSHA</code>, <code>POPA</code>, shifts by a number (<code>SHL AL,4</code>) and <code>IMUL BX,10</code>, which the board's 80286 runs. Cycles are counted in 80286 clocks</td></tr>
 <tr><td>Memory</td><td>1 MB (20-bit addressing, segment:offset)</td></tr>
 <tr><td>User segment</td><td>CS=DS=SS=ES=0080H &rarr; physical base 00800H, set by Assemble</td></tr>
 <tr><td>Code origin</td><td>ORG 0100H &rarr; physical 00900H</td></tr>
-<tr><td>Stack</td><td>SP=FFF0H (descending). On the board SS was 0F80H and SP 0800H</td></tr>
-<tr><td>I/O</td><td>Port-mapped, with <code>IN</code> and <code>OUT</code>: the Intel 8256 MUART at 80H to 9EH, the interrupt controller at 40H and 42H. Of the controller the simulator uses only <code>20H</code> written to 40H</td></tr>
+<tr><td>Stack</td><td>SP=FFF0H (descending). On the board, SS = 0F80H and SP = 0800H</td></tr>
+<tr><td>I/O</td><td>Port-mapped, with <code>IN</code> and <code>OUT</code>: the Intel 8256 MUART at 80H to 9EH, the interrupt controller at 40H and 42H. The simulator uses only <code>20H</code> written to 40H. Other values sent to the controller are kept, but they change nothing</td></tr>
 <tr><td>Interrupts</td><td>INT 28H (PAT monitor calls, served by the simulator), INT 25H (timer 1)</td></tr></table>
 
 <h4>Keyboard Shortcuts</h4>
@@ -33,26 +55,18 @@ overview: `<h3>Overview</h3>
 <tr><td><code>F1</code></td><td>Open or close the ISA reference guide</td></tr>
 <tr><td><code>?</code></td><td>Keyboard shortcut list, when the focus is not in the editor or a text box and no program runs (while one runs, <code>?</code> goes to it)</td></tr>
 <tr><td><code>Escape</code></td><td>Close the open dialog, the find bar, the palette, a context menu or the ghost completion. On the tabs and buttons of the panel under the editor, and in Problems, go back to the editor</td></tr>
-<tr><td><code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code></td><td>Focus the Explorer (showing it if hidden), the editor, the debug panel (showing it if hidden)</td></tr>
-<tr><td>Up and down arrows</td><td>Move through the Explorer or the rows of Problems, or scroll the focused debug panel</td></tr>
+<tr><td><code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code></td><td>Focus the Explorer (showing it if hidden), the editor, the Debug panel (showing it if hidden)</td></tr>
+<tr><td>Up and down arrows</td><td>Move through the Explorer or the rows of Problems, or scroll the focused Debug panel</td></tr>
 <tr><td>Left and right arrows in the Explorer</td><td>Close or open a folder, or move to the parent folder or the first item</td></tr>
 <tr><td>Left and right arrows on the Terminal and Problems tabs</td><td>Switch between the two tabs</td></tr>
-<tr><td><code>Enter</code></td><td>Open the selected file in the Explorer. On a row of Problems, go to its line. In the Memory box it does View, in the Watch box Add, in the terminal input Send. On a card's header in the debug panel, <code>Enter</code> or <code>Space</code> opens or closes the card</td></tr>
+<tr><td><code>Enter</code></td><td>Open the selected file in the Explorer. On a row of Problems, go to its line. In the Memory card it does View, in the Watch card Add, in the terminal input Send. On a card's header in the Debug panel, <code>Enter</code> or <code>Space</code> opens or closes the card</td></tr>
 <tr><td><code>F2</code> / <code>Del</code></td><td>Rename or delete the selected file in My files</td></tr>
 <tr><td>Click a line number</td><td>Toggle a breakpoint (each file has its own)</td></tr>
-<tr><td><code>F9</code> in the editor</td><td>Toggle a breakpoint on the caret's line, and say the file's breakpoints in the status bar</td></tr></table>
-<p>On a Mac, <code>Cmd</code> works in place of <code>Ctrl</code> for Enter, S, Z, Y and F (find), and <code>Alt</code> is <code>Option</code>. The command palette needs <code>Ctrl</code>. Go to definition is <code>Cmd+click</code> on a Mac, where <code>Ctrl+click</code> is the right button. On the How to use page, the arrow keys, Space, Page Up, Page Down, Home and End move between cards, <code>F</code> starts or ends Present, and <code>Esc</code> ends it.</p>
-
-<h4>Debugging</h4>
-<p>Click a line number of an <code>.asm</code> file, or press <code>F9</code> on a line, to toggle a <strong>breakpoint</strong>; each file keeps its own, also after a reload. <strong>Step</strong> runs one instruction, <strong>&larr;</strong> (Back) undoes the last Step or Run, and <strong>&rarr;</strong> (Fwd) redoes a step undone with Back. <strong>Run</strong> stops at a breakpoint.</p>
-
-<h4>High-Level Language Support</h4>
-<p>Open a <code>.c</code>, <code>.cpp</code>, <code>.py</code>, <code>.java</code> or <code>.go</code> file and click <strong>Translate to ASM</strong>. Supported constructs: variable declarations, endless loops, port output (<code>outport</code>), delays (<code>delay_ms</code>), adding or subtracting 1, and shifts. It reads what is inside <code>main</code>. A line there that it cannot translate exactly, such as <code>a = a * 3</code>, becomes a <code>;</code> comment, and so does every line of an <code>if</code>, an <code>else</code> or a loop with a condition; the status bar says how many there are.</p>
-
-<h4>Serial Upload</h4>
-<p>Connect to a physical DIGIAC 2000 board (the PAT 80286 card) via USB (Chrome/Edge WebSerial). Click <strong>Device</strong> to pair, then <strong>Upload and Run</strong> to send your program.</p>
-
-<p class="guide-note">The 28 lab assignments, PA01 to PA29 (there is no PA18), and the demo, hardware and script programs are in the file explorer.</p>`,
+<tr><td><code>F9</code> in the editor</td><td>Toggle a breakpoint on the cursor's line, and say the file's breakpoints in the status bar</td></tr>
+<tr><td><code>F11</code></td><td>Step: one instruction, or the interrupt that is due</td></tr>
+<tr><td><code>F10</code></td><td>Step over: run a <code>CALL</code> or an interrupt until it returns</td></tr>
+<tr><td><code>Shift+F11</code></td><td>Step out: run until the <code>CALL</code> or interrupt you are in returns</td></tr></table>
+<p>On a Mac, <code>Cmd</code> works in place of <code>Ctrl</code> for Enter, S, Z, Y and F (find), and <code>Alt</code> is <code>Option</code>; <code>F10</code> and <code>F11</code> need <code>Fn</code>, unless the function keys are set to work as such. The command palette needs <code>Ctrl</code>. Go to definition is <code>Cmd+click</code> on a Mac, where <code>Ctrl+click</code> is the right button. On the How to use page, the arrow keys, Space, Page Up, Page Down, Home and End move between slides, <code>F</code> starts or ends Present, and <code>Esc</code> ends it.</p>`,
 
 registers: `<h3>Registers</h3>
 
@@ -77,7 +91,7 @@ registers: `<h3>Registers</h3>
 <tr><td><code>SS</code></td><td>0080H</td><td>Stack segment (default for BP-based addressing)</td></tr>
 <tr><td><code>ES</code></td><td>0080H</td><td>Extra segment (string destination)</td></tr></table>
 
-<p class="guide-note">Assemble and Import set the four to 0080H and SP to FFF0H, stop Timer 1 and clear a pending interrupt. Reset assembles the editor's text again, also after an Import; with an error in the text it changes no register. Before the first Assemble the panel shows CS, ES and SP as 0000H. On the board SS was 0F80H and SP 0800H.</p>
+<p class="guide-note">Assemble and Import set the four to 0080H and SP to FFF0H, stop Timer 1 and clear a pending interrupt. Reset assembles the editor's text again, also after an Import; with an error in the text it changes no register. Before the first Assemble the panel shows CS, ES and SP as 0000H. On the board, CS = DS = 0080H, but SS = 0F80H and SP = 0800H. A program that uses the stack can load the board's values itself, so that it runs the same in both. SS takes no number directly, so load it through a register: <code>MOV AX,0F80H</code>, <code>MOV SS,AX</code>, <code>MOV SP,0800H</code>.</p>
 <p class="guide-note"><strong>Physical address</strong> = segment &times; 16 + offset.<br>
 Example: DS:1000H &rarr; 0080H &times; 16 + 1000H = 01800H</p>
 
@@ -189,6 +203,7 @@ addressing: `<h3>Addressing &amp; Directives</h3>
 <tr><td>Based+Indexed</td><td><code>[BX+SI]</code> <code>[BP+DI]</code> etc.</td><td><code>MOV AX, [BX+SI+4]</code></td></tr>
 <tr><td>Segment override</td><td><code>ES:[addr]</code></td><td><code>MOV AL, ES:[DI]</code></td></tr>
 <tr><td>Symbolic indexed</td><td><code>label[BX]</code></td><td><code>MOV AL, TABLE[BX]</code></td></tr></table>
+<p class="guide-note">A label without brackets is its address. <code>MOV AX,TABLE</code> loads TABLE's address, as <code>MOV AX,OFFSET TABLE</code> does. <code>MOV AX,[TABLE]</code> reads memory: the word at TABLE.</p>
 
 <h4>Size Specifiers</h4>
 <table><tr><th>Keyword</th><th>Effect</th></tr>
@@ -215,6 +230,7 @@ addressing: `<h3>Addressing &amp; Directives</h3>
 <tr><td>Current address</td><td><code>$</code></td><td>Address of the current instruction, in an expression (<code>MOV AX,$</code>). Not a jump target: write <code>HERE: JMP HERE</code></td></tr>
 <tr><td>Expressions</td><td><code>OFFSET MSG + 3</code></td><td>Evaluated at assembly time</td></tr>
 <tr><td>MASM operators</td><td><code>NOT 80H AND 0FFH</code></td><td>MOD SHL SHR AND OR XOR NOT HIGH LOW</td></tr></table>
+<p class="guide-note">A number that starts with 0 is hex: <code>0100</code> is 100H (256), not one hundred. A binary number needs four digits or more: write <code>0011B</code>, not <code>11B</code>, which is read as the hex number 11BH.</p>
 
 <h4>PATCALLS.INC Constants</h4>
 <p>On the board, <code>INCLUDE PATCALLS.INC</code> defines the port addresses and the INT 28H function numbers as EQU constants, so you can write <code>OUT UPORT1, AL</code> instead of <code>OUT 90H, AL</code>. The simulator knows the names with or without the line.</p>
@@ -247,7 +263,7 @@ io_ports: `<h3>I/O Ports &amp; Peripherals</h3>
 <tr><td><code>UPORT2</code></td><td>92H</td><td>R/W</td><td>Port 2 data (DAC output / ADC input)</td></tr>
 <tr><td><code>UTIMER1</code></td><td>94H</td><td>W</td><td>Timer 1 start value; it counts down to 0 while <code>UIRQEN</code> bit 0 is set</td></tr></table>
 
-<h4>Port 1 Bit Assignments (0x90)</h4>
+<h4>Port 1 Bit Assignments (90H)</h4>
 <table><tr><th>Bit</th><th>Name</th><th>Dir</th><th>Function</th></tr>
 <tr><td>PB0</td><td>EN</td><td>Out</td><td>DAC enable (active low). The simulator ignores it: the DAC follows Port 2 in mode 03H</td></tr>
 <tr><td>PB1</td><td>WR</td><td>Out</td><td>ADC start conversion (falling edge)</td></tr>
@@ -260,13 +276,13 @@ io_ports: `<h3>I/O Ports &amp; Peripherals</h3>
 
 <h4>Peripherals</h4>
 <table><tr><th>Peripheral</th><th>Control</th><th>Notes</th></tr>
-<tr><td><strong>LED Bar (P1)</strong></td><td>PORT1 bits 0 to 7</td><td>8 LEDs, active when direction=output. Drawn in the LEDs card</td></tr>
-<tr><td><strong>LED Bar (P2)</strong></td><td>PORT2 bits 0 to 7</td><td>Active unless MODE=00H (ADC input); in DAC mode (MODE=03H) they show the DAC value. Drawn in the LEDs card</td></tr>
-<tr><td><strong>DC Motor</strong></td><td>PORT2 (DAC)</td><td>MODE=03H; 00 to FF sets the speed. The simulator has no RPM: above 0AH the encoder bit DSC (PB4) changes once every 2 reads of PORT1 at FFH, every 46 at 0BH</td></tr>
-<tr><td><strong>Potentiometer</strong></td><td>PORT2 (ADC)</td><td>MODE=00H; 0 to 255 on the board. The simulator has no knob: it always reads 80H</td></tr>
-<tr><td><strong>Piezo</strong></td><td>PORT1 bit 5</td><td>On the board, toggle PZO through <code>UPORT1</code> in a delay loop, as the songs in <code>scripts/</code> do. <code>INT 28H</code> <code>TONE</code> works in the simulator only</td></tr>
-<tr><td><strong>Ultrasonic</strong></td><td>PORT1 bits 6 and 7</td><td>UTX=transmit, URX=receive. The simulator has no object in front</td></tr>
-<tr><td><strong>Optical Link</strong></td><td>PORT2 read</td><td>On the board, blocked &rarr; a lower ADC value. The simulator has no control for it: never blocked</td></tr>
+<tr><td><strong>LED Bar (P1)</strong></td><td>UPORT1 bits 0 to 7</td><td>8 LEDs, active when direction=output. Drawn in the LEDs card</td></tr>
+<tr><td><strong>LED Bar (P2)</strong></td><td>UPORT2 bits 0 to 7</td><td>Active unless UMODEREG=00H (ADC input); in DAC mode (UMODEREG=03H) they show the DAC value. Drawn in the LEDs card</td></tr>
+<tr><td><strong>DC Motor</strong></td><td>UPORT2 (DAC)</td><td>UMODEREG=03H; 00 to FF sets the speed. The simulator has no RPM: above 0AH the encoder bit DSC (PB4) changes: with the DAC at FFH, once every 2 reads of UPORT1; at 0BH, once every 46</td></tr>
+<tr><td><strong>Potentiometer</strong></td><td>UPORT2 (ADC)</td><td>UMODEREG=00H; 0 to 255 on the board. The simulator has no knob: it always reads 80H</td></tr>
+<tr><td><strong>Piezo</strong></td><td>UPORT1 bit 5</td><td>On the board, toggle PZO through <code>UPORT1</code> in a delay loop, as the songs in <code>scripts/</code> do. <code>INT 28H</code> <code>TONE</code> works in the simulator only</td></tr>
+<tr><td><strong>Ultrasonic</strong></td><td>UPORT1 bits 6 and 7</td><td>UTX=transmit, URX=receive. The simulator has no object in front</td></tr>
+<tr><td><strong>Optical Link</strong></td><td>UPORT2 read</td><td>On the board, blocked &rarr; a lower ADC value. The simulator has no control for it: never blocked</td></tr>
 <tr><td><strong>Timer</strong></td><td>UTIMER1 + UIRQEN</td><td>Fires INT 25H once when it counts down to 0, then stays at 0 until the next write</td></tr></table>
 
 <h4>ADC Read Sequence</h4>
@@ -274,29 +290,36 @@ io_ports: `<h3>I/O Ports &amp; Peripherals</h3>
 <ol>
 <li>Set <code>UMODEREG</code> = 00H (ADC mode)</li>
 <li>Set <code>UPORT1CTL</code> = 0AH: WR (bit 1) and RD (bit 3) are outputs</li>
-<li>Write PORT1 = 02H: WR high, RD (bit 3) low, PZO at 0 &rarr; the ADC drives Port 2; RD stays low until the result is read</li>
-<li>Write PORT1 = 00H, then 02H: WR low starts the conversion, then WR goes high again</li>
-<li>Poll PORT1 bit 2 (BSY) until 1 (done)</li>
-<li>Read PORT2 for the result (0 to 255; always 80H in the simulator); with RD high it reads 0</li>
-<li>Write PORT1 with RD high again (08H)</li>
+<li>Write <code>UPORT1</code> = 02H: WR high, RD (bit 3) low, PZO at 0 &rarr; the ADC drives Port 2; RD stays low until the result is read</li>
+<li>Write <code>UPORT1</code> = 00H, then 02H: WR low starts the conversion, then WR goes high again</li>
+<li>Poll <code>UPORT1</code> bit 2 (BSY) until 1 (done)</li>
+<li>Read <code>UPORT2</code> for the result (0 to 255; always 80H in the simulator); with RD high it reads 0</li>
+<li>Write <code>UPORT1</code> with RD high again (08H)</li>
 </ol>
 
 <h4>DAC Write Sequence</h4>
 <ol>
 <li>Set <code>UMODEREG</code> = 03H (DAC mode)</li>
 <li>Set <code>UPORT1CTL</code> = 0FFH (all output)</li>
-<li>Write desired value to PORT2 (0 to 255)</li>
+<li>Write desired value to <code>UPORT2</code> (0 to 255)</li>
 </ol>
 
 <h4>PAT Monitor Calls (INT 28H)</h4>
 <p>Set <code>AH</code> to the function number, then <code>INT 28H</code>.</p>
+<p>Example: write the letter A, then end the program.</p>
+<table><tr><th>Code</th><th>What it does</th></tr>
+<tr><td><code>MOV AL,'A'</code></td><td>The character to write</td></tr>
+<tr><td><code>MOV AH,WRCHAR</code></td><td>Function 0CH: write the character in AL</td></tr>
+<tr><td><code>INT 28H</code></td><td>In the simulator, A appears in the PAT Display card</td></tr>
+<tr><td><code>MOV AH,EXIT</code></td><td>Function 04H: end the program</td></tr>
+<tr><td><code>INT 28H</code></td><td>The program stops and returns to the monitor</td></tr></table>
 <table><tr><th>AH</th><th>Name</th><th>Action</th></tr>
 <tr><td>02</td><td><code>WRITE</code></td><td>Write CX characters from DS:DI to device BL (see the board notes below). The simulator writes at most 256 to the PAT Display and ignores BL</td></tr>
 <tr><td>04</td><td><code>EXIT</code></td><td>Halt &amp; return to monitor</td></tr>
 <tr><td>0AH</td><td><code>RDCHAR</code></td><td>Not implemented. The step reports <code>unhandled</code> and execution goes on</td></tr>
 <tr><td>0CH</td><td><code>WRCHAR</code></td><td>Write character in AL to display</td></tr>
 <tr><td>0DH</td><td><code>WRBYTE</code></td><td>Write AL as 2-digit hex</td></tr>
-<tr><td>0EH</td><td><code>GETIN</code></td><td>Get key &rarr; AL (0xFF if none)</td></tr>
+<tr><td>0EH</td><td><code>GETIN</code></td><td>Get key &rarr; AL (FFH if none)</td></tr>
 <tr><td>0FH</td><td><code>WT1MS</code></td><td>Wait 1 ms (in the simulator, during Run only)</td></tr>
 <tr><td>10H</td><td><code>WTNMS</code></td><td>Wait BX milliseconds (in the simulator, during Run only)</td></tr>
 <tr><td>11H</td><td><code>CRLF</code></td><td>Output newline</td></tr>
@@ -317,7 +340,7 @@ io_ports: `<h3>I/O Ports &amp; Peripherals</h3>
 <li><code>MOV AH, 2</code> (<code>WRITE</code>)</li>
 <li><code>INT 28H</code></li>
 </ol>
-<p><code>KYDBUF</code> (<code>0000:047DH</code>) is the monitor's own display buffer. The April notes wrote this call as <code>INT 40H</code> and said it is the same as <code>INT USER</code>. But in <code>PATCALLS.INC</code>, <code>USER</code> is 40 decimal, which is 28H, so the call is <code>INT 28H</code>. <code>INT 40H</code> is a different interrupt. This route has not been checked on a board yet.</p>
+<p><code>KYDBUF</code> (<code>0000:047DH</code>) is the monitor's own display buffer. <code>INT USER</code> is the same as <code>INT 28H</code>: in <code>PATCALLS.INC</code>, <code>USER</code> is 40 decimal, which is 28H. <code>INT 40H</code> is a different interrupt. This route has not been checked on a board yet.</p>
 
 <h4>Timer &amp; Interrupts</h4>
 <ol>

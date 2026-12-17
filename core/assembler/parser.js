@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Assembler: Parser and passes (expressions are in expr.js)
-// ============================================================
+// Assembler: Parser and passes (expressions are in expr.js)
 
 // Cuts the comment off a line: the first ; that is not inside quotes, so
 // CMP AL,';' and DB 'A;B' keep their text.
@@ -15,9 +13,39 @@ function stripComment(l) {
   return l;
 }
 
+// The regions of the program assembled last, the lines a Step runs as one
+// step (app/main/regions.js): { lines: the asmLines they belong to, list }.
+let asmRegions = null;
+const REGION_REGS = { AX: ['AX', 0xFFFF], AL: ['AX', 0xFF], AH: ['AX', 0xFF00], BX: ['BX', 0xFFFF], BL: ['BX', 0xFF], BH: ['BX', 0xFF00],
+  CX: ['CX', 0xFFFF], CL: ['CX', 0xFF], CH: ['CX', 0xFF00], DX: ['DX', 0xFFFF], DL: ['DX', 0xFF], DH: ['DX', 0xFF00],
+  SI: ['SI', 0xFFFF], DI: ['DI', 0xFFFF], BP: ['BP', 0xFFFF], SP: ['SP', 0xFFFF], CS: ['CS', 0xFFFF], DS: ['DS', 0xFFFF], SS: ['SS', 0xFFFF], ES: ['ES', 0xFFFF] };
+// What a ;@step line says its region may change: rest is changes, then
+// registers (a half as AL too), FLAGS and places in memory (DS:1000H, DS:BUF+2,
+// or DS:1000H..1003H for several bytes), or changes nothing. Returns { regs:
+// { AX: the bits it may change, ... }, flags, mem: [{ seg, lo, hi }] }.
+function regionChanges(rest, lbls) {
+  let toks = rest.slice('changes'.length).split(/[\s,]+/).filter(Boolean), c = { regs: {}, flags: false, mem: [] };
+  if (!toks.length) throw asmError('After changes comes what the region may change, such as AX DS:1000H, or nothing');
+  for (let t of toks) {
+    let u = t.toUpperCase(), r = REGION_REGS[u];
+    if (u === 'NOTHING') { if (toks.length > 1) throw asmError('changes nothing cannot go with anything else'); continue; }
+    if (u === 'FLAGS') { c.flags = true; continue; }
+    if (u === 'IP') continue;   // every region changes it
+    if (r) { c.regs[r[0]] = (c.regs[r[0]] || 0) | r[1]; continue; }
+    let p = /^(DS|ES|SS|CS):(.+)$/i.exec(t), ends = p ? p[2].split('..') : [];
+    if (!p || ends.length > 2 || !ends[0] || ends[1] === '') throw asmError(t + ' is not a register, FLAGS or a place in memory such as DS:1000H or DS:1000H..1003H, written without spaces');
+    let v = ends.map(x => { try { return evalExpr(x, lbls, lbls, 0) & 0xFFFF; } catch (e) { throw asmError(t + ': ' + e.message); } });
+    if (v.length > 1 && v[1] < v[0]) throw asmError(t + ': the range ends before it begins');
+    c.mem.push({ seg: p[1].toUpperCase(), lo: v[0], hi: v[v.length - 1] });
+  }
+  return c;
+}
+
 // The patterns that read a line take seconds on one of many thousand characters
 // (the comment after ; is not counted).
 const ASM_MAX_LINE = 4000;
+// The most passes an assembly takes (assembleSource, below).
+const ASM_MAX_PASSES = 100;
 
 // Assembles a source text and touches nothing else: not the simulator's memory
 // or registers, not the editor, not the log. A check made while the student
@@ -45,9 +73,9 @@ function assembleSource(src) {
     function parseLine(l) {
       l = stripComment(l).trim();
       if (!l) return {type:'empty'};
-      // PATCALLS.INC exactly: before, PATCALLS.INC.BAK passed too, and another
-      // file was "Unknown instruction: INCLUDE". INCLUDE followed by a name;
-      // INCLUDE: NOP, INCLUDE EQU 5 and INCLUDE DB 5 define a name INCLUDE, as in v4.
+      // PATCALLS.INC exactly (not PATCALLS.INC.BAK); INCLUDE with another name is
+      // its own error. INCLUDE: NOP, INCLUDE EQU 5 and INCLUDE DB 5 define a name
+      // INCLUDE.
       if (/^INCLUDE\s+PATCALLS\.INC$/i.test(l)) return {type:'directive',dir:'INCLUDE'};
       if (/^INCLUDE(?:\s+(?!(?:EQU|DB|DW|ORG)\b)\S.*)?$/i.test(l)) return {type:'include'};
       if (/^END\b/i.test(l)) return {type:'end'};
@@ -87,6 +115,8 @@ function assembleSource(src) {
       if (p.type === 'end') break;
     }
 
+    let sizeOf = new Map();   // the size each instruction line had in the pass before
+    let guess = false, keep = false;   // how the passes size a line that is an error (below)
     function assemblyPass(passNum) {
       exprFinalPass = passNum === 2;
       let lbls2 = {...defs};
@@ -163,9 +193,21 @@ function assembleSource(src) {
         let result = assembleInstruction(item.text, curAddr, lbls2, lbls2, item.ln);
         if (result.err) {
           if (passNum === 2) errs.push({ln: item.ln, msg: `${result.err}`});
-          output.push({type:'instr', addr:curAddr, bytes:[0x90], ln:item.ln});
-          curAddr += 1;
+          // A line that is an error takes a NOP's one byte. With guess, in the
+          // first pass a jump or a CALL to a label further down, an error as
+          // the label has no address yet, takes its short size instead; with
+          // keep, a short jump that the addresses of the pass before put out
+          // of reach keeps the size it had then, as the jumps before it that
+          // grew have moved its label too. So the labels after it are near
+          // where the next pass finds them.
+          let mn = passNum === 1 && guess ? (/^\s*([A-Za-z]+)/.exec(item.text) || ['', ''])[1].toUpperCase() : '';
+          let size = mn === 'CALL' ? 3 : /^(J[A-Z]*|LOOP[A-Z]*)$/.test(mn) ? 2 : 1;
+          if (passNum === 2 && keep && / too far\b/.test(result.err) && sizeOf.get(item) === 2) size = 2;
+          sizeOf.set(item, size);
+          output.push({type:'instr', addr:curAddr, bytes:new Array(size).fill(0x90), ln:item.ln});
+          curAddr += size;
         } else {
+          sizeOf.set(item, result.bytes.length);
           output.push({type:'instr', addr:curAddr, bytes:result.bytes, ln:item.ln});
           instrLineSet.add(item.ln);
           curAddr += result.bytes.length;
@@ -175,20 +217,92 @@ function assembleSource(src) {
       return {output, lbls: lbls2, org, instrLineSet};
     }
 
-    let pResult = null;
-    let prevLabels = {};
-    let baseDefs = {...defs};
-    for (let pass = 0; pass < 8; pass++) {
-      errs = [];
-      defs = {...baseDefs, ...prevLabels};
-      pResult = assemblyPass(pass >= 1 ? 2 : 1);
-      let converged = true;
-      for (let k in pResult.lbls) {
-        if (prevLabels[k] !== pResult.lbls[k]) { converged = false; break; }
+    // A pass reads the addresses of the labels further down from the pass
+    // before, so when they move the size of an instruction may change again,
+    // and the pass after it reads them once more: most programs take 2 or 3
+    // passes. Labels that go back to where they were two passes before will
+    // move back and forth for ever, as in L1: ADD BX,131-(L2-L1).
+    let defs0 = {...defs}, baseDefs;
+    let movedIn = (a, b) => { for (let k in a) if (b[k] !== a[k]) return k; return null; };
+    function settle(g, k, max) {
+      guess = g; keep = k; sizeOf.clear(); baseDefs = {...defs0};
+      let prevLabels = {}, beforeLabels = null, moved = null, swings = false, base = {}, pr = null;
+      for (let pass = 0; pass < max; pass++) {
+        errs = [];
+        defs = {...baseDefs, ...prevLabels};
+        pr = assemblyPass(pass >= 1 ? 2 : 1);
+        base = prevLabels;
+        moved = movedIn(pr.lbls, prevLabels);
+        if (!moved && pass >= 1) break;
+        if (moved && pass >= 2 && !movedIn(pr.lbls, beforeLabels)) { swings = true; break; }
+        beforeLabels = prevLabels;
+        prevLabels = {...pr.lbls};
       }
-      prevLabels = {...pResult.lbls};
-      if (converged && pass >= 1) break;
+      return { pr, errs, moved, swings, base, max };
     }
+    // First as before, so that a program that assembled before gives the same
+    // bytes: an error is one byte, and 8 passes, and one more, in which a
+    // program whose eighth pass already gave the right bytes moves no label.
+    // Where that does not settle, or settles with a short jump out of reach
+    // and no other error, with guess and keep: thousands of jumps forward
+    // settle in fewer than ten passes (20,000 each to the next line in 2),
+    // where before 8 were not enough. A program can have two layouts in which
+    // no label moves, one with every jump in reach and one with a short jump
+    // out of it; where keep stops on the second, without it. The third try is
+    // for that alone: an error no size can mend, such as a name typed wrong,
+    // does not send it through 100 passes. The first try that settles with no
+    // error is the one; if none does, the errors of the first that settles,
+    // or else of the second, with what did not settle.
+    let tries = [settle(false, false, 9)], done = t => !t.moved && !t.errs.length;
+    let mendable = t => t.moved || t.errs.every(e => / too far\b/.test(e.msg));
+    if (!done(tries[0]) && mendable(tries[0])) {
+      tries.push(settle(true, true, ASM_MAX_PASSES));
+      if (!done(tries[1]) && mendable(tries[1])) tries.push(settle(true, false, ASM_MAX_PASSES));
+    }
+    let won = tries.find(done) || tries.find(t => !t.moved) || tries[1];
+    let pResult = won.pr, moved = won.moved, swings = won.swings, base = won.base;
+    errs = won.errs;
+    if (moved) {
+      // The first label in the program that moved, not an EQU at the top
+      // whose value follows it.
+      let it = items.find(i => i.label && i.dir !== 'EQU' && base[i.label.toUpperCase()] !== pResult.lbls[i.label.toUpperCase()]);
+      if (it) moved = it.label.toUpperCase();
+      else it = items.find(i => i.label && i.label.toUpperCase() === moved.toUpperCase());
+      errs.push({ln: it ? it.ln : 1, msg: swings
+        ? `The address of ${moved} does not settle: an instruction before it changes size with it from one pass to the next, and it moves back and forth`
+        : `The address of ${moved} still moved after ${won.max} passes: the sizes of the instructions before it did not settle`});
+    }
+
+    // The regions: from a line whose comment is ;@step to one whose comment is
+    // ;@end, both lines in. The marks are comments, so Merlin assembles the
+    // file as before. One may not begin inside another.
+    let regions = [], open = null, wordy = 0;   // wordy: the line of the last ;@step that words made a comment
+    for (let item of items) {
+      // A mark is ;@step or ;@end with a blank, a ; or nothing after it
+      // (;@step-by-step is a comment), and a ; with a blank before or after it
+      // begins a comment after the mark (AX;BX is not one). A program of before
+      // may have such a comment with words after it (;@step by step, ;@end of
+      // setup), so ;@step with words other than changes is an ordinary comment,
+      // and so is ;@end with words where no region is open above it; where one
+      // is, it ends it.
+      let raw = lines[item.ln - 1], m = /^;\s*@(step|end)(?=\s|;|$)(.*)$/i.exec(raw.slice(stripComment(raw).length).trim());
+      let instr = item.type === 'instr', tail = m ? m[2] : '', cut = tail.search(/\s;|;(?=\s|$)/);
+      let rest = (cut >= 0 ? tail.slice(0, cut) : tail).trim(), step = m && m[1].toLowerCase() === 'step';
+      if (m && rest && (step ? !/^changes(?=[\s,]|$)/i.test(rest) : !open)) { if (step && !open) wordy = item.ln; m = null; }
+      if (!m) { if (open && instr) open.instr = true; continue; }
+      if (m[1].toLowerCase() === 'step') {
+        if (open) { errs.push({ln: item.ln, msg: `;@step inside the region that begins at line ${open.first}: regions may not be nested or overlap, so end that one with ;@end first`}); if (instr) open.instr = true; continue; }
+        open = { first: item.ln, changes: null, instr }; wordy = 0;
+        if (rest) { try { open.changes = regionChanges(rest, pResult.lbls); } catch (e) { errs.push({ln: item.ln, msg: `${e.message}`}); } }
+      } else {
+        if (!open) { errs.push({ln: item.ln, msg: ';@end with no ;@step above it' + (wordy ? ` (the comment on line ${wordy} is no ;@step: only changes may follow ;@step)` : '')}); continue; }
+        if (!open.instr && !instr) errs.push({ln: open.first, msg: `The region from line ${open.first} to line ${item.ln} has no instruction`});
+        else regions.push({ first: open.first, last: item.ln, changes: open.changes });
+        open = null;
+      }
+    }
+    if (open) errs.push({ln: open.first, msg: 'This ;@step has no ;@end below it'});
+    errs.sort((a, b) => a.ln - b.ln);
 
     // The symbol table, for the editor: where each name is defined.
     let symbols = new Map(), includeLines = [];
@@ -203,7 +317,7 @@ function assembleSource(src) {
 
     return {ok: errs.length === 0, errors: errs, output: pResult.output, labels: pResult.lbls,
             org: pResult.org, instrLineSet: pResult.instrLineSet, labelNames: asmLabelNames,
-            symbols, includeLines};
+            symbols, includeLines, regions};
   } finally {
     exprFinalPass = savedFinal; asmLabelNames = savedNames;
   }
@@ -242,6 +356,7 @@ function doAssemble() {
   labels = r.labels;
   instrLines = r.instrLineSet;
   asmLines = r.output.filter(x => x.type === 'instr');
+  asmRegions = { lines: asmLines, list: r.regions };
   asmOutput = r.output;
   pLen = asmLines.length;
   progOrg = r.org;

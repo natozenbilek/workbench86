@@ -35,8 +35,14 @@ before' differ from NASM on purpose: there workbench86 keeps what it always read
 (`0100` and `1B` are hex, values wrap at 16 bits, `/` is JavaScript's division),
 so that a program that assembled before gives the same bytes. The suite ends with
 whole programs: labels after `DUP` and `?`, forward references, a label defined
-twice. Before this suite existed the assembler turned many such lines into wrong
-bytes without an error; a new line form gets a row here.
+twice, 1,000 short jumps forward, which take more passes than the 8 the
+assembler stopped at before, 20,000 jumps to the next line, 12,900 `JZ` each
+past a `JMP` to the end, a program with two layouts in which no label moves,
+one of them with a jump out of reach, a typo, which must give its own error
+alone, a program whose eighth pass already gave the right bytes, which must
+keep them, and a label that moves back and forth from one pass to the next,
+which is an error. Before this suite existed the assembler turned many such
+lines into wrong bytes without an error; a new line form gets a row here.
 
 `assemble-source.test.js` checks `assembleSource(src)`
 (`core/assembler/parser.js`), the assembler without the side effects of the
@@ -126,7 +132,8 @@ and no `PTR` must be a word, `INCLUDE` of another name an error, and `TONE`,
 `PUSHA`, `POPA`, `UCRREG1` and `UTIMER1` said one way in the guide, the tooltips
 and PATCALLS.INC (built-in); every conditional jump and every `REP` form it
 names must be one that assembles. Its PA note is checked against the manifest,
-its run buttons against `index.html`, and its shortcut table must be README's,
+its run buttons against `index.html`, and its shortcut table must be the one in
+`docs/manual.md`,
 cell by cell, and the "?" sheet's rows the guide's. The How to use page's folder
 counts must be the manifest's. The tab helpers of `app/main/editor.js`,
 `app/ui/search-replace.js` and the reading of the CSS `tab-size` must take the
@@ -269,65 +276,67 @@ first, else the one most files are in (files in deeper folders count), then NFC,
 then the one that sorts first; each level on its own.
 
 `problems.test.js` checks what the Problems tab under the editor shows
-(`app/editor/problems.js`). It loads `app/editor/analysis.js`, `problems.js` and
-`app/panels/bottom.js` with one direct `eval`, on a page made of plain objects:
-the button at the right of the tabs is one of them, and the test reads its text.
-The drawing, the keys and the terminal beside the tab are checked in a browser.
-A row is one message, "Line n: message", the rows go in the order of the lines
-and the messages of one line keep their order; the tab's label and the name a
-screen reader reads carry the count, and a file that is not checked (the check
-off, not an `.asm` file, too long, not checked yet) has no count and a line that
-says why. On the example programs and four broken copies of each, with a fixed
-seed, the rows must be the lines of the Assemble banner, put in the order of the
-lines, and their count the one the button shows: after a check, while a line
-with an error is being typed (its errors wait, on the button and in the list),
-after the check of the typed text and after a line added at the top, before the
-next check. With Check while typing off, the list must wait for Assemble and
-then show its errors, with a note that says where they come from; their rows
-must move with lines added above, the error of a line changed since must leave,
-an error between two places changed in one step (an Undo, Replace All) must
-stay, a row's message must be hidden when the text changes with no typing, and
-another tab must show none. An `.inc` tab is not checked while typing and lists
-Assemble's errors the same way; the lines updLn marks red are the rows' lines,
-and an Assemble refused in a `.md` tab leaves them. On 400 random edits, the
-lines `liveSame` keeps must be the same texts, in order, as many as the longest
-common part of the two texts. With the check off and every error's line changed
-since, the tab must show no count and the list must say to Assemble again, not
-that there is no error. With the check off, after an edit, the pointer on a red
-number and `F8` must give the last Assemble's messages at their lines now, and
-an Undo back to its text must bring all its rows back. The banner of an Assemble
-must go at the first edit of its file, the check off too, and when another file
-comes to the front, also in a file closed and opened again, but not a message
-that took it since (Go to Definition's); a refused Assemble's (a `.md` tab) must
-go when another file comes to the front, and at its own file's first edit with
-the check off too. The status bar, its tooltip and what a screen reader is told
-must say how many errors and the first, also under an Upload's A02 line, while
-the banner keeps the whole list; one error is told as it is. A screen reader is
-told in one polite live region, which `errorSayTo` picks: the status bar where
-index.html makes it one, `#errorSay` (a status) otherwise. The line is told
-once, emptied when the banner goes (its ×, which gives the editor the focus
-back; the errors gone; an edit; another file, or none, in front) and told again
-at the next Assemble; A02 is told once. This uses `sLog` and the banner's
-helpers of `app/render/core.js`, with the 30 ms timers run by the test. Another
-tab's change far from the cursor must leave the errors of the cursor's line;
-typing on it hides them, also after the check, and when another tab adds a line
-above it, the typed line stays hidden and the error now on its old number shows.
-A change reaches the cursor's line at its ends: a Backspace at its end, its
-first character deleted. The Tab stop must come back to its error when the
-error's row comes back, also after a change too large to follow, and not take a
-line wanted in another tab; a click and the button take a want away. A row
-pressed while another tab changes the text must go to its error's line now, and
-nowhere when that line changed. A rename, an example's copy and a delete must
-carry or drop the rows, the red numbers, the Markdown view and the Tab stop's
-text, and the banner; `fileKeyFollow`, `fileViewsFollow` and `fileKeyForget` are
-taken from `app/files/dirs.js`, `copyOnEdit` from `app/files/save.js`. With no
-file open, Assemble must say to open one and leave the program loaded, Upload
-must say A01 and Reset must reset nothing (`doReset` and `assembleForUpload` are
-stand-ins that answer as the page's do); each message must stay while no file is
-open and go when one comes to the front. `F8` must say "No errors", "Not checked
-while typing" (a file too long, no Assemble) or "No errors marked" (the check
-off, a clean Assemble), and in a file too long it must go to the Assemble's
-errors.
+(`app/editor/problems.js`). It loads `app/editor/analysis.js`, `problems.js`
+and `app/panels/bottom.js` with one direct `eval`, on a page made of plain
+objects: the button at the right of the tabs is one of them, and the test
+reads its text. The drawing, the keys and the terminal beside the tab are
+checked in a browser. A row is one message, "Line n: message", the rows go in
+the order of the lines and the messages of one line keep their order; the
+tab's label and the name a screen reader reads carry the count, and a file
+that is not checked (the check off, not an `.asm` file, too long, not checked
+yet) has no count and a line that says why. On the example programs and four
+broken copies of each, with a fixed seed, the rows must be the lines of the
+Assemble banner, put in the order of the lines, and their count the one the
+button shows: after a check, while a line with an error is being typed (its
+errors wait, on the button and in the list), after the check of the typed text
+and after a line added at the top, before the next check. With Check while
+typing off, the list must wait for Assemble and then show its errors, with a
+note that says where they come from; their rows must move with lines added
+above, the error of a line changed since must leave, an error between two
+places changed in one step (an Undo, Replace All) must stay, a row's message
+must be hidden when the text changes with no typing, and another tab must show
+none. An `.inc` tab is not checked while typing and lists Assemble's errors
+the same way; the lines updLn marks red are the rows' lines, and an Assemble
+refused in a `.md` tab leaves them. On 400 random edits, the lines `liveSame`
+keeps must be the same texts, in order, as many as the longest common part of
+the two texts. With the check off and every error's line changed since, the
+tab must show no count and the list must say to Assemble again, not that there
+is no error. With the check off, after an edit, the pointer on a red number
+and `F8` must give the last Assemble's messages at their lines now, and an
+Undo back to its text must bring all its rows back. The banner of an Assemble
+must go at the first edit of its file, the check off too, and when another
+file comes to the front, also in a file closed and opened again, but not a
+message that took it since (Go to Definition's); a refused Assemble's (a `.md`
+tab) must go when another file comes to the front, and at its own file's first
+edit with the check off too. The status bar, its tooltip and what a screen
+reader is told must say how many errors and the first, also under an Upload's
+A02 line, while the banner keeps the whole list; one error is told as it is. A
+screen reader is told in one polite live region, which `errorSayTo` picks: the
+status bar where index.html makes it one, `#errorSay` (a status) otherwise.
+The line is told once, emptied when the banner goes (its ×, which gives the
+editor the focus back; the errors gone; an edit; another file, or none, in
+front) and told again at the next Assemble; A02 is told once. This uses `sLog`
+and the banner's helpers of `app/render/core.js`, with the 30 ms timers run by
+the test. Another tab's change far from the cursor must leave the errors of
+the cursor's line; typing on it hides them, also after the check, and when
+another tab adds a line above it, the typed line stays hidden and the error
+now on its old number shows. A change reaches the cursor's line at its ends: a
+Backspace at its end, its first character deleted. The Tab stop must come back
+to its error when the error's row comes back, also after a change too large to
+follow, and not take a line wanted in another tab; a click and the button take
+a want away. A row pressed while another tab changes the text must go to its
+error's line now, and nowhere when that line changed. A rename, an example's
+copy and a delete must carry or drop the rows, the red numbers, the Markdown
+view and the Tab stop's text, and the banner; `fileKeyFollow`,
+`fileViewsFollow` and `fileKeyForget` are taken from `app/files/dirs.js`,
+`copyOnEdit` from `app/files/save.js`. With no file open, Assemble must say to
+open one and leave the program loaded, Upload must say A01 and Reset must
+start the program loaded again without an Assemble, or say that none is loaded
+(`doReset`, `resetLoaded` and `assembleForUpload` are stand-ins that answer as
+the page's do); each message must stay while no file is open and go when one
+comes to the front. `F8` must say "No errors", "Not checked while typing" (a
+file too long, no Assemble) or "No errors marked" (the check off, a clean
+Assemble), and in a file too long it must go to the Assemble's errors.
 
 `timing.test.js` checks the 80286 clock count behind the Cycle and Time
 readouts (`core/cpu/timing.js`). First, the instruction length it decodes must
@@ -466,41 +475,155 @@ page. It loads the EXPORT / IMPORT and OPEN LOCAL FILE sections of
 `app/main/editor.js` with one direct `eval`, on a page made of plain objects:
 the dialog's box and message, the note above the editor and the live region
 beside it, My files as a list and a `FileReader` that reads at once, or fails
-for a file the browser cannot read. It loads Step (`app/main/sim.js`), `F9`
-(`bpToggleHere`) and "Open file here…" (`app/files/dirs.js`) the same way, one
-function each. The two readers are checked line by line. In Intel HEX: a wrong
-checksum or length ("1 byte" for one), an end record with data or left out,
-another record type, extended and start address records of the wrong length,
-offsets in segment 0080 and a record past FFFF, 02 and 04 records other than 0
-that make every address a place in memory (an offset under a 02 that wraps,
-one under a 04 that does not and one that goes on past a 64 KB line, a file
-that mixes 0 and 1), start addresses of both kinds and two that differ, and
-which form a text is. In Export's form: the `; start` line in any case, after
-`;` or `//` and with a comment after it; comments that begin with the word,
-with a word or a count after it; the 28 start lines of another form that are
-refused; the lines refused (a wrong byte, an address of another form, a
-mistyped one or none before bytes, no colon or another mark in its place,
-bytes alone, a row past FFFF); prose that is skipped; and invisible characters
-read as spaces. Then what an Import loads and counts, that it stops a Run and
-leaves the timer as Reset does, where it starts (0100 when a byte is there,
-also with a row below it, and not at a row with no bytes), the note for one
-byte and for more, scrolled into view, the status bar with the start first,
-the second live region, emptied and then filled a moment later, a Step that
-reaches `HLT`, `F9` over an imported program, and the note after an Assemble
-over it, of a program, of data alone, of none and one that fails; then
-`index.html`'s two close buttons, the second live region and the landmarks.
-Export's text and its heading: PA01, rows from a multiple of 8, a `DW`'s two
-bytes, data alone and nothing, and the start after two Steps; the assembler's
-refusal of a line or an `ORG` past FFFF and of more than 64 KB of data, and a
-program that ends at FFFF; and Export and Import again on every example
-program, which must give Assemble's memory and start and the same text. Last,
-a `.bin` and a `.hex` from Browse and from Open, with an invisible mark after
-the name too, files that cannot be read, "Open file here…", whose chooser does
-not offer them and which refuses them, and an `.asm` and a `.txt`, which go to
-My files as before. Each of 155 changes made to the code it checks, to test
-the suite (a checksum not checked, Open's `.hex` in one case only, a start
-line of another form taken as a comment, and 152 more), fails at least one of
-its checks; two more cannot change what the code does.
+for a file the browser cannot read. It loads Step and Reset with no file open
+(`app/main/sim.js`), `F9` (`bpToggleHere`) and "Open file here…"
+(`app/files/dirs.js`) the same way, one function each. The two readers are
+checked line by line. In Intel HEX: a wrong checksum or length ("1 byte" for
+one), an end record with data or left out, another record type, extended and
+start address records of the wrong length, offsets in segment 0080 and a
+record past FFFF, 02 and 04 records other than 0 that make every address a
+place in memory (an offset under a 02 that wraps, one under a 04 that does not
+and one that goes on past a 64 KB line, a file that mixes 0 and 1), start
+addresses of both kinds and two that differ, and which form a text is. In
+Export's form: the `; start` line in any case, after `;` or `//` and with a
+comment after it, with fewer than four digits and given twice; comments that
+begin with the word, with a word, letters alone (four hex letters are a start,
+as Export writes one) or a count after it, also with a colon as a label has;
+the 66 start lines of another form that are refused, after a mark, an arrow, a
+dash or a word such as `addr`, `at address` or `IP=`, in full-width digits
+too; the lines refused (a wrong byte, an address of another form, a mistyped
+one or none before bytes, no colon or another mark in its place, 14 rows with
+no colon and one more slip such as a one-digit address or O typed in a byte,
+bytes alone, a row past FFFF); prose that is skipped, and 31 lines of prose,
+assembly and a table of 7-segment codes that are not rows with a slip; and
+invisible characters, a soft hyphen and the bidi marks too, read as spaces.
+Then what an Import loads and counts, that it stops a Run and leaves the timer
+as Reset does, where it starts (0100 when a byte is there, also with a row
+below it, and not at a row with no bytes), the note for one byte and for more,
+scrolled into view, the status bar with the start first, the second live
+region, emptied and then filled a moment later and emptied again some seconds
+after, also for two Imports in a row, a Step that reaches `HLT`, Reset with no
+file open, which puts an assembled or an imported program back as it was
+loaded and does nothing where none was, `F9` over an imported program, and the
+note after an Assemble over it, of a program, of data alone, of none and one
+that fails; then the names of `index.html`'s three close buttons, the second
+live region and the landmarks, and the import note's ×, which empties the live
+region and gives the focus back to the editor, or with no editor shown to the
+first button above a Markdown page or the welcome screen's. Export's text and
+its heading: PA01, rows from a multiple of 8, a `DW`'s two bytes, data alone
+and nothing, and the start after two Steps; the assembler's refusal of a line
+or an `ORG` past FFFF and of more than 64 KB of data, and a program that ends
+at FFFF; and Export and Import again on every example program, which must give
+Assemble's memory and start and the same text. Last, a `.bin` and a `.hex`
+from Browse and from Open, with an invisible mark after the name too, files
+that cannot be read, "Open file here…", whose chooser does not offer them and
+which refuses them, and an `.asm` and a `.txt`, which go to My files as
+before. Each of 232 changes made to the code it checks, to test the suite (a
+checksum not checked, Open's `.hex` in one case only, a start line of another
+form taken as a comment, a row with one slip skipped, and 228 more), fails at
+least one of its checks; three more cannot change what the code does.
+
+`steps.test.js` checks the steps of the history: `app/main/calls.js`,
+`app/main/loops.js`, `app/main/regions.js`, `app/main/sim.js` and
+`app/panels/neteffect.js`, each read whole with one direct `eval` (their
+top-level `let` and `const` names made `var`, so that one file's names reach
+the next, as on the page), with a Run driven by hand (`setInterval` keeps its
+callback and the suite calls it).
+
+The card first. After a Step, Current instruction must name every register
+that changed, SI and ES too, and each flag on its own; `REP STOSB` must be one
+place of 100 bytes, a `PUSH` a word on the stack, and a byte of data its old
+and new value. After a Run: how many instructions, the bytes a `CALL` and a
+`PUSH` left below SP counted apart, a byte put back not shown, ports written
+and read with a count and the last value, and places past four counted. After
+Back and Fwd the card must say what the step said, its port too.
+
+Interrupts. A Step with an interrupt due must take only the interrupt, and the
+next one the handler's first instruction, with the instruction and clock
+counts `execOne()` gives taking both at once. A breakpoint on the handler's
+first line must stop a Run that enters it by an interrupt, and Run must go on
+from it with the breakpoint still there. A Run must count the interrupts it
+took.
+
+Step over and Step out. Step over must be a Step on an instruction that calls
+nothing, and run a `CALL` to its `RET` as one step that one Back undoes; Step
+out must run to the line after the `CALL`, and say so where none is open. A
+breakpoint inside stops them, a `CALL` that calls itself ends when the first
+one returns, an interrupt due runs its handler to `IRET`, and one taken inside
+stays inside. `HLT` stops them as it stops a Run, and so does an opcode this
+CPU lacks. A Step pressed while a Step over runs must do nothing.
+
+A return that goes wrong. A `PUSH` without its `POP`, before a `RET`, an
+`IRET` or a `RET n`, a return address taken off with a `POP` or changed on the
+stack, and a new `SS` each stop them with their message; so do a handler ended
+with `RET` and a procedure with `IRET`, each saying which it needs. One
+instruction that closes the `CALL` stepped over and the one outside must be
+told about its own. A `CALL` that never returns stops at the limit and names
+the port it reads.
+
+The open `CALL`s. Back and Fwd take them with the step. A `CALL` from SP 0000
+must open one at FFFE, and one nested below 0000 close none. A `CALL` used as
+a jump keeps at most 1,000 open, the oldest dropped and counted, and Step over
+must still run its `CALL` then.
+
+Loops. `app/main/loops.js` must find them from the jumps back before a step,
+the innermost one around IP first, with the lines on the way round: not a
+procedure the loop calls, though it lies between the loop's lines, but code
+elsewhere the loop jumps to and comes back from; and no loop where the program
+does not come round, as a jump back to an error routine that ends with `HLT`,
+or ORG blocks out of order; an inner loop the program enters at its test has
+its own lines, not the outer loop's, and 8,000 loops in 24,000 instructions
+are found at once. Next iteration must run a one-line `LOOP` once and
+say so, an outer loop once round to its first line with the delay inside it
+run whole, and a loop round through code elsewhere. To the loop's end must run
+the `LOOP` till `CX` is 0, say at once that a loop has no way out, and stop at
+the limit in a loop that never takes its way out, naming the port a loop that
+waits for an input reads. A `CALL` in the loop runs whole and is a way out,
+as what it calls may end the program; a loop left for a `RET` ends at the
+`RET`. Where no loop is, and in an imported program, Next
+iteration must say why.
+
+Back out must go back to before the innermost `CALL`, then the next, with Fwd
+bringing each step again; undo a whole Run the `CALL` was in; name the outer
+`CALL` when a Step over went into the inner one from before it, and the line
+a Run began on when it began in another procedure, also when that one
+returned before the Run went past the 1,000 open `CALL`s kept, when the
+Run's first `CALL` is older than those 1,000, and when the Run went through a
+`CALL` that returned before the one it names, but not after a `CALL` that
+calls itself past them; and, for a `CALL` older
+than the 500 steps Back keeps, go to the oldest and say so.
+
+Regions. The marks: one region begun inside another, an `;@end` with no
+`;@step`, a `;@step` with no `;@end`, a region with no instruction, and what
+may follow the marks each give their error. `;@end` with other words after it
+ends an open region and is an ordinary comment elsewhere, `;@step` with words
+other than `changes` and `;@step-by-step` are ordinary comments, and after
+`changes` a `;` with a blank beside it begins one (`AX;BX` is an error). The lines and the list of `changes` must be read, marks
+on lines with code too. Step, and Step over, at a region the program has come
+to must run it as one step; after a Run stopped at a breakpoint on its first
+line, and with a breakpoint there and no Run, Step must go in one instruction
+at a time to its end, and Back and Fwd must keep that, also Back to before the
+region. A routine marked as a region must come after Step into its `CALL` and
+run to its `RET`, with no SP to list; Step over its `CALL` stays a Step over.
+An interrupt handler marked must run to its `IRET`, which puts FLAGS back; an
+interrupt due when the program comes to a region is taken first. A region that
+never ends stops at the limit. What `changes` lists against what the region
+changed: what PUSHA, PUSHF, POPF and POPA put back is no change, a byte or
+FLAGS not listed is named, the other half of a register half listed, the whole
+of one not listed, and places past four counted. Not named: what an interrupt
+handler writes during the step, also past the 1,000 open `CALL`s kept, room
+made for locals with `SUB SP` and a number, also after a prefix, and a place listed by ES that the region loaded
+and put back. Named: data written below an SP moved down with `MOV` and back,
+and after an `ADD SP` that wraps past FFFF to 0000.
+A region that ends the program in its own lines says what it changed after
+`HALT`; one that ends it in a procedure it calls says `HALT` alone.
+
+The keys. The keys' block of the page's keydown listener is run with made-up
+events: `F10`, `F11` and `Shift+F11`, by `code` too as Safari sends them, must
+call their step; `Shift+F10`, `Ctrl` and `Alt` must be left alone; and behind
+each dialog, the palette and another menu the key must do nothing, but not
+behind the menu beside Step, which it closes. The palette's commands and the
+menu beside Step must call each step.
 
 To get the bytes for a new row, assemble the line with NASM, writing the NASM
 form of it (`byte [bx]` for `BYTE PTR [BX]`, `[es:bx]` for `ES:[BX]`):
@@ -534,12 +657,18 @@ file, which makes a suite silently print a number and pass.
 
 ## Scope
 
-This is not a browser test suite. It covers `core/`, which is the assembler, the
-CPU, the I/O model and the interrupt logic, and the Markdown reader; the
-transpiler under `core/transpiler/` is loaded only by `editor.test.js`, for the
-lines it leaves out. Of `app/`, only the Markdown reader, the paths of My files'
-folders, Export, Import and Open (sections of `app/main/editor.js`,
-`import.test.js`), the three files `patcalls.test.js` loads, the three behind
+This is not a browser test suite. It covers `core/`, which is the assembler,
+the CPU, the I/O model and the interrupt logic, and the Markdown reader; the
+transpiler under `core/transpiler/` is loaded only by `editor.test.js`, for
+the lines it leaves out. Of `app/`, only the Markdown reader, the paths of My
+files' folders, Export, Import and Open (sections of `app/main/editor.js`,
+`import.test.js`, with Step and Reset with no file open (`app/main/sim.js`),
+Open file here (`app/files/dirs.js`) and the name and size checks of My files
+(`nameClean` in `app/files/core.js`, `FD_MAX_SIZE` in `app/files/folder.js`)),
+Step, Run, Back, Fwd, Step over, Step out, Back out, Next iteration, To the
+loop's end and the regions of `;@step` with the net effect card
+(`app/main/sim.js`, `app/main/calls.js`, `app/main/loops.js`,
+`app/main/regions.js` and `app/panels/neteffect.js`, `steps.test.js`), the three files `patcalls.test.js` loads, the three behind
 the rows and the count of the Problems tab (`app/editor/problems.js`,
 `analysis.js` and `app/panels/bottom.js`, without their drawing, with four
 functions of `app/files/dirs.js` and `save.js` and `sLog` and the banner's

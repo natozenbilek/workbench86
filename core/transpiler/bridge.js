@@ -1,6 +1,4 @@
-// ============================================================
-// workbench86 Transpiler Bridge: UI integration for transpiler
-// ============================================================
+// Transpiler Bridge: UI integration for transpiler
 
 function compileIfC() {
   if (!isHighLevelFile()) return false;
