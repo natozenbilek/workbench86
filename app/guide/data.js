@@ -116,7 +116,7 @@ instructions: `<h3>Instruction Set</h3>
 <tr><td><code>POP dst</code></td><td>dst &larr; [SS:SP]; SP+=2</td></tr>
 <tr><td><code>PUSHA / POPA</code></td><td>PUSHA pushes AX, CX, DX, BX, SP, BP, SI, DI; POPA pops them in reverse and skips SP (80186)</td></tr>
 <tr><td><code>PUSHF / POPF</code></td><td>Push / pop FLAGS register</td></tr>
-<tr><td><code>XCHG a, b</code></td><td>Swap two registers (no memory operand here)</td></tr>
+<tr><td><code>XCHG a, b</code></td><td>Swap two registers, or a register and memory</td></tr>
 <tr><td><code>LEA reg, [mem]</code></td><td>Load effective address (offset only)</td></tr>
 <tr><td><code>IN AL/AX, port</code></td><td>Read a byte from the port (imm8, or DX: only DL counts) into AL. <code>IN AX,port</code> sets AH to 00H</td></tr>
 <tr><td><code>OUT port, AL/AX</code></td><td>Write AL to the port (imm8, or DX: only DL counts). With AX only AL is written. A value goes through AL: <code>MOV AL,01H</code>, then <code>OUT UIRQEN,AL</code></td></tr>

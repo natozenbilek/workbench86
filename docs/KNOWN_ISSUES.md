@@ -244,8 +244,7 @@ The assembler rejects these with an error:
 - Indirect `JMP` and `CALL` through a register or memory (`JMP BX`,
   `CALL [BX]`), which fail with `Unknown label`. The CPU model executes those
   opcodes (`FF /2` and `FF /4`); only the assembler lacks them.
-- `JMP SHORT label`, a jump to an expression such as `JMP L1+2`, and `XCHG` with
-  a memory operand.
+- `JMP SHORT label`, and a jump to an expression such as `JMP L1+2`.
 - `TEST` between a register and memory (`TEST AL,[BX]`). `TEST` with a constant
   works on memory.
 - The aliases `XLATB`, `JPE` and `JPO` (`XLAT`, `JP` and `JNP` work).

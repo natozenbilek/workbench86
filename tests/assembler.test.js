@@ -296,7 +296,11 @@ var LINES = [
   ['MOV [SI],AX', '89 04'],
   ['XCHG AL,AH', '86 c4'],
   ['XCHG AX,BX', '93'],
+  ['XCHG BX,AX', '93'], ['XCHG AX,AX', '90'], ['XCHG CX,DX', '87 ca'],
   ['XCHG AX,BL', null],
+  ['XCHG AL,[BX]', '86 07'], ['XCHG [BX],AL', '86 07'], ['XCHG DX,[SI+5]', '87 54 05'],
+  ['XCHG AX,[200H]', '87 06 00 02'], ['XCHG ES:[DI],CH', '26 86 2d'], ['XCHG BYTE PTR [BP+2],BL', '86 5e 02'],
+  ['XCHG AL,WORD PTR [BX]', null], ['XCHG [BX],[SI]', null], ['XCHG AL,5', null], ['XCHG AX,DS', null],
   ['TEST AL,BL', '84 d8'],
   ['TEST AL,0FH', 'a8 0f'],
   ['CMP AL,[SI]', '3a 04'],
@@ -420,6 +424,8 @@ check('LOCK puts F0 before the instruction, its segment override and REP include
   ['f0 fe 06 00 02', 'f0 00 06 00 02', 'f0 26 01 07', 'f0 f3 a4', 'f0 43', 'f0 f7 14']);
 check('$ after LOCK is the address of the line, and the lines after it come in their place',
   [lineOf('LOCK MOV WORD PTR [200H],$'), assembleSource('ORG 100H\nLOCK INC BX\nL2: JMP L2').labels.L2], ['f0 c7 06 00 02 00 01', 0x102]);
+check('LOCK XCHG with memory, the way a program takes a semaphore (before: "XCHG: unsupported")', lineOf('LOCK XCHG AL,[200H]'), 'f0 86 06 00 02');
+check('XCHG with a bare label says to write it in brackets', lineOf('XCHG AL,SEM\nSEM DB 0'), 'XCHG swaps with a register or memory: SEM is an address, so write [SEM]');
 check('LOCK alone, twice, before a jump or a call, or before a word that is no instruction is an error',
   ['LOCK', 'LOCK LOCK INC BX', 'LOCK JMP L1', 'LOCK CALL L1', 'LOCK JNZ L1', 'LOCK LOOP L1', 'LOCK FOO'].map(lineOf),
   ['LOCK goes before an instruction, on the same line', 'LOCK goes before an instruction, on the same line', 'LOCK does not go before JMP', 'LOCK does not go before CALL', 'LOCK does not go before JNZ', 'LOCK does not go before LOOP', 'Unknown instruction: FOO']);

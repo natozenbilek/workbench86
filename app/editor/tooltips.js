@@ -2,7 +2,7 @@
 
 const INSTR_TOOLTIPS = {
   MOV:'Copy source to destination. MOV dst, src',
-  XCHG:'Exchange two registers. XCHG reg, reg (no memory operand here)',
+  XCHG:'Exchange two registers, or a register and memory. XCHG AL,[BX]',
   PUSH:'Push value onto stack (SP-=2). PUSH src',
   POP:'Pop value from stack (SP+=2). POP dst',
   PUSHF:'Push FLAGS register onto stack',

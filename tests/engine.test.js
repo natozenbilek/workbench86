@@ -385,8 +385,10 @@ function afterLine(l) {
   assemble('ORG 100H\nMOV BX,300H\nMOV WORD PTR [BX],0FFFFH\nMOV SI,300H\nMOV DI,310H\nMOV CX,3\nCLD\n' + l + '\nHLT'); step(7);
   return [AX, BX, CX, SI, DI, FLAGS, rw(pa(DS, 0x300)), rw(pa(DS, 0x310)), clk286, halt, curInstr];
 }
-var LOCKED = ['INC BYTE PTR [BX]', 'ADD ES:[BX],BX', 'NOT WORD PTR [300H]', 'REP MOVSB', 'INC BX'];
+var LOCKED = ['XCHG AL,[BX]', 'INC BYTE PTR [BX]', 'ADD ES:[BX],BX', 'NOT WORD PTR [300H]', 'REP MOVSB', 'INC BX'];
 check('LOCK before an instruction changes nothing it does', LOCKED.map(function (l) { return afterLine('LOCK ' + l); }), LOCKED.map(afterLine));
+assemble('MOV AX,1234H\nMOV WORD PTR [300H],5678H\nXCHG AH,[300H]\nXCHG [300H],AX\nHLT'); step(20);
+check('XCHG with memory swaps a byte, then a word', [AX, rw(pa(DS, 0x300))], [0x5612, 0x7834]);
 // Four segments with a byte of their own at 300H: each override, with LOCK or
 // REPNE before it too, reads its own, and LOCK alone reads DS.
 function readBy(prefix) {

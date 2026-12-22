@@ -553,7 +553,7 @@ The simulator models what each instruction does, not the hardware that does it. 
 
 Implemented:
 
-- Data movement: `MOV`, `XCHG` between registers, `PUSH`, `POP`, `PUSHA`, `POPA`, `PUSHF`, `POPF`, `LEA`, `IN`, `OUT`, `XLAT`, `CBW`, `CWD`, `LAHF`, `SAHF`, and `PUSH` and `POP` of the segment registers. `PUSHA` and `POPA` are 80186 additions, which the board's 80286 runs.
+- Data movement: `MOV`, `XCHG` between registers or with memory, `PUSH`, `POP`, `PUSHA`, `POPA`, `PUSHF`, `POPF`, `LEA`, `IN`, `OUT`, `XLAT`, `CBW`, `CWD`, `LAHF`, `SAHF`, and `PUSH` and `POP` of the segment registers. `PUSHA` and `POPA` are 80186 additions, which the board's 80286 runs.
 - Arithmetic: `ADD`, `SUB`, `ADC`, `SBB`, `INC`, `DEC`, `NEG`, `CMP`, `MUL`, `IMUL` with one operand and with a constant (`IMUL BX,CX,10`, an 80186 form), `DIV`, `IDIV`, and the BCD and ASCII adjust instructions `DAA`, `DAS`, `AAA`, `AAS`, `AAM`, `AAD`.
 - Logic, shifts and rotates: `AND`, `OR`, `XOR`, `NOT`, `TEST`, `SHL`, `SAL`, `SHR`, `SAR`, `ROL`, `ROR`, `RCL`, `RCR`, with a count of 1, `CL` or a number (a number other than 1 is the 80186 form). Like the 80286, the simulator uses the low 5 bits of the count.
 - String operations: `MOVSB`, `MOVSW`, `STOSB`, `STOSW`, `LODSB`, `LODSW`, `CMPSB`, `CMPSW`, `SCASB` and `SCASW`, with the repeat prefixes. The forms with operands, such as `MOVS BYTE PTR [DI],[SI]`, are not accepted.
@@ -565,7 +565,7 @@ Implemented:
 Not implemented:
 
 - Far `CALL`, far `JMP` and far `RET`.
-- Indirect `JMP` and `CALL` through a register or memory, `JMP SHORT`, and `XCHG` with a memory operand. The CPU model executes indirect `JMP` and `CALL`, but the assembler rejects them.
+- Indirect `JMP` and `CALL` through a register or memory, and `JMP SHORT`. The CPU model executes indirect `JMP` and `CALL`, but the assembler rejects them.
 - `LDS`, `LES`, `INTO`, `WAIT`, `ESC`, and the aliases `XLATB`, `JPE` and `JPO` (`XLAT`, `JP` and `JNP` work).
 - The 80186 and 80286 additions other than `PUSHA`, `POPA`, the shifts by a number and `IMUL` with a constant, such as `ENTER`, `LEAVE`, `BOUND` and `PUSH` with an immediate. `IMUL BX,CX` without a constant, which is an 80386 instruction.
 - Protected mode.
@@ -997,7 +997,7 @@ There are sixteen suites:
    - Back out, also past the 500 steps Back keeps and the 1,000 open CALLs kept, from a `CALL` that a Step over went into, after a Run that began in another procedure, also one that returned before the Run went past those 1,000, and after a Run that went through a `CALL` that returned;
    - the regions: their marks, the words after them and the errors, Step at a region and in one after a breakpoint, one on its first line too, Back and Fwd in a region, a routine and an interrupt handler marked, an interrupt due at a region, the limit, and what `changes` lists against what the region changed, also with an interrupt taken in it, past the 1,000 open CALLs kept too, locals below SP, also with a prefix, but not data below an SP moved with `MOV` or after an `ADD SP` that wraps past FFFF, ES loaded and put back, and a `HALT` in the region or in a procedure it calls.
 
-They run 321, 104, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 217, 112, 95 and 101 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
+They run 336, 105, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 217, 112, 95 and 101 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
 
 Of the code under `app/`, the tests cover only these parts:
 

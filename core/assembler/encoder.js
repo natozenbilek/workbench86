@@ -269,13 +269,20 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
   }
 
   if (mn === 'XCHG') {
-    let r1=parseReg16(operands[0]), r2=parseReg16(operands[1]);
-    if(r1===0&&r2!==-1)return{bytes:[0x90+r2]};
-    if(r2===0&&r1!==-1)return{bytes:[0x90+r1]};
-    if(r1!==-1&&r2!==-1)return{bytes:[0x87,0xC0|(r1<<3)|r2]};
-    let r8a=parseReg8(operands[0]),r8b=parseReg8(operands[1]);
-    if(r8a!==-1&&r8b!==-1)return{bytes:[0x86,0xC0|(r8a<<3)|r8b]};
-    return{err:'XCHG: unsupported'};
+    let a = parseOperand(operands[0], defs, lbls, addr), b = parseOperand(operands[1], defs, lbls, addr);
+    let isReg = o => o && (o.type === 'reg16' || o.type === 'reg8'), isMem = o => o && o.type === 'mem';
+    let bad = !isReg(a) && !isMem(a) ? 0 : !isReg(b) && !isMem(b) ? 1 : -1;
+    if (bad >= 0) {
+      let t = (operands[bad] || '').trim();
+      if (asmLabelNames.has(t.toUpperCase())) return {err: `XCHG swaps with a register or memory: ${t} is an address, so write [${t}]`};
+      return {err: 'XCHG takes two registers, or a register and memory'};
+    }
+    if (isMem(a) && isMem(b)) return {err: 'XCHG cannot swap memory with memory: one of the two must be a register'};
+    checkSizes('XCHG', a, b);
+    // AX with a word register has a form of one byte.
+    if (a.type === 'reg16' && b.type === 'reg16' && (a.reg === 0 || b.reg === 0)) return {bytes: [0x90 + (a.reg || b.reg)]};
+    let [reg, rm] = isReg(a) ? [a, b] : [b, a];   // the order does not matter to a swap
+    return {bytes: [...segPrefixBytes(rm), reg.type === 'reg16' ? 0x87 : 0x86, ...encodeModRM(reg.reg, rm)]};
   }
 
   return {err: `Unknown instruction: ${mn}`};
