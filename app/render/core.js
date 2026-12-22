@@ -181,7 +181,7 @@ document.addEventListener('keydown', function(e) {
   let c = keyQueueCode(e);
   if (c < 0) return;
   e.preventDefault();
-  keyQueue.push(c);
+  keyQueueAdd(c);
   if (typeof renderKeyQueue === 'function') renderKeyQueue();
 });
 function renderTime286() {

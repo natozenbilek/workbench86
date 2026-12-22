@@ -32,6 +32,7 @@ function doStep() {
   // can be rolled back exactly. Dropping the oldest snapshot when the history is
   // full only shortens how far back we can go; each snapshot carries the journal
   // for its own step, so the remaining chain stays complete.
+  keysAfterStep = 0;   // the keys waiting are part of the state before this step (core/io/state.js)
   stepPast.push(captureSnap());
   if (stepPast.length > 500) stepPast.shift();
   stepFuture = [];
@@ -341,6 +342,7 @@ function startRun(resume, fold) {
       }
       if (runSnap) {
         runSnap = false;
+        keysAfterStep = 0;   // as in doStep
         let s = captureSnap();
         if (s.net) s.net.kind = fold286 ? fold286.kind : 'run';
         stepPast.push(s);
@@ -397,7 +399,7 @@ function piezoBack() {
 // Reset's first half: no Run, sound, key or timer goes on.
 function resetStop() {
   stopRun(); hushPiezo();   // a successful Assemble ends a wait (the wrapper above); a failed one keeps it, as a Pause
-  keyQueue = [];
+  keyQueueClear();
   if (typeof renderKeyQueue === 'function') renderKeyQueue();   // Assemble may fail and skip renderAll
   timerValue = 0; timerReload = 0; timerCount = 0; timerEnabled = 0;
   irqPending = 0;

@@ -72,7 +72,14 @@ let irqPending=0, irqMask=0xFF;
 // - ? while a program runs; with none running it opens the shortcut list
 //   (app/main/editor.js), which takes its keypress away.
 // Enter also fires keypress, with e.key "Enter"; it is queued by keydown alone.
-let keyQueue = [];
+// Back and Fwd put the queue back as it was (captureSnap, core/cpu/core.js). Its
+// last keysAfterStep keys were pressed while no program ran, after the last step
+// of the history: Back and Fwd leave them in the queue, so a key pressed because
+// GETIN found none is there when the step is taken again. A new step takes them
+// into its state (app/main/sim.js).
+let keyQueue = [], keysAfterStep = 0;
+function keyQueueAdd(c) { keyQueue.push(c); if (!running) keysAfterStep++; }
+function keyQueueClear() { keyQueue = []; keysAfterStep = 0; }
 function keyQueueSkips() {
   let a = document.activeElement;
   if (a && (a.id === 'ed' || a.id === 'spd' || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return true;
@@ -86,10 +93,10 @@ function keyQueueCode(e) {
 }
 document.addEventListener('keypress', function(e) {
   let c = keyQueueCode(e);
-  if (c >= 0 && e.key !== 'Enter') keyQueue.push(c);
+  if (c >= 0 && e.key !== 'Enter') keyQueueAdd(c);
 });
 document.addEventListener('keydown', function(e) {
-  if (e.key === 'Enter' && keyQueueCode(e) >= 0) keyQueue.push(0x0D);
+  if (e.key === 'Enter' && keyQueueCode(e) >= 0) keyQueueAdd(0x0D);
 });
 
 // Audio context for piezo

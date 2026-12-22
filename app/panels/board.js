@@ -84,7 +84,7 @@ function initBoardCards() {
   grid.addEventListener('click', function(e) {
     let btn = e.target.closest('.kp-key');
     if (!btn) return;
-    keyQueue.push(btn.dataset.key.charCodeAt(0));
+    keyQueueAdd(btn.dataset.key.charCodeAt(0));
     renderKeyQueue();
   });
   // Enter or Space on a key reached with Tab presses that key. The document
@@ -101,7 +101,7 @@ function initBoardCards() {
     clear.addEventListener('mousedown', function(e) { e.preventDefault(); });
     clear.addEventListener('keydown', function(e) { if (plainKey(e)) e.stopPropagation(); });
     clear.addEventListener('keypress', function(e) { if (plainKey(e)) e.stopPropagation(); });
-    clear.addEventListener('click', function() { keyQueue.length = 0; renderKeyQueue(); });
+    clear.addEventListener('click', function() { keyQueueClear(); renderKeyQueue(); });
   }
 }
 

@@ -634,4 +634,73 @@ check('Next iteration and To the loop\'s end: the palette, the menu beside Step,
   [true, true, true, true, true]);
 check('Back out: the palette and the menu beside Step', [/label: 'Back Out of the Call', +key: '', +run: \(\) => doBackOut\(\)/.test(PAL), /id="backOutBtn" onclick="stepMenuDo\(doBackOut, event\)"/.test(PAGE)], [true, true]);
 
+// Back and Fwd give the whole state, compared byte for byte: the memory, the
+// ports and every variable a step can change, the interrupt mask (42H), the
+// clock select (80H), the keyboard queue and the I/O log among them.
+var STATE = ['AX', 'BX', 'CX', 'DX', 'SI', 'DI', 'SP', 'BP', 'CS', 'DS', 'SS', 'ES', 'IP', 'FLAGS',
+  'halt', 'cy', 'ic', 'clk286', 'waitMs286', 'patDisplay', 'patDisplayBuf', 'ioLog', 'motorAngle', 'motorDacVal',
+  'piezoOn', 'piezoFreq', 'potValue', 'objectNear', 'opticalBlocked', 'diskPulses', 'diskPhase',
+  'adcBusy', 'adcValue', 'adcConvCount', 'timerValue', 'timerReload', 'timerClockSel', 'timerEnabled',
+  'timerCount', 'irqPending', 'irqMask', 'keyQueue', 'curInstr', 'curDesc', 'lastDiff', 'calls286'];
+function stateNow() {
+  var s = { mem: mem.slice(), ioPorts: ioPorts.slice() };
+  STATE.forEach(function (n) { s[n] = JSON.stringify(eval(n)); });
+  return s;
+}
+function stateDiff(a) {
+  var b = stateNow(), d = [];
+  for (var n in a) {
+    var same = a[n] === b[n];
+    if (typeof a[n] !== 'string') { same = true; for (var i = 0; i < a[n].length; i++) if (a[n][i] !== b[n][i]) { same = false; break; } }
+    if (!same) d.push(n);
+  }
+  return d;
+}
+// n Steps, then Back, Fwd, Back and Step again over them; what differs, by direction.
+function thereAndBack(n) {
+  var at = [stateNow()], bad = [], k;
+  function cmp(dir) { stateDiff(at[k]).forEach(function (v) { if (bad.indexOf(dir + ' ' + v) < 0) bad.push(dir + ' ' + v); }); }
+  for (k = 1; k <= n; k++) { doStep(); at.push(stateNow()); }
+  for (k = n - 1; k >= 0; k--) { doStepBack(); cmp('back'); }
+  for (k = 1; k <= n; k++) { doStepForward(); cmp('fwd'); }
+  for (k = n - 1; k >= 0; k--) doStepBack();
+  for (k = 1; k <= n; k++) { doStep(); cmp('again'); }
+  return bad;
+}
+function typeKeys(s) { s.split('').forEach(function (c) { fireDocEvent('keypress', { key: c }); }); }
+
+// 250 OUTs first, so the log is full (200) and each step drops its oldest line.
+load('ORG 100H\nMOV CX,250\nFILL: OUT 90H,AL\nLOOP FILL\n' +
+  'MOV AL,0\nOUT 42H,AL\nMOV AL,5AH\nOUT 42H,AL\nMOV AL,13H\nOUT 80H,AL\nMOV AL,24H\nOUT 80H,AL\n' +
+  'MOV AH,GETIN\nINT 28H\nMOV [300H],AL\nMOV AH,GETIN\nINT 28H\nMOV [301H],AL\nMOV AH,GETIN\nINT 28H\nMOV [302H],AL\nHLT');
+for (var k = 0; k < 501; k++) stepOne286();
+keyQueueClear(); typeKeys('AB');
+var logFull = ioLog.length, wrong = thereAndBack(18);
+check('Back, Fwd and the steps taken again over OUT 42H, OUT 80H and GETIN: the whole state, byte for byte (before: the mask, the clock select, the queue and all but 50 lines of the log stayed)',
+  [logFull, wrong, halt, irqMask, timerClockSel, [0x300, 0x301, 0x302].map(function (a) { return rb(pa(0x80, a)); })],
+  [200, [], true, 0x5A, 0x24, [0x41, 0x42, 0xFF]]);
+
+// A Run is one step: the keys pressed during it go with it, the one waiting before it comes back.
+load('ORG 100H\nWAIT1: MOV AH,GETIN\nINT 28H\nCMP AL,\'S\'\nJNE WAIT1\nHLT');
+keyQueueClear(); typeKeys('w');
+var beforeRun = stateNow();
+startRun(); __tick(); typeKeys('xSy'); tick();
+var ranTo = [halt, keyQueue.slice()], afterRun = stateNow();
+doStepBack(); var runBack = stateDiff(beforeRun);
+doStepForward();
+check('keys pressed during a Run: Back takes them away with it and gives back the one pressed before it, Fwd brings the state after it', [ranTo, runBack, stateDiff(afterRun)], [[true, [0x79]], [], []]);
+
+// GETIN found no key, so press one, go Back and Step again: the key is read.
+load('ORG 100H\nMOV AH,GETIN\nINT 28H\nMOV AH,GETIN\nINT 28H\nHLT');
+keyQueueClear(); doStep(); doStep();
+var none = AX & 0xFF;
+typeKeys('K'); doStepBack();
+var kept = keyQueue.slice(); typeKeys('L');
+doStepForward(); var fwdKeys = keyQueue.slice();
+doStepBack(); doStepBack(); var backKeys = keyQueue.slice();
+doStep(); doStep();
+var read = AX & 0xFF; doStepBack();
+check('a key pressed after the step that Back undoes stays in the queue, for the step taken again', [none, kept, fwdKeys, backKeys, read, keyQueue],
+  [0xFF, [0x4B], [0x4B, 0x4C], [0x4B, 0x4C], 0x4B, [0x4B, 0x4C]]);
+
 report('steps');

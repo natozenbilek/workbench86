@@ -172,10 +172,11 @@ function captureSnap() {
     AX,BX,CX,DX,SI,DI,SP,BP,CS,DS,SS,ES,IP,FLAGS,
     halt, cy, ic, clk286, waitMs286, curInstr, curDesc, lastDiff,
     patDisplay, ioPorts: ioPorts.slice(),
-    ioLog: ioLog.slice(-50),
+    ioLog: ioLog.slice(),
     motorDacVal, piezoOn, diskPulses, diskPhase, motorAngle,
-    timerValue, timerReload, timerEnabled, timerCount, irqPending,
-    adcBusy, adcConvCount
+    timerValue, timerReload, timerClockSel, timerEnabled, timerCount, irqPending, irqMask,
+    adcBusy, adcConvCount,
+    keyQueue: keyQueue.slice(0, keyQueue.length - keysAfterStep)
   };
 }
 function restoreSnap(s) {
@@ -193,7 +194,10 @@ function restoreSnap(s) {
   diskPhase=s.diskPhase||0;motorAngle=s.motorAngle||0;
   timerValue=s.timerValue||0;timerReload=s.timerReload||0;
   timerEnabled=s.timerEnabled||0;timerCount=s.timerCount||0;irqPending=s.irqPending||0;
+  timerClockSel=s.timerClockSel;irqMask=s.irqMask;
   adcBusy=!!s.adcBusy;adcConvCount=s.adcConvCount||0;
+  // The keys pressed since the last step are no part of it: they stay, after the state's own.
+  keyQueue=s.keyQueue.concat(keyQueue.slice(keyQueue.length-keysAfterStep));
   if(piezoOn)startPiezo();else stopPiezo();
   setSt(halt?'HALTED':'READY');
 }
