@@ -50,7 +50,8 @@ function handlePort1Write(val, prev) {
   let pzo = (val >> P1_PZO) & 1;
   if (pzo !== (piezoOn ? 1 : 0)) {
     piezoOn = !!pzo;
-    if (piezoOn) startPiezo(piezoFreq||1000); else stopPiezo();
+    piezoFreq = piezoOn ? 1000 : 0;
+    if (piezoOn) startPiezo(piezoFreq); else stopPiezo();
   }
   let wrPrev = (prev >> P1_WR) & 1, wrNow = (val >> P1_WR) & 1;
   if (wrPrev && !wrNow) {

@@ -271,10 +271,6 @@ monitor's own code) is in the manual's
 - A Run is one step of the history: Back after a Run returns to where it
   started, not to a point inside it, and a Run adds nothing to the Execution
   Trace.
-- Back and Fwd sound the piezo from the `PZO` bit alone. A `TONE` is not kept
-  in the history: Back or Fwd to a step where it sounds plays nothing (`PZO`
-  clear) or 1 kHz (`PZO` set), and after a `NOTOFF` or `TONE` with BX=0 that
-  left `PZO` set, Back or Fwd plays the 1 kHz tone again.
 - The PIC mask written to port 42H is stored but ignored: every enabled
   request is serviced. The initialization words (ICW1 to 40H, ICW2 to ICW4 to
   42H) are ignored as well; 42H keeps the last byte. The timer clock select

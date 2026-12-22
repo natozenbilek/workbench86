@@ -756,8 +756,6 @@ function importBytes(r, from) {
   window.piezoHushed = 0;
   stepPast = []; stepFuture = []; execTrace = [];
   ioPorts.fill(0); ioLog = []; patDisplay = '';
-  motorDacVal = 0; piezoOn = false; diskPulses = 0; motorAngle = 0;
-  diskPhase = 0; adcBusy = false; adcConvCount = 0;
   curInstr = '(none)'; curDesc = '(none)'; lastDiff = '(none)';
   // The old program's lines no longer belong to these bytes: no breakpoint,
   // highlighted line or label of its source applies (before, a breakpoint on

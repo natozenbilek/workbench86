@@ -703,4 +703,20 @@ var read = AX & 0xFF; doStepBack();
 check('a key pressed after the step that Back undoes stays in the queue, for the step taken again', [none, kept, fwdKeys, backKeys, read, keyQueue],
   [0xFF, [0x4B], [0x4B, 0x4C], [0x4B, 0x4C], 0x4B, [0x4B, 0x4C]]);
 
+// What sounds after a step: the pitch the program set, by TONE or PZO.
+var sounding = 0;
+startPiezo = function (f) { sounding = f || 1000; };
+stopPiezo = function () { sounding = 0; };
+load('ORG 100H\nMOV AH,TONE\nMOV BX,440\nMOV CX,0\nINT 28H\nMOV BX,880\nINT 28H\nMOV AH,NOTOFF\nINT 28H\n' +
+  'MOV AL,20H\nOUT 90H,AL\nMOV AH,NOTOFF\nINT 28H\nMOV AL,0\nOUT 90H,AL\nHLT');
+var tones = [sounding], tonesBack = [], tonesFwd = [];
+for (k = 0; k < 14; k++) { doStep(); tones.push(sounding); }
+for (k = 0; k < 14; k++) { doStepBack(); tonesBack.unshift(sounding); }
+tonesFwd.push(sounding);
+for (k = 0; k < 14; k++) { doStepForward(); tonesFwd.push(sounding); }
+check('Back and Fwd sound the TONE of the step they come to, at its pitch, and stay silent after a NOTOFF with PZO set (before: nothing, or 1 kHz)',
+  [tones, tonesBack, tonesFwd], [[0, 0, 0, 0, 440, 440, 880, 880, 0, 0, 1000, 1000, 0, 0, 0], tones.slice(0, 14), tones]);
+piezoFreq = 440; resetCpu286(0x100);
+check('a new program starts silent', piezoFreq, 0);
+
 report('steps');

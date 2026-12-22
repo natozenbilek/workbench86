@@ -997,7 +997,7 @@ There are sixteen suites:
    - Back out, also past the 500 steps Back keeps and the 1,000 open CALLs kept, from a `CALL` that a Step over went into, after a Run that began in another procedure, also one that returned before the Run went past those 1,000, and after a Run that went through a `CALL` that returned;
    - the regions: their marks, the words after them and the errors, Step at a region and in one after a breakpoint, one on its first line too, Back and Fwd in a region, a routine and an interrupt handler marked, an interrupt due at a region, the limit, and what `changes` lists against what the region changed, also with an interrupt taken in it, past the 1,000 open CALLs kept too, locals below SP, also with a prefix, but not data below an SP moved with `MOV` or after an `ADD SP` that wraps past FFFF, ES loaded and put back, and a `HALT` in the region or in a procedure it calls.
 
-They run 321, 104, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 217, 112, 95 and 99 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
+They run 321, 104, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 217, 112, 95 and 101 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
 
 Of the code under `app/`, the tests cover only these parts:
 

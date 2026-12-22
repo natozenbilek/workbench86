@@ -401,8 +401,7 @@ function resetStop() {
   stopRun(); hushPiezo();   // a successful Assemble ends a wait (the wrapper above); a failed one keeps it, as a Pause
   keyQueueClear();
   if (typeof renderKeyQueue === 'function') renderKeyQueue();   // Assemble may fail and skip renderAll
-  timerValue = 0; timerReload = 0; timerCount = 0; timerEnabled = 0;
-  irqPending = 0;
+  timerFresh286();
 }
 function doReset() {
   resetStop();
@@ -439,8 +438,6 @@ function resetLoaded() {
   else if (typeof warnRebuild286 === 'function') { warnRebuild286(); warnGen286 = runGen286; }
   curInstr = '(none)'; curDesc = '(none)'; lastDiff = '(none)';
   stepPast = []; stepFuture = [];
-  motorDacVal = 0; piezoOn = false; diskPulses = 0; motorAngle = 0;
-  diskPhase = 0; adcBusy = false; adcConvCount = 0;
   sLog('Reset: no file is open, so the program in memory starts again at ' + hex16(ip) + ', as it was loaded.', 0);
   setSt('READY');
   renderAll();

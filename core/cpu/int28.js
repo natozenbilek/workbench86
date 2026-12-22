@@ -72,17 +72,14 @@ function handleInt28() {
     // support them; on the board the piezo is toggled through UPORT1.
     case PATCALLS.TONE: {
       let freq = BX, dur = CX;
-      if (freq > 0) {
-        startPiezo(freq);
-        if (piezoOsc) try { piezoOsc.frequency.value = freq; } catch(e) {}
-      }
+      piezoFreq = freq;
+      if (freq > 0) startPiezo(freq); else stopPiezo();
       if (dur > 0) waitUntil = performance.now() + dur;
-      if (freq === 0) stopPiezo();
       curDesc = `TONE: ${freq}Hz ${dur}ms`;
       break;
     }
     case PATCALLS.NOTOFF:
-      stopPiezo();
+      piezoFreq = 0; stopPiezo();
       curDesc = 'NOTOFF: piezo off';
       break;
     default:

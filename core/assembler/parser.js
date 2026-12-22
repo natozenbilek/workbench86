@@ -386,9 +386,6 @@ function doAssemble() {
   resetCpu286(r.org);
   curInstr='(none)'; curDesc='(none)'; lastDiff='(none)';
   stepPast=[]; stepFuture=[];
-  motorDacVal=0; piezoOn=false; diskPulses=0; motorAngle=0;
-  // The encoder and the ADC start as on a freshly opened page, whatever ran before.
-  diskPhase=0; adcBusy=false; adcConvCount=0;
 
   sLog(`Assembled ${pLen} instruction${pLen === 1 ? '' : 's'}. CS:IP=${hex16(CS)}:${hex16(IP)} SP=${hex16(SP)}`, 0);
   setSt('READY');

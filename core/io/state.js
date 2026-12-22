@@ -43,7 +43,8 @@ const IO_LOG_MAX = 200;
 
 // Applications module state
 let motorAngle=0, motorDacVal=0;
-let piezoOn=false, piezoFreq=0;
+let piezoOn=false;   // the PZO bit
+let piezoFreq=0;     // the pitch the program has the piezo at, in Hz (PZO: 1000, TONE: its BX); 0: silent
 let potValue=128;
 let objectNear=false, opticalBlocked=false;
 let diskPulses=0, diskPhase=0;
@@ -122,6 +123,11 @@ function stopPiezo(){
 // pending: UIRQEN read 00H, yet a STI took that request at once and a HLT woke
 // and ran on into the bytes after it.
 function timerFresh286() { timerValue = 0; timerReload = 0; timerCount = 0; timerEnabled = 0; irqPending = 0; }
+// Its motor, piezo, encoder and ADC start as on a freshly opened page.
+function devicesFresh286() {
+  motorDacVal = 0; motorAngle = 0; piezoOn = false; piezoFreq = 0;
+  diskPulses = 0; diskPhase = 0; adcBusy = false; adcConvCount = 0;
+}
 
 // Timer tick
 function timerTick() {
