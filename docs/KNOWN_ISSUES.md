@@ -236,7 +236,7 @@ Each is documented in [manual.md](manual.md#how-the-assembler-works).
 
 The assembler rejects these with an error:
 
-- `LDS`, `LES`, `INTO`, `LOCK`, `WAIT` and `ESC`.
+- `LDS`, `LES`, `INTO`, `WAIT` and `ESC`, and `LOCK` before a jump or a call.
 - A segment override before the instruction (`ES: MOV AL,[BX]`): it goes in the
   operand, `MOV AL,ES:[BX]`. `LODSB`, `MOVSB`, `CMPSB`, their word forms and
   `XLAT` have no operand for it, so put the prefix byte on the line above them:

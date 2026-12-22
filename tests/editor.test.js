@@ -32,9 +32,12 @@ var PAGE = eval('var activeTabKey = null;\n' + ['app/highlighter/constants.js', 
 var KW = PAGE.HL_KEYWORDS, TIPS = PAGE.INSTR_TOOLTIPS, GUIDE = PAGE.GUIDE_HTML;
 
 // A mnemonic the assembler takes, as the completion asks it (wholeMnemonic, app/editor/features.js).
+// It answers from the encoder's tables; what the encoder itself says is asked too.
 function assemblerTakes(w) {
-  if (isInstruction(w)) return true;
-  try { var r = encodeInstruction(w, [], 0x100, {}, {}); return !(r && r.err && /^Unknown instruction/.test(r.err)); } catch (e) { return true; }
+  var known;
+  try { var r = assembleInstruction(w, 0x100, {}, {}, 1); known = !(r && r.err && /^Unknown instruction/.test(r.err)); } catch (e) { known = true; }
+  if (known !== isInstruction(w)) throw new Error('isInstruction and the encoder differ on ' + w);
+  return known;
 }
 function text(html) { return html.replace(/<[^>]+>/g, '').replace(/&rarr;/g, '->').replace(/&[a-z]+;/g, ' ').trim(); }
 function rows(html) {   // the cells of each table row, as text
@@ -69,7 +72,7 @@ check('each assembles to the jump it names (before: not coloured, no tooltip)',
 check('they are coloured as instructions', JNS.filter(function (w) { return !KW.has(w); }), []);
 check('their tooltip names the jump and its flags, as that jump\'s does',
   JNS.filter(function (w) { var t = TIPS[w] || ''; return t.indexOf('= ' + JN[w] + ')') < 0 || t.slice(t.lastIndexOf('. ') + 2) !== TIPS[JN[w]].slice(TIPS[JN[w]].lastIndexOf('. ') + 2); }), []);
-check('the completion offers both groups after the rest', Array.from(PAGE.HL_KEYWORDS_LATER).sort(), EIGHT.concat(JNS).sort());
+check('the completion offers both groups after the rest', Array.from(PAGE.HL_KEYWORDS_LATER).sort(), EIGHT.concat(JNS, 'LOCK').sort());
 // What the completion offers (ghostCandidates, app/editor/features.js), run
 // here with its own code: the word it shows first, and the others that
 // Alt+Down and Alt+Up show after it. It showed the first alone, so a word
@@ -81,12 +84,12 @@ function featPart(from, to) {
   return FEAT.slice(a, b);
 }
 var gEd = { value: '', selectionStart: 0, selectionEnd: 0, readOnly: false }, gShown = [];
-var GHOST = new Function('HL_KEYWORDS', 'HL_KEYWORDS_LATER', 'HL_REGS', 'ed', 'ghostEl', 'currentFileType', 'renderGhost', 'PATCALLS_GROUPS', 'PATCALLS',
+var GHOST = new Function('HL_KEYWORDS', 'HL_KEYWORDS_LATER', 'HL_REGS', 'ed', 'ghostEl', 'currentFileType', 'renderGhost', 'PATCALLS_GROUPS', 'PATCALLS', 'isDirective', 'isInstruction',
   'let _ghostText = "", _ghostLine = -1, _ghostCol = -1, _ghostPos = -1, _ghostBefore = "";\n' +
   featPart('function includeNameAt', '// The line (from 0) and the character') + featPart('function wholeMnemonic', 'function renderGhost') +
   'function clearGhost() { _ghostText = ""; _ghostList = []; _ghostPos = -1; }\n' +
   'return { ghostCandidates: ghostCandidates, updateGhostText: updateGhostText, ghostNext: ghostNext, extractLabels: extractLabels };')(
-  KW, PAGE.HL_KEYWORDS_LATER, PAGE.HL_REGS, gEd, {}, function () { return 'asm'; }, function (l, c, t) { gShown.push(t); }, PAGE.PATCALLS_GROUPS, PATCALLS);
+  KW, PAGE.HL_KEYWORDS_LATER, PAGE.HL_REGS, gEd, {}, function () { return 'asm'; }, function (l, c, t) { gShown.push(t); }, PAGE.PATCALLS_GROUPS, PATCALLS, isDirective, isInstruction);
 function offers(prefix) { var g = GHOST.ghostCandidates(prefix, prefix.length); return g ? g.list : []; }
 function completes(prefix) { return offers(prefix)[0] || null; }
 check('AD still completes to ADD, JN to JNC, J to JA', [completes('AD'), completes('JN'), completes('J')], ['ADD', 'JNC', 'JA']);

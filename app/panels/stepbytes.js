@@ -45,11 +45,6 @@ function stepRecord286(irq) {
   }
 })();
 
-const SB_REG8 = ['AL', 'CL', 'DL', 'BL', 'AH', 'CH', 'DH', 'BH'];
-const SB_REG16 = ['AX', 'CX', 'DX', 'BX', 'SP', 'BP', 'SI', 'DI'];
-const SB_SREG = ['ES', 'CS', 'SS', 'DS', '?', '?', '?', '?'];
-const SB_EA = ['BX+SI', 'BX+DI', 'BP+SI', 'BP+DI', 'SI', 'DI', 'BP', 'BX'];
-const SB_PREFIX = { 0x26: 'ES:', 0x2E: 'CS:', 0x36: 'SS:', 0x3E: 'DS:', 0xF0: 'LOCK', 0xF2: 'REPNE', 0xF3: 'REP' };
 const SB_GROUP = {
   0x80: ['ADD', 'OR', 'ADC', 'SBB', 'AND', 'SUB', 'XOR', 'CMP'],
   0xC0: ['ROL', 'ROR', 'RCL', 'RCR', 'SHL/SAL', 'SHR', 'SHL/SAL', 'SAR'],   // SAL is SHL's other name, /4; /6 is not in Intel's table, and core/cpu/exec.js runs it as SHL
@@ -72,7 +67,7 @@ function sbGroup286(op) {
 // fields would not give instrLen's length.
 function stepFields286(b, ip, len) {
   let f = [], i = 0;
-  while (i < 15 && i < len - 1 && SB_PREFIX[b[i]] !== undefined) { f.push({ b: [b[i]], name: SB_PREFIX[b[i]] }); i++; }
+  while (i < 15 && i < len - 1 && isPrefix286(b[i])) { f.push({ b: [b[i]], name: PREFIX_NAMES[b[i]] }); i++; }
   let op = b[i], start = i;
   if (op === 0xA6 || op === 0xA7 || op === 0xAE || op === 0xAF) f.forEach(x => { if (x.name === 'REP') x.name = 'REPE'; });   // F3 before CMPS and SCAS
   f.push({ b: op === 0x0F ? [op, b[i + 1]] : [op], name: 'opcode' });
@@ -133,16 +128,16 @@ function modrmParts286(m) {
   let bits = [mod.toString(2).padStart(2, '0'), reg.toString(2).padStart(3, '0'), rm.toString(2).padStart(3, '0')];
   let word = op === 0x0F || op === 0x62 || op === 0x8D || op === 0xC4 || op === 0xC5 || op === 0x69 || op === 0x6B || op === 0x83 || (op & 1) === 1;
   if (op === 0x82) word = false;
-  let regs = word ? SB_REG16 : SB_REG8;
+  let regs = word ? rn16 : rn8;
   // In a group (80, D0, F6, FF and the rest) the reg part picks the operation, not a register: "op".
   let group = sbGroup286(op), regText, ext = false;
-  if (op === 0x8C || op === 0x8E) regText = SB_SREG[reg];
+  if (op === 0x8C || op === 0x8E) regText = SREG_NAMES[reg] || '?';
   else if (op === 0x0F || (op >= 0xD8 && op <= 0xDF)) { regText = '/' + reg; ext = true; }
   else if (group) { regText = group[reg]; ext = true; }
-  else regText = regs[reg];
-  let rmText = mod === 3 ? (op === 0x8C || op === 0x8E ? SB_REG16[rm] : regs[rm])
+  else regText = regs(reg);
+  let rmText = mod === 3 ? (op === 0x8C || op === 0x8E ? rn16(rm) : regs(rm))
     : mod === 0 && rm === 6 ? '[address]'
-    : '[' + SB_EA[rm] + (mod === 1 ? '+d8' : mod === 2 ? '+d16' : '') + ']';   // memory, in brackets as in the source
+    : '[' + EA_TEXT[rm] + (mod === 1 ? '+d8' : mod === 2 ? '+d16' : '') + ']';   // memory, in brackets as in the source
   // mod 00 has no displacement, except with r/m 110, where the two together mean a direct address.
   let modText = mod === 3 ? 'register' : mod === 0 ? (rm === 6 ? 'memory' : 'no disp') : mod === 1 ? 'disp8' : 'disp16';
   return [[bits[0], 'mod: ' + modText], [bits[1], (ext ? 'op: ' : 'reg: ') + regText], [bits[2], 'r/m: ' + rmText]];

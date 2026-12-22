@@ -559,14 +559,14 @@ Uygulanmış olanlar:
 - String komutları: `MOVSB`, `MOVSW`, `STOSB`, `STOSW`, `LODSB`, `LODSW`, `CMPSB`, `CMPSW`, `SCASB` ve `SCASW`, tekrar ön ekleriyle birlikte. `MOVS BYTE PTR [DI],[SI]` gibi operandlı biçimler kabul edilmez.
 - Near control flow: bir label'a `JMP` ve `CALL`, koşullu sıçramalar, `JCXZ`, `LOOP`, `LOOPE`, `LOOPZ`, `LOOPNE`, `LOOPNZ`, `RET`, `RET n`, `INT`, `IRET`. 28H dışındaki her n için `INT n`, vektör kuruluysa interrupt vektör tablosu üzerinden atlar, kurulu değilse bir şey yapmaz.
 - Flag control: `CLC`, `STC`, `CMC`, `CLD`, `STD`, `CLI`, `STI`.
-- Ön ekler: `CS:`, `DS:`, `ES:` ve `SS:` segment override'ları. Operandın içine yazılır: `MOV AL,ES:[BX]`. Komutun önüne yazılırsa (`ES: MOV AL,[BX]`) hata verir.
+- Ön ekler: `LOCK`, sıçrama ve `CALL` dışındaki her komutun önüne yazılır (`LOCK INC BYTE PTR [200H]`); simülatörde tek işlemci olduğu için bir şeyi değiştirmez. `CS:`, `DS:`, `ES:` ve `SS:` segment override'ları operandın içine yazılır: `MOV AL,ES:[BX]`. Komutun önüne yazılırsa (`ES: MOV AL,[BX]`) hata verir.
 - Ayrıca `NOP` ve `HLT`.
 
 Uygulanmamış olanlar:
 
 - Far `CALL`, far `JMP` ve far `RET`.
 - Register ya da bellek üzerinden dolaylı `JMP` ve `CALL`, `JMP SHORT` ve bellek operandlı `XCHG`. CPU modeli dolaylı `JMP` ve `CALL`'u çalıştırabilir, ama assembler bunları reddeder.
-- `LDS`, `LES`, `INTO`, `LOCK`, `WAIT`, `ESC` ve `XLATB`, `JPE`, `JPO` takma adları (`XLAT`, `JP` ve `JNP` çalışır).
+- `LDS`, `LES`, `INTO`, `WAIT`, `ESC` ve `XLATB`, `JPE`, `JPO` takma adları (`XLAT`, `JP` ve `JNP` çalışır).
 - `PUSHA`, `POPA`, sayıyla shift ve sabitli `IMUL` dışındaki 80186 ve 80286 eklemeleri, örneğin `ENTER`, `LEAVE`, `BOUND` ve immediate ile `PUSH`. Sabitsiz `IMUL BX,CX`, çünkü bir 80386 komutudur.
 - Protected mode.
 - FPU.
@@ -997,7 +997,7 @@ On altı suite var:
    - Back out: Back'in tuttuğu 500 adımın ve tutulan 1.000 açık CALL'un ötesinde de; bir Step over'ın girdiği bir `CALL`'dan ve başka bir yordamda başlamış bir Run'dan sonra da, o yordam Run o 1.000'i aşmadan dönmüş olsa bile; dönmüş bir `CALL`'dan geçen bir Run'dan sonra da;
    - bölgeler: işaretleri, ardlarından gelen kelimeler ve hataları, bir bölgede ve bir breakpoint'ten sonra içinde Step, ilk satırındaki bir breakpoint'te de, içinde Back ve Fwd, işaretli bir yordam ve interrupt handler'ı, bölgeye gelince bekleyen bir interrupt, sınır ve `changes`'in saydığıyla bölgenin değiştirdiği. Bu son karşılaştırma içinde alınan bir interrupt'la da, tutulan 1.000 açık CALL'un ötesinde de, önekli olanlar da dahil SP'nin altındaki yerel değişkenlerle de denetleniyor; `MOV` ile indirilen ya da FFFF'ten taşan bir `ADD SP`'den sonraki SP'nin altındaki veri karşılaştırılmıyor. Yüklenip geri konan ES ve bölgede ya da çağırdığı bir yordamda bir `HALT` de denetleniyor.
 
-Bu suite'ler sırasıyla 312, 102, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 217, 112, 95 ve 96 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](../tests/README.md) dosyasında.
+Bu suite'ler sırasıyla 321, 104, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 217, 112, 95 ve 99 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](../tests/README.md) dosyasında.
 
 `app/` altındaki koddan testler yalnız şu parçaları kapsıyor:
 

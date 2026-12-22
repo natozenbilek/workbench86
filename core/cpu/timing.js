@@ -31,12 +31,6 @@
 // watches rb() and rw() while an instruction runs).
 function peek286(addr) { return mem[addr & 0xFFFFF]; }
 
-// A segment override, LOCK or REP prefix byte.
-function isPrefix286(op) {
-  return op === 0x26 || op === 0x2E || op === 0x36 || op === 0x3E ||
-         op === 0xF0 || op === 0xF2 || op === 0xF3;
-}
-
 // Length in bytes of the instruction at cs:ip, prefixes included. Used for m
 // and to tell a taken branch from a fall through.
 function instrLen286(cs, ip) {

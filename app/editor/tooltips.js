@@ -111,6 +111,7 @@ const INSTR_TOOLTIPS = {
   LODS:'Not supported here: write LODSB (byte) or LODSW (word)',
   CMPS:'Not supported here: write CMPSB (byte) or CMPSW (word)',
   SCAS:'Not supported here: write SCASB (byte) or SCASW (word)',
+  LOCK:'Prefix: keep the bus for this instruction. LOCK INC BYTE PTR [200H]. No effect with one processor',
   REP:'Repeat string op CX times',
   REPE:'Repeat while equal (CX!=0 AND ZF=1)',
   REPZ:'Repeat while zero (= REPE)',

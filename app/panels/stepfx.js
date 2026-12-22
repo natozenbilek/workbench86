@@ -21,7 +21,6 @@ let memLinkOn286 = (function() { try { return localStorage.getItem(MEMLINK_KEY) 
 let memPinned286 = false;        // an address the user chose (View, Enter): the card stays there
 let stepFxIds = new WeakMap(), stepFxNext = 1, stepFxMovedFor = '', stepFxCache = { key: '', fx: null };
 
-const SREG_NAMES = ['ES', 'CS', 'SS', 'DS'];
 const EA_TEXT = ['BX+SI', 'BX+DI', 'BP+SI', 'BP+DI', 'SI', 'DI', 'BP', 'BX'];
 
 function memLink286() { return memLinkOn286; }
@@ -103,10 +102,10 @@ function decodeWrite286(st) {
   let n = 0, segOv = null, rep = false;
   for (; n < 15;) {
     let b = at(n);
-    if (b === 0x26 || b === 0x2E || b === 0x36 || b === 0x3E) { segOv = SREG_NAMES[(b >> 3) & 3]; n++; continue; }
-    if (b === 0xF2 || b === 0xF3) { rep = true; n++; continue; }
-    if (b === 0xF0) { n++; continue; }
-    break;
+    if (!isPrefix286(b)) break;
+    if (b === 0xF2 || b === 0xF3) rep = true;
+    else if (b !== 0xF0) segOv = SREG_NAMES[(b >> 3) & 3];
+    n++;
   }
   if (n > 14) return null;
   let op = at(n), after = (st.IP + len) & 0xFFFF;

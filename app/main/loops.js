@@ -18,13 +18,12 @@
 // iteration and To the loop's end are in app/main/sim.js. The idea of stepping
 // a loop by its iterations is Cyrus Omar's (app/panels/neteffect.js).
 let loopsFor286 = null, loops286 = [];
-const LOOP_PREFIX = new Set([0xF0, 0xF2, 0xF3, 0x26, 0x2E, 0x36, 0x3E]);
 // Where an instruction can go next: { to: [addresses], out: it may leave by
 // a way not known here (RET, IRET, HLT, INT, a jump through a register),
 // call: it is a CALL }, and for a jump back, back: its target.
 function loopsNext286(al, at) {
   let b = al.bytes, k = 0, next = (al.addr + b.length) & 0xFFFF, to = [], out = false, back = -1;
-  while (k < b.length - 1 && LOOP_PREFIX.has(b[k])) k++;
+  while (k < b.length - 1 && isPrefix286(b[k])) k++;
   let op = b[k], rel = null, n = 0, fall = true;
   if (k === 0 && ((op >= 0x70 && op <= 0x7F) || (op >= 0xE0 && op <= 0xE3)) && b.length >= 2) { rel = b[1] << 24 >> 24; n = 2; }
   else if (k === 0 && op === 0xEB && b.length >= 2) { rel = b[1] << 24 >> 24; n = 2; fall = false; }

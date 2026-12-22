@@ -379,4 +379,24 @@ var keysAfter = protoKeys();
 ['polluted', 'counter'].forEach(function (k) { delete Object.prototype[k]; });
 check('an expression adds no property to Object or Array', [keysAfter, writes.ok], [keysBefore, false]);
 
+// LOCK runs as nothing: the state after the instruction and its clocks are
+// those without it (before: "Unknown opcode F0", and the program stopped).
+function afterLine(l) {
+  assemble('ORG 100H\nMOV BX,300H\nMOV WORD PTR [BX],0FFFFH\nMOV SI,300H\nMOV DI,310H\nMOV CX,3\nCLD\n' + l + '\nHLT'); step(7);
+  return [AX, BX, CX, SI, DI, FLAGS, rw(pa(DS, 0x300)), rw(pa(DS, 0x310)), clk286, halt, curInstr];
+}
+var LOCKED = ['INC BYTE PTR [BX]', 'ADD ES:[BX],BX', 'NOT WORD PTR [300H]', 'REP MOVSB', 'INC BX'];
+check('LOCK before an instruction changes nothing it does', LOCKED.map(function (l) { return afterLine('LOCK ' + l); }), LOCKED.map(afterLine));
+// Four segments with a byte of their own at 300H: each override, with LOCK or
+// REPNE before it too, reads its own, and LOCK alone reads DS.
+function readBy(prefix) {
+  assemble('HLT'); DS = 0x1000; ES = 0x2000; SS = 0x3000; BX = 0x300;
+  [[ES, 0xE5], [CS, 0xC5], [SS, 0x55], [DS, 0xD5]].forEach(function (x) { mem[pa(x[0], 0x300)] = x[1]; });
+  prefix.concat(0x8A, 0x07).forEach(function (b, i) { mem[pa(CS, 0x100 + i)] = b; });   // MOV AL,[BX]
+  execOne();
+  return AX & 0xFF;
+}
+check('ES, CS, SS, DS overrides and LOCK: the segment read', [[0x26], [0x2E], [0x36], [0x3E], [0xF0], [0xF0, 0x26], [0x2E, 0xF0], [0xF2, 0x36], []].map(readBy),
+  [0xE5, 0xC5, 0x55, 0xD5, 0xD5, 0xE5, 0xC5, 0x55, 0xD5]);
+
 report('engine');

@@ -57,6 +57,11 @@ function segNotLabel(seg, rest) {
     : `Write the override in the operand, as in MOV AL,${seg}:[BX]`);
 }
 
+// Mnemonics that are a name too, as ADC EQU 98H (the board's converter), AAA DB 5
+// or LOCK DB 0: before EQU, DB or DW, or (but LOCK) as a label without a colon.
+const NAME_TOO = new Set(['LOCK','ADC','SBB','AAA','AAS','AAM','AAD','DAA','DAS','LAHF','SAHF','XLAT',
+  'JNA','JNAE','JNBE','JNG','JNGE','JNL','JNLE','LOOPE','LOOPNE']);
+
 // Assembles a source text and touches nothing else: not the simulator's memory
 // or registers, not the editor, not the log. A check made while the student
 // types, or a grader, can call it as often as it likes. The expression code
@@ -94,15 +99,17 @@ function assembleSource(src) {
       if (lm) { label = lm[1]; l = lm[2].trim(); }
       else {
         let fm = l.match(/^(\w+)\s+(EQU|DB|DW|ORG)\b/i);
-        if (fm && !isInstruction(fm[1])) { label = fm[1]; l = l.slice(fm[1].length).trim(); }
+        if (fm && (!isInstruction(fm[1]) || NAME_TOO.has(fm[1].toUpperCase())) && !/^OFFSET$/i.test(fm[1])) { label = fm[1]; l = l.slice(fm[1].length).trim(); }
         else {
           let fm2 = l.match(/^(\w+)\s+/);
-          // LOCK is a prefix the assembler does not have: taken for a label, it
-          // left the instruction without it, and nothing said so.
-          if (fm2 && !isInstruction(fm2[1]) && !isDirective(fm2[1]) && !/^LOCK$/i.test(fm2[1])) {
+          // LOCK is a prefix there, never a label: taken for one, it left the
+          // instruction without it, and nothing said so.
+          if (fm2 && !isDirective(fm2[1]) && !/^LOCK$/i.test(fm2[1])) {
             let rest = l.slice(fm2[1].length).trim();
             let nextTok = rest.split(/[\s,]+/)[0];
-            if (isInstruction(nextTok)) { label = fm2[1]; l = rest; }
+            // ADC MOV AL,5 has a label ADC, but DAA DAS is two instructions.
+            let name = !isInstruction(fm2[1]) || (NAME_TOO.has(fm2[1].toUpperCase()) && !NAME_TOO.has(nextTok.toUpperCase()));
+            if (name && isInstruction(nextTok)) { label = fm2[1]; l = rest; }
           }
         }
       }
@@ -389,11 +396,6 @@ function doAssemble() {
   return true;
 }
 
-function isInstruction(tok) {
-  if (!tok) return false;
-  const instrs = 'MOV,ADD,SUB,MUL,IMUL,DIV,IDIV,AND,OR,XOR,NOT,TEST,CMP,INC,DEC,NEG,PUSH,POP,PUSHA,POPA,PUSHF,POPF,JMP,JZ,JNZ,JC,JNC,JE,JNE,JB,JNB,JA,JAE,JBE,JG,JGE,JL,JLE,JO,JNO,JS,JNS,JP,JNP,JCXZ,CALL,RET,IRET,INT,CLI,STI,HLT,LOOP,LOOPZ,LOOPNZ,IN,OUT,NOP,LEA,XCHG,CLC,STC,CMC,CLD,STD,ROL,ROR,RCL,RCR,SHL,SHR,SAR,SAL,MOVSB,MOVSW,STOSB,STOSW,LODSB,LODSW,CMPSB,CMPSW,SCASB,SCASW,CBW,CWD,REP,REPE,REPZ,REPNE,REPNZ,OFFSET'.split(',');
-  return instrs.includes(tok.toUpperCase());
-}
 function isDirective(tok) {
   return ['ORG','EQU','DB','DW','END','INCLUDE','OFFSET','BYTE','WORD','PTR'].includes((tok||'').toUpperCase());
 }

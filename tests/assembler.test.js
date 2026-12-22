@@ -412,11 +412,17 @@ check('a label whose address moves back and forth from one pass to the next is a
 check('the status bar counts one instruction as one (before: "Assembled 1 instructions.")',
   [assemble('HLT').log.split('.')[0], assemble('NOP\nHLT').log.split('.')[0]], ['Assembled 1 instruction', 'Assembled 2 instructions']);
 
-// LOCK is a prefix the assembler does not have, written before an instruction.
-check('LOCK before an instruction is an error on its line (before: taken for a label, and the instruction assembled without it)',
-  ['LOCK INC BYTE PTR [200H]', 'lock add [200H],al', 'LOCK REP MOVSB', 'L1: LOCK INC BX', 'LOCK'].map(function (l) {
-    var r = assemble('ORG 100H\n' + l + '\nHLT'); return [r.ok, r.log.indexOf('Line 2: Unknown instruction: LOCK') >= 0]; }),
-  [[false, true], [false, true], [false, true], [false, true], [false, true]]);
+// LOCK, a prefix before an instruction.
+function lineOf(l) { var r = assembleSource('ORG 100H\n' + l + '\nHLT'); return r.ok ? hexBytes(r.output[0].bytes) : r.errors[0].msg; }
+function hexBytes(b) { return b.map(function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(' '); }
+check('LOCK puts F0 before the instruction, its segment override and REP included (before: "Unknown instruction: LOCK", and in v6 a label, with the instruction left without it)',
+  ['LOCK INC BYTE PTR [200H]', 'lock add [200H],al', 'LOCK ADD ES:[BX],AX', 'LOCK REP MOVSB', 'L1: LOCK INC BX', 'L1 LOCK NOT WORD PTR [SI]'].map(lineOf),
+  ['f0 fe 06 00 02', 'f0 00 06 00 02', 'f0 26 01 07', 'f0 f3 a4', 'f0 43', 'f0 f7 14']);
+check('$ after LOCK is the address of the line, and the lines after it come in their place',
+  [lineOf('LOCK MOV WORD PTR [200H],$'), assembleSource('ORG 100H\nLOCK INC BX\nL2: JMP L2').labels.L2], ['f0 c7 06 00 02 00 01', 0x102]);
+check('LOCK alone, twice, before a jump or a call, or before a word that is no instruction is an error',
+  ['LOCK', 'LOCK LOCK INC BX', 'LOCK JMP L1', 'LOCK CALL L1', 'LOCK JNZ L1', 'LOCK LOOP L1', 'LOCK FOO'].map(lineOf),
+  ['LOCK goes before an instruction, on the same line', 'LOCK goes before an instruction, on the same line', 'LOCK does not go before JMP', 'LOCK does not go before CALL', 'LOCK does not go before JNZ', 'LOCK does not go before LOOP', 'Unknown instruction: FOO']);
 check('LOCK is still a name: a label with its colon, a DB line, an EQU; and a label without a colon still goes before an instruction',
   ['JMP LOCK\nLOCK: INC BX', 'MOV AL,[LOCK]\nLOCK DB 7', 'LOCK EQU 5\nMOV AL,LOCK', 'JMP LOCK1\nLOCK1 INC BX'].map(function (l) { var r = assemble('ORG 100H\n' + l); return [r.ok, asmOutput[asmOutput.length - 1].bytes]; }),
   [[true, [0x43]], [true, [7]], [true, [0xB0, 5]], [true, [0x43]]]);
@@ -435,5 +441,15 @@ check('a string instruction has no operand for it: the error gives the DB line, 
 check('the override in the operand, and a name that begins like a segment register, are as before',
   ['MOV AL,ES:[BX]', 'MOV AL,[ES:BX]', 'ES1: INC BX', 'ESC1 INC BX', 'MOV ES,AX', 'PUSH CS'].map(function (l) { var r = assemble('ORG 100H\n' + l); return [r.ok, asmLines[0].bytes]; }),
   [[true, [0x26, 0x8A, 0x07]], [true, [0x26, 0x8A, 0x07]], [true, [0x43]], [true, [0x43]], [true, [0x8E, 0xC0]], [true, [0x0E]]]);
+
+// A label without a colon goes before every instruction. The words that make
+// one were a second list, without these (L1 ADC AX,BX: "Unknown instruction: L1").
+var FORMS = { INT: 'INT 21H', PUSH: 'PUSH AX', POP: 'POP AX', INC: 'INC AX', DEC: 'DEC AX', NOT: 'NOT AX', NEG: 'NEG AX', MUL: 'MUL BX', DIV: 'DIV BX', IDIV: 'IDIV BX', IMUL: 'IMUL BX',
+  JMP: 'JMP L1', CALL: 'CALL L1', IN: 'IN AL,DX', OUT: 'OUT DX,AL', LEA: 'LEA AX,[BX]', REP: 'REP MOVSB', REPE: 'REPE CMPSB', REPZ: 'REPZ CMPSB', REPNE: 'REPNE SCASB', REPNZ: 'REPNZ SCASB', LOCK: 'LOCK INC BX' };
+function formOf(w) { return FORMS[w] || (SIMPLE_OPS[w] ? w : JCC_OPS[w] || LOOP_OPS[w] ? w + ' L1' : /^(RO|RC|SH|SA)/.test(w) ? w + ' AX,1' : w + ' AX,BX'); }
+check('a label without a colon goes before each instruction, with the bytes it has with a colon (before: not before ADC, SBB, LAHF, XLAT, JNA and fifteen more)',
+  Array.from(MNEMONICS).filter(function (w) { var a = assembleSource('ORG 100H\nL1 ' + formOf(w)), b = assembleSource('ORG 100H\nL1: ' + formOf(w)); return !a.ok || !b.ok || a.labels.L1 !== 0x100 || JSON.stringify(a.output) !== JSON.stringify(b.output); }), []);
+check('ADC and AAA are names as before: before EQU and DB, and as a label without a colon; two instructions on a line are still an error',
+  ['ADC EQU 98H\nIN AL,ADC', 'MOV AL,[AAA]\nAAA DB 5', 'JMP ADC\nADC MOV AL,5', 'DAA DAS', 'LAHF SAHF', 'NOP NOP'].map(function (l) { return assembleSource('ORG 100H\n' + l).ok; }), [true, true, true, false, false, false]);
 
 report('assembler');

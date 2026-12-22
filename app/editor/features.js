@@ -205,15 +205,7 @@ function initGhost() {
   ghostEl = document.getElementById('edGhost');
 }
 
-function wholeMnemonic(w) {
-  if (typeof isDirective === 'function' && isDirective(w)) return true;
-  if (typeof isInstruction === 'function' && isInstruction(w)) return true;   // REP and the other prefixes too
-  if (typeof encodeInstruction !== 'function') return HL_KEYWORDS.has(w);
-  try {
-    let r = encodeInstruction(w, [], 0x100, {}, {});
-    return !(r && r.err && /^Unknown instruction/.test(r.err));
-  } catch (_) { return true; }   // it got as far as the instruction's own encoder
-}
+function wholeMnemonic(w) { return isDirective(w) || isInstruction(w); }
 // The directives that can start a statement. BYTE, WORD, PTR and OFFSET go in
 // the operands, and EQU after a name: at the start of a statement O offered
 // OFFSET, which the assembler refuses there.
@@ -260,9 +252,9 @@ function ghostCandidates(text, cursorPos) {
   // Whole is an instruction the assembler takes (MOVS is not: it still
   // completes to MOVSB), or in the operands a register, label or PATCALLS name.
   // The mnemonic's place: the start of the line, after a label (START: or
-  // START :, as the assembler reads it), or after a REP prefix, where only a
-  // string instruction can follow. ES: in the operands is not a label.
-  let atMnemonic = !beforeToken || /^(\w+\s*:\s*)?(REP|REPE|REPZ|REPNE|REPNZ)?$/i.test(beforeToken);
+  // START :, as the assembler reads it), after LOCK, or after a REP prefix, where
+  // only a string instruction can follow. ES: in the operands is not a label.
+  let atMnemonic = !beforeToken || /^(\w+\s*:\s*)?(LOCK\b\s*)?(REP|REPE|REPZ|REPNE|REPNZ)?$/i.test(beforeToken);
   let afterRep = /(^|[\s:])REP(E|Z|NE|NZ)?$/i.test(beforeToken);
   const STRING_OP = /^(MOVS|STOS|LODS|CMPS|SCAS)[BW]$/;   // all that may follow REP
   if (atMnemonic ? (afterRep ? STRING_OP.test(prefix) : wholeMnemonic(prefix))

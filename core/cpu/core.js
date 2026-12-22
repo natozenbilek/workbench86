@@ -93,6 +93,13 @@ let prevMemBase = 0, prevMemSeg = 0;
 let execTrace = [];
 const TRACE_MAX = 500;
 
+// The prefix bytes, by the name the step card shows. A segment override names
+// its segment in bits 3 and 4, as PUSH ES does.
+const PREFIX_NAMES = { 0x26: 'ES:', 0x2E: 'CS:', 0x36: 'SS:', 0x3E: 'DS:', 0xF0: 'LOCK', 0xF2: 'REPNE', 0xF3: 'REP' };
+function isPrefix286(op) { return PREFIX_NAMES[op] !== undefined; }
+function segPrefix286(sreg) { return 0x26 | sreg << 3; }   // sreg: 0 ES, 1 CS, 2 SS, 3 DS
+const SREG_NAMES = ['ES', 'CS', 'SS', 'DS'];
+
 // REP prefix state
 let repPrefix = 0;
 

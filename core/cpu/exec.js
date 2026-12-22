@@ -13,23 +13,20 @@ function execOne() {
 
   let startIP = IP, startCS = CS;
   let segOvr = undefined;
-  let prefix = true;
   repPrefix = 0;
 
   // Stop after 15 prefix bytes, the x86 limit on total instruction length.
   // Without the cap a memory region full of prefix bytes (0F3H fill, a runaway
   // jump into data) spins here forever and freezes the page; with it we fall
   // through and the dispatch below reports an unknown opcode.
-  let pfx = 0;
-  while (prefix && pfx < 15) {
+  // LOCK changes nothing here: one processor has the bus. The board's 80286
+  // ignores it too, before whatever instruction it is.
+  for (let pfx = 0; pfx < 15; pfx++) {
     let pb = rb(pa(CS, IP));
-    if (pb === 0x26) { segOvr = ES; IP = (IP+1) & 0xFFFF; pfx++; }
-    else if (pb === 0x2E) { segOvr = CS; IP = (IP+1) & 0xFFFF; pfx++; }
-    else if (pb === 0x36) { segOvr = SS; IP = (IP+1) & 0xFFFF; pfx++; }
-    else if (pb === 0x3E) { segOvr = DS; IP = (IP+1) & 0xFFFF; pfx++; }
-    else if (pb === 0xF3) { repPrefix = 0xF3; IP = (IP+1) & 0xFFFF; pfx++; }
-    else if (pb === 0xF2) { repPrefix = 0xF2; IP = (IP+1) & 0xFFFF; pfx++; }
-    else prefix = false;
+    if (!isPrefix286(pb)) break;
+    if (pb === 0xF2 || pb === 0xF3) repPrefix = pb;
+    else if (pb !== 0xF0) segOvr = getSeg((pb >> 3) & 3);
+    IP = (IP + 1) & 0xFFFF;
   }
 
   let op = fetchByte();
@@ -147,14 +144,14 @@ function execOne() {
   else if (op === 0x06 || op === 0x0E || op === 0x16 || op === 0x1E) {
     let sr = (op >> 3) & 3, v = getSeg(sr);
     pushW(v);
-    curInstr = `PUSH ${['ES','CS','SS','DS'][sr]}`; curDesc = `PUSH ${hex16(v)}`;
+    curInstr = `PUSH ${SREG_NAMES[sr]}`; curDesc = `PUSH ${hex16(v)}`;
   }
   // POP sreg (07=ES, 17=SS, 1F=DS). There is no POP CS on the 8086/286, so
   // opcode 0F is deliberately left to the unknown-opcode handler.
   else if (op === 0x07 || op === 0x17 || op === 0x1F) {
     let sr = (op >> 3) & 3, v = popW();
     setSeg(sr, v);
-    curInstr = `POP ${['ES','CS','SS','DS'][sr]}`; curDesc = `POP \u2192 ${hex16(v)}`;
+    curInstr = `POP ${SREG_NAMES[sr]}`; curDesc = `POP \u2192 ${hex16(v)}`;
   }
   // PUSHA (60)
   else if (op === 0x60) {
@@ -194,11 +191,11 @@ function execOne() {
     if (op === 0x8E) {
       let v = readRM(modrm, segOvr);
       setSeg(modrm.reg, v);
-      curInstr = `MOV ${['ES','CS','SS','DS'][modrm.reg]},rm`; curDesc = `MOV seg: ${hex16(v)}`;
+      curInstr = `MOV ${SREG_NAMES[modrm.reg]},rm`; curDesc = `MOV seg: ${hex16(v)}`;
     } else {
       let v = getSeg(modrm.reg);
       writeRM(modrm, v, segOvr);
-      curInstr = `MOV rm,${['ES','CS','SS','DS'][modrm.reg]}`; curDesc = `MOV seg: ${hex16(v)}`;
+      curInstr = `MOV rm,${SREG_NAMES[modrm.reg]}`; curDesc = `MOV seg: ${hex16(v)}`;
     }
   }
   // LEA (8D): load effective address (offset only, no segment)

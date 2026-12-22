@@ -6,6 +6,26 @@ const STRING_OP_BYTES = {
   'LODSB':[0xAC],'LODSW':[0xAD],'CMPSB':[0xA6],'CMPSW':[0xA7],
   'SCASB':[0xAE],'SCASW':[0xAF]
 };
+// The REP prefixes, which go before those alone.
+const REP_PREFIXES = {'REP':0xF3,'REPE':0xF3,'REPZ':0xF3,'REPNE':0xF2,'REPNZ':0xF2};
+// The instructions with no operands (RET, AAM and AAD may take one).
+const SIMPLE_OPS = {
+  'NOP':[0x90],'RET':[0xC3],'IRET':[0xCF],'HLT':[0xF4],
+  'CLI':[0xFA],'STI':[0xFB],'CLC':[0xF8],'STC':[0xF9],'CMC':[0xF5],
+  'CLD':[0xFC],'STD':[0xFD],
+  'PUSHA':[0x60],'POPA':[0x61],'PUSHF':[0x9C],'POPF':[0x9D],
+  ...STRING_OP_BYTES,
+  'CBW':[0x98],'CWD':[0x99],
+  'XLAT':[0xD7],'LAHF':[0x9F],'SAHF':[0x9E],
+  'DAA':[0x27],'DAS':[0x2F],'AAA':[0x37],'AAS':[0x3F],
+  'AAM':[0xD4,0x0A],'AAD':[0xD5,0x0A]
+};
+// The conditional jumps, and those on CX.
+const JCC_OPS = {'JO':0x70,'JNO':0x71,'JB':0x72,'JC':0x72,'JNAE':0x72,'JNB':0x73,'JNC':0x73,'JAE':0x73,
+  'JZ':0x74,'JE':0x74,'JNZ':0x75,'JNE':0x75,'JBE':0x76,'JNA':0x76,'JA':0x77,'JNBE':0x77,
+  'JS':0x78,'JNS':0x79,'JP':0x7A,'JNP':0x7B,'JL':0x7C,'JNGE':0x7C,'JGE':0x7D,'JNL':0x7D,
+  'JLE':0x7E,'JNG':0x7E,'JG':0x7F,'JNLE':0x7F};
+const LOOP_OPS = {'LOOPNZ':0xE0,'LOOPNE':0xE0,'LOOPZ':0xE1,'LOOPE':0xE1,'LOOP':0xE2,'JCXZ':0xE3};
 
 function assembleInstruction(text, addr, defs, lbls, ln) {
   text = text.trim();
@@ -17,9 +37,18 @@ function assembleInstruction(text, addr, defs, lbls, ln) {
   else { mn = text.slice(0, spIdx); operandStr = text.slice(spIdx).trim(); }
   mn = mn.toUpperCase();
 
-  // Handle REP/REPE/REPZ/REPNE/REPNZ prefix
-  if (mn === 'REP' || mn === 'REPE' || mn === 'REPZ' || mn === 'REPNE' || mn === 'REPNZ') {
-    let prefixByte = (mn === 'REPNE' || mn === 'REPNZ') ? 0xF2 : 0xF3;
+  // LOCK goes before any instruction but a jump or a call, REP included. The
+  // instruction keeps the line's address, which $ in its operands means.
+  if (mn === 'LOCK') {
+    let inner = (operandStr.match(/^\w+/) || [''])[0].toUpperCase();
+    if (!inner || inner === 'LOCK') return {err: 'LOCK goes before an instruction, on the same line'};
+    if (inner === 'JMP' || inner === 'CALL' || JCC_OPS[inner] || LOOP_OPS[inner]) return {err: `LOCK does not go before ${inner}`};
+    let r = assembleInstruction(operandStr, addr, defs, lbls, ln);
+    return r.err ? r : {bytes: [0xF0, ...r.bytes]};
+  }
+
+  if (REP_PREFIXES[mn]) {
+    let prefixByte = REP_PREFIXES[mn];
     let innerMn = operandStr.trim().toUpperCase();
     let innerBytes = STRING_OP_BYTES[innerMn];
     if (innerBytes) return {bytes: [prefixByte, ...innerBytes]};
@@ -60,6 +89,11 @@ const OPERAND_COUNTS = {
   AND:[2,2], SUB:[2,2], XOR:[2,2], CMP:[2,2], TEST:[2,2], LEA:[2,2], XCHG:[2,2],
   ROL:[1,2], ROR:[1,2], RCL:[1,2], RCR:[1,2], SHL:[1,2], SAL:[1,2], SHR:[1,2], SAR:[1,2]
 };
+// Every mnemonic the assembler takes, read from the tables above: an
+// instruction added to one of them is known everywhere that asks (a label
+// without a colon before it, the editor's colours and completion).
+const MNEMONICS = new Set(['LOCK', ...[REP_PREFIXES, SIMPLE_OPS, JCC_OPS, LOOP_OPS, OPERAND_COUNTS].flatMap(t => Object.keys(t))]);
+function isInstruction(tok) { return MNEMONICS.has((tok || '').toUpperCase()); }
 function operandCountError(mn, n, min, max) {
   if (n >= min && n <= max) return null;
   const words = ['no operands', 'one operand', 'two operands', 'three operands'];
@@ -68,18 +102,7 @@ function operandCountError(mn, n, min, max) {
 }
 
 function encodeInstruction(mn, operands, addr, defs, lbls) {
-  const simpleOps = {
-    'NOP':[0x90],'RET':[0xC3],'IRET':[0xCF],'HLT':[0xF4],
-    'CLI':[0xFA],'STI':[0xFB],'CLC':[0xF8],'STC':[0xF9],'CMC':[0xF5],
-    'CLD':[0xFC],'STD':[0xFD],
-    'PUSHA':[0x60],'POPA':[0x61],'PUSHF':[0x9C],'POPF':[0x9D],
-    ...STRING_OP_BYTES,
-    'CBW':[0x98],'CWD':[0x99],
-    'XLAT':[0xD7],'LAHF':[0x9F],'SAHF':[0x9E],
-    'DAA':[0x27],'DAS':[0x2F],'AAA':[0x37],'AAS':[0x3F],
-    'AAM':[0xD4,0x0A],'AAD':[0xD5,0x0A]
-  };
-  if (simpleOps[mn]) {
+  if (SIMPLE_OPS[mn]) {
     let ops = operands.filter(o => o.trim());
     // RET/AAM/AAD are the only ones here that take an operand; every other
     // mnemonic must reject one instead of silently discarding it.
@@ -90,7 +113,7 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
       return {bytes: [mn === 'AAM' ? 0xD4 : 0xD5, checkFits(v, 8, 'The base', ops[0])]};
     }
     if (ops.length) return {err: optImm ? `${mn} takes at most one immediate operand` : `${mn} takes no operands`};
-    return {bytes: simpleOps[mn].slice()};   // a fresh array per line, as before STRING_OP_BYTES was shared
+    return {bytes: SIMPLE_OPS[mn].slice()};   // a fresh array per line, as before STRING_OP_BYTES was shared
   }
 
   let counts = OPERAND_COUNTS[mn];
@@ -135,29 +158,15 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
     return {err: needRegOrMem(mn, operands[0])};
   }
 
-  const jccMap = {'JO':0x70,'JNO':0x71,'JB':0x72,'JC':0x72,'JNAE':0x72,'JNB':0x73,'JNC':0x73,'JAE':0x73,
-    'JZ':0x74,'JE':0x74,'JNZ':0x75,'JNE':0x75,'JBE':0x76,'JNA':0x76,'JA':0x77,'JNBE':0x77,
-    'JS':0x78,'JNS':0x79,'JP':0x7A,'JNP':0x7B,'JL':0x7C,'JNGE':0x7C,'JGE':0x7D,'JNL':0x7D,
-    'JLE':0x7E,'JNG':0x7E,'JG':0x7F,'JNLE':0x7F};
-  if (jccMap[mn] !== undefined) {
+  let rel8 = JCC_OPS[mn] || LOOP_OPS[mn];
+  if (rel8) {
     let cerr = operandCountError(mn, operands.length, 1, 1);
     if (cerr) return {err: cerr};
     let target = resolveLabel(operands[0], defs, lbls);
     if (target === null) return {err: `Unknown label ${operands[0]}`};
     let disp = target - (addr + 2);
-    if (disp < -128 || disp > 127) return {err: `Branch too far (${disp})`};
-    return {bytes: [jccMap[mn], disp & 0xFF]};
-  }
-
-  const loopMap = {'LOOPNZ':0xE0,'LOOPNE':0xE0,'LOOPZ':0xE1,'LOOPE':0xE1,'LOOP':0xE2,'JCXZ':0xE3};
-  if (loopMap[mn] !== undefined) {
-    let cerr = operandCountError(mn, operands.length, 1, 1);
-    if (cerr) return {err: cerr};
-    let target = resolveLabel(operands[0], defs, lbls);
-    if (target === null) return {err: `Unknown label ${operands[0]}`};
-    let disp = target - (addr + 2);
-    if (disp < -128 || disp > 127) return {err: `Loop too far`};
-    return {bytes: [loopMap[mn], disp & 0xFF]};
+    if (disp < -128 || disp > 127) return {err: LOOP_OPS[mn] ? 'Loop too far' : `Branch too far (${disp})`};
+    return {bytes: [rel8, disp & 0xFF]};
   }
 
   if (mn === 'JMP') {
@@ -303,7 +312,7 @@ function segPrefixBytes(op) {
   if (!op || op.segOvr === undefined) return [];
   let bpBased = (op.rm === 2 || op.rm === 3 || (op.rm === 6 && op.mod !== 0));
   let defaultSeg = bpBased ? 2 : 3; // SS=2, DS=3
-  if (op.segOvr !== defaultSeg) return [[0x26, 0x2E, 0x36, 0x3E][op.segOvr]];
+  if (op.segOvr !== defaultSeg) return [segPrefix286(op.segOvr)];
   return [];
 }
 
@@ -351,7 +360,7 @@ function assembleMOV(dst, src, defs, lbls, addr) {
     let wide = dst.type === 'reg16' ? 1 : 0;
     if (src.mod === 0 && src.rm === 6 && dst.reg === 0) {
       let pfx = [];
-      if (src.segOvr !== undefined && src.segOvr !== 3) pfx.push([0x26,0x2E,0x36,0x3E][src.segOvr]);
+      if (src.segOvr !== undefined && src.segOvr !== 3) pfx.push(segPrefix286(src.segOvr));
       return {bytes: [...pfx, wide ? 0xA1 : 0xA0, src.disp & 0xFF, (src.disp >> 8) & 0xFF]};
     }
     let modrm = encodeModRM(dst.reg, src);
@@ -361,7 +370,7 @@ function assembleMOV(dst, src, defs, lbls, addr) {
     let wide = src.type === 'reg16' ? 1 : 0;
     if (dst.mod === 0 && dst.rm === 6 && src.reg === 0) {
       let pfx = [];
-      if (dst.segOvr !== undefined && dst.segOvr !== 3) pfx.push([0x26,0x2E,0x36,0x3E][dst.segOvr]);
+      if (dst.segOvr !== undefined && dst.segOvr !== 3) pfx.push(segPrefix286(dst.segOvr));
       return {bytes: [...pfx, wide ? 0xA3 : 0xA2, dst.disp & 0xFF, (dst.disp >> 8) & 0xFF]};
     }
     let modrm = encodeModRM(src.reg, dst);

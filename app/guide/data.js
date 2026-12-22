@@ -160,7 +160,8 @@ instructions: `<h3>Instruction Set</h3>
 <tr><td><code>SCASB / SCASW</code></td><td>Compare AL/AX with [ES:DI], set flags</td></tr>
 <tr><td><code>REP</code></td><td>Repeat CX times (MOVSB/W, STOSB/W, LODSB/W)</td></tr>
 <tr><td><code>REPE / REPZ</code></td><td>Repeat while ZF=1 (CMPSB/W, SCASB/W)</td></tr>
-<tr><td><code>REPNE / REPNZ</code></td><td>Repeat while ZF=0 (CMPSB/W, SCASB/W)</td></tr></table>
+<tr><td><code>REPNE / REPNZ</code></td><td>Repeat while ZF=0 (CMPSB/W, SCASB/W)</td></tr>
+<tr><td><code>LOCK</code></td><td>Before an instruction: keep the bus for it. No effect with one processor</td></tr></table>
 <p class="guide-note">Write the B or W form. <code>MOVS</code>, <code>STOS</code>, <code>LODS</code>, <code>CMPS</code> and <code>SCAS</code> without it are not taken as instructions.</p>
 <p class="guide-note"><code>CLD</code> &rarr; SI/DI increment; <code>STD</code> &rarr; SI/DI decrement.</p>
 
