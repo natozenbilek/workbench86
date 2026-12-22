@@ -47,6 +47,16 @@ const ASM_MAX_LINE = 4000;
 // The most passes an assembly takes (assembleSource, below).
 const ASM_MAX_PASSES = 100;
 
+// ES: before an instruction is an override, which this assembler takes in the
+// operand. Read as a label it was dropped, and the instruction used DS. The
+// instructions with no operand to put it in take it as a byte on the line above.
+function segNotLabel(seg, rest) {
+  let m = /^(?:LODS|MOVS|CMPS)[BW]\b|^XLAT\b/i.exec(rest);
+  return `${seg} is a segment register, not a label. ` + (m
+    ? `For ${m[0].toUpperCase()}, put DB ${{ ES: '26H', CS: '2EH', SS: '36H', DS: '3EH' }[seg]} on the line above it`
+    : `Write the override in the operand, as in MOV AL,${seg}:[BX]`);
+}
+
 // Assembles a source text and touches nothing else: not the simulator's memory
 // or registers, not the editor, not the log. A check made while the student
 // types, or a grader, can call it as often as it likes. The expression code
@@ -96,6 +106,8 @@ function assembleSource(src) {
           }
         }
       }
+      let sg = /^[CDES]S$/i.test(label || '') ? [label, l] : (/^([CDES]S)\s*:\s*(.*)/i.exec(l) || []).slice(1);
+      if (sg.length) return {type:'error', msg: segNotLabel(sg[0].toUpperCase(), sg[1])};
       if (!l && label) return {type:'label', label};
       if (/^INCLUDE\s+\S/i.test(l)) return {type:'include', label, msg:'INCLUDE goes on a line of its own, with no label'};   // it said "Unknown instruction: INCLUDE"
       let om = l.match(/^ORG\s+(.+)/i);
@@ -143,6 +155,7 @@ function assembleSource(src) {
 
       for (let item of items) {
         if (item.type === 'long') { lineErr(item, `More than ${ASM_MAX_LINE} characters on one line`); continue; }
+        if (item.type === 'error') { lineErr(item, item.msg); continue; }
         if (item.type === 'include') { lineErr(item, item.msg || 'INCLUDE takes PATCALLS.INC only: its names are built in'); continue; }
         if (item.label) {
           let u = item.label.toUpperCase();

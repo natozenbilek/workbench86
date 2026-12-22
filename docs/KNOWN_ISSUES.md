@@ -237,6 +237,10 @@ Each is documented in [manual.md](manual.md#how-the-assembler-works).
 The assembler rejects these with an error:
 
 - `LDS`, `LES`, `INTO`, `LOCK`, `WAIT` and `ESC`.
+- A segment override before the instruction (`ES: MOV AL,[BX]`): it goes in the
+  operand, `MOV AL,ES:[BX]`. `LODSB`, `MOVSB`, `CMPSB`, their word forms and
+  `XLAT` have no operand for it, so put the prefix byte on the line above them:
+  `DB 26H` for `ES`, `2EH` for `CS`, `36H` for `SS` and `3EH` for `DS`.
 - Indirect `JMP` and `CALL` through a register or memory (`JMP BX`,
   `CALL [BX]`), which fail with `Unknown label`. The CPU model executes those
   opcodes (`FF /2` and `FF /4`); only the assembler lacks them.

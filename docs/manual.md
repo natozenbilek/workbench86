@@ -559,7 +559,7 @@ Implemented:
 - String operations: `MOVSB`, `MOVSW`, `STOSB`, `STOSW`, `LODSB`, `LODSW`, `CMPSB`, `CMPSW`, `SCASB` and `SCASW`, with the repeat prefixes. The forms with operands, such as `MOVS BYTE PTR [DI],[SI]`, are not accepted.
 - Near control flow: `JMP` and `CALL` to a label, the conditional jumps, `JCXZ`, `LOOP`, `LOOPE`, `LOOPZ`, `LOOPNE`, `LOOPNZ`, `RET`, `RET n`, `INT`, `IRET`. `INT n` for any n other than 28H jumps through the interrupt vector table when the vector is set, and otherwise does nothing.
 - Flag control: `CLC`, `STC`, `CMC`, `CLD`, `STD`, `CLI`, `STI`.
-- Prefixes: the segment overrides `CS:`, `DS:`, `ES:` and `SS:`.
+- Prefixes: the segment overrides `CS:`, `DS:`, `ES:` and `SS:`, written in the operand, as in `MOV AL,ES:[BX]`. Before the instruction (`ES: MOV AL,[BX]`) they are an error.
 - Also `NOP` and `HLT`.
 
 Not implemented:

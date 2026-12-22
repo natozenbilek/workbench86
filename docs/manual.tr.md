@@ -559,7 +559,7 @@ Uygulanmış olanlar:
 - String komutları: `MOVSB`, `MOVSW`, `STOSB`, `STOSW`, `LODSB`, `LODSW`, `CMPSB`, `CMPSW`, `SCASB` ve `SCASW`, tekrar ön ekleriyle birlikte. `MOVS BYTE PTR [DI],[SI]` gibi operandlı biçimler kabul edilmez.
 - Near control flow: bir label'a `JMP` ve `CALL`, koşullu sıçramalar, `JCXZ`, `LOOP`, `LOOPE`, `LOOPZ`, `LOOPNE`, `LOOPNZ`, `RET`, `RET n`, `INT`, `IRET`. 28H dışındaki her n için `INT n`, vektör kuruluysa interrupt vektör tablosu üzerinden atlar, kurulu değilse bir şey yapmaz.
 - Flag control: `CLC`, `STC`, `CMC`, `CLD`, `STD`, `CLI`, `STI`.
-- Ön ekler: `CS:`, `DS:`, `ES:` ve `SS:` segment override'ları.
+- Ön ekler: `CS:`, `DS:`, `ES:` ve `SS:` segment override'ları. Operandın içine yazılır: `MOV AL,ES:[BX]`. Komutun önüne yazılırsa (`ES: MOV AL,[BX]`) hata verir.
 - Ayrıca `NOP` ve `HLT`.
 
 Uygulanmamış olanlar:

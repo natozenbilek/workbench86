@@ -421,4 +421,19 @@ check('LOCK is still a name: a label with its colon, a DB line, an EQU; and a la
   ['JMP LOCK\nLOCK: INC BX', 'MOV AL,[LOCK]\nLOCK DB 7', 'LOCK EQU 5\nMOV AL,LOCK', 'JMP LOCK1\nLOCK1 INC BX'].map(function (l) { var r = assemble('ORG 100H\n' + l); return [r.ok, asmOutput[asmOutput.length - 1].bytes]; }),
   [[true, [0x43]], [true, [7]], [true, [0xB0, 5]], [true, [0x43]]]);
 
+// A segment register is no label: ES: before an instruction is an override, which goes in the operand.
+var OVR = 'Line 2: ES is a segment register, not a label. ';
+check('a segment override before an instruction, or alone on a line, is an error that says how to write it (before: taken for a label, and the instruction read DS)',
+  ['ES: MOV AL,[BX]', 'es mov al,[bx]', 'ES:\nMOV AL,[BX]', 'L1: ES: MOV AL,[BX]', 'ES DB 1', 'ES EQU 5'].map(function (l) {
+    var r = assemble('ORG 100H\n' + l + '\nHLT'); return [r.ok, r.log.indexOf(OVR + 'Write the override in the operand, as in MOV AL,ES:[BX]') >= 0]; })
+  .concat(['CS: INC BX', 'SS: INC BX', 'DS: INC BX'].map(function (l) { return /is a segment register, not a label/.test(assemble(l).log); })),
+  [[false, true], [false, true], [false, true], [false, true], [false, true], [false, true], true, true, true]);
+var viaDb = [['CS', '2EH'], ['DS', '3EH'], ['ES', '26H'], ['SS', '36H']].map(function (s) {
+  return assemble(s[0] + ': LODSB').log.indexOf('For LODSB, put DB ' + s[1] + ' on the line above it') >= 0; });
+assemble('ORG 100H\nDB 26H\nLODSB\nHLT'); ES = 0x90; SI = 0x10; wb(pa(0x90, 0x10), 0x77); wb(pa(0x80, 0x10), 0x11); execOne();
+check('a string instruction has no operand for it: the error gives the DB line, and that line works', [viaDb, AX & 0xFF], [[true, true, true, true], 0x77]);
+check('the override in the operand, and a name that begins like a segment register, are as before',
+  ['MOV AL,ES:[BX]', 'MOV AL,[ES:BX]', 'ES1: INC BX', 'ESC1 INC BX', 'MOV ES,AX', 'PUSH CS'].map(function (l) { var r = assemble('ORG 100H\n' + l); return [r.ok, asmLines[0].bytes]; }),
+  [[true, [0x26, 0x8A, 0x07]], [true, [0x26, 0x8A, 0x07]], [true, [0x43]], [true, [0x43]], [true, [0x8E, 0xC0]], [true, [0x0E]]]);
+
 report('assembler');
