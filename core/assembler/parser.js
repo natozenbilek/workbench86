@@ -87,7 +87,9 @@ function assembleSource(src) {
         if (fm && !isInstruction(fm[1])) { label = fm[1]; l = l.slice(fm[1].length).trim(); }
         else {
           let fm2 = l.match(/^(\w+)\s+/);
-          if (fm2 && !isInstruction(fm2[1]) && !isDirective(fm2[1])) {
+          // LOCK is a prefix the assembler does not have: taken for a label, it
+          // left the instruction without it, and nothing said so.
+          if (fm2 && !isInstruction(fm2[1]) && !isDirective(fm2[1]) && !/^LOCK$/i.test(fm2[1])) {
             let rest = l.slice(fm2[1].length).trim();
             let nextTok = rest.split(/[\s,]+/)[0];
             if (isInstruction(nextTok)) { label = fm2[1]; l = rest; }

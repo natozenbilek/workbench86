@@ -412,4 +412,13 @@ check('a label whose address moves back and forth from one pass to the next is a
 check('the status bar counts one instruction as one (before: "Assembled 1 instructions.")',
   [assemble('HLT').log.split('.')[0], assemble('NOP\nHLT').log.split('.')[0]], ['Assembled 1 instruction', 'Assembled 2 instructions']);
 
+// LOCK is a prefix the assembler does not have, written before an instruction.
+check('LOCK before an instruction is an error on its line (before: taken for a label, and the instruction assembled without it)',
+  ['LOCK INC BYTE PTR [200H]', 'lock add [200H],al', 'LOCK REP MOVSB', 'L1: LOCK INC BX', 'LOCK'].map(function (l) {
+    var r = assemble('ORG 100H\n' + l + '\nHLT'); return [r.ok, r.log.indexOf('Line 2: Unknown instruction: LOCK') >= 0]; }),
+  [[false, true], [false, true], [false, true], [false, true], [false, true]]);
+check('LOCK is still a name: a label with its colon, a DB line, an EQU; and a label without a colon still goes before an instruction',
+  ['JMP LOCK\nLOCK: INC BX', 'MOV AL,[LOCK]\nLOCK DB 7', 'LOCK EQU 5\nMOV AL,LOCK', 'JMP LOCK1\nLOCK1 INC BX'].map(function (l) { var r = assemble('ORG 100H\n' + l); return [r.ok, asmOutput[asmOutput.length - 1].bytes]; }),
+  [[true, [0x43]], [true, [7]], [true, [0xB0, 5]], [true, [0x43]]]);
+
 report('assembler');
