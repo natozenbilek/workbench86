@@ -25,7 +25,7 @@ var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pa
   'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
   'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short',
   'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S', 'baud', 'start bit', 'data bit', 'stop bit', 'frame', '8N2',
-  'Device', 'monitor', 'Terminal', 'Upload and Run', 'segment', 'offset', 'U01'];
+  'Device', 'monitor', 'Terminal', 'Upload and Run', 'segment', 'offset', 'U01', 'Simulate anyway', 'Copy'];
 var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
@@ -654,5 +654,28 @@ var WAIT_G = +/'G 0080:' \+ addrStr \+ '\\r\\n', PAT_PROMPT, (\d+), gen/.exec(co
 assemble('ORG 0500H\nMOV AL,5\nORG 0600H\nMOV AL,1');
 check('l: ORG puts the program where the drawings say', asmLines.filter(function (a) { return a.bytes.length; }).map(function (a) { return hex(a.addr, 4); }), ['0500', '0600']);
 check('l: an error of the board has the code it says', [RESULTS.error[0], tells(9, 'say', [RESULTS.error[0]]), readFile(TEST_ROOT + '/docs/hardware-guide.md').indexOf(said('l-e30', 'en').filter(function (t) { return /^ERROR/.test(t); })[0]) > 0], ['B01', true, true]);
+
+// The thirteenth lesson: board mode, the label and the codes.
+begin(12); sentAt = null;
+check('m: each step in turn, and the ones that send wait for it', lesson.steps.map(function (s, i) {
+  at = i; done = false; var before = look(); sentAt = i; var after = look();
+  return before[1] === (s.kind !== 'send') && after[1] && before[2] === null;
+}).indexOf(false), -1);
+check('m: a step shows a drawing or a place of the page, and only what is sent moves', lesson.steps.filter(function (s) {
+  if (!s.pic) return !s.at || s.kind;
+  return s.at || ['en', 'tr'].some(function (l) { return (drawn(s.pic, l).indexOf('data-go=') > 0) !== (s.kind === 'send'); });
+}).length, 0);
+var pill = readFile(TEST_ROOT + '/app/render/core.js'), GUIDE = readFile(TEST_ROOT + '/docs/hardware-guide.md'), source = core + up;
+['en', 'tr'].forEach(function (l) {
+  check('m ' + l + ': the strip, its button and the closed buttons are the page\'s', [said('l-lock', l).indexOf('Board connected.') > 0 && PAGE.indexOf('<b>Board connected.</b>') > 0, said('l-lock', l).indexOf('Simulate anyway') > 0 && PAGE.indexOf('>Simulate anyway</button>') > 0,
+    said('l-open-shut', l).slice(1, 5).filter(function (t) { return ['stepBtn', 'stepBackBtn', 'runBtn', 'simResetBtn'].some(function (id) { return new RegExp('id="' + id + '"[^\\n]*(>|Step )' + t, 'i').test(PAGE); }); }).length], [true, true, 4]);
+  check('m ' + l + ': the labels are those the page has', said('l-pill-sim', l).concat(said('l-pill-board', l)).filter(function (t) { return /^[A-Z]{5,}( [A-Z]+)?$/.test(t); }).map(function (t) { return pill.indexOf("'" + t + "'") > 0 || pill.indexOf(t + ":'") > 0; }), [true, true, true, true, true]);
+  check('m ' + l + ': the letters are all the letters of the codes, and no other', said('l-families', l).filter(function (t) { return /^[A-Z]$/.test(t); }).sort().join(''), Array.from(new Set((source.match(/'[A-Z]\d\d'/g) || []).map(function (c) { return c[1]; }).concat((source.match(/\[Warning W/g) || []).map(function () { return 'W'; })))).sort().join(''));
+  check('m ' + l + ': each code drawn is one the page writes, and is in the guide', said('l-c-codes', l).concat(said('l-a-codes', l)).filter(function (t) { return /^[A-Z]\d\d$/.test(t); }).filter(function (c) { return source.indexOf("'" + c + "'") < 0 || GUIDE.indexOf('| ' + c + ' |') < 0; }), []);
+  check('m ' + l + ': the first line of the log is the one Copy writes', [' | last code: ', ' | last upload: ', 'workbench86 '].map(function (t) { return core.indexOf("'" + t) > 0 && said('l-copy', l).some(function (x) { return x.indexOf(t) >= 0; }); }), [true, true, true]);
+});
+check('m: the log Copy takes has the bytes of the program, as the lesson warns', up.indexOf("serialRxLog += val + ' ';") > 0, true);
+check('m: with a board the page picks among the labels drawn', (/s = serialBusy[^\n]*/.exec(pill)[0].match(/'[A-Z ]{5,}'/g) || []).join(), "'UPLOADING','BOARD RUNNING','BOARD'");
+check('m: the menu it marks has the source code, and the Terminal has Copy', [/Source/.test(PAGE.slice(PAGE.indexOf('id="overflowMenu"'))), />Copy<\/button>/.test(PAGE)], [true, true]);
 
 report('lessons');

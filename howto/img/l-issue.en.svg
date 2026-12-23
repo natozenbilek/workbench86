@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 170" width="680" height="170" role="img" aria-labelledby="l-issue-en-t l-issue-en-d" lang="en">
+<title id="l-issue-en-t">Reporting a problem</title>
+<desc id="l-issue-en-d">The log from Copy is shown to the assistant first. If that does not help, an issue is opened on GitHub; anyone can read it, so no homework goes in.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-amb" x="24" y="60" width="86" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-amb m" x="67.0" y="81" font-size="15" font-weight="700">Copy</text>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M118,75 H168 m-9,-7 l9,7 l-9,7"/>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M176,134 H280"/>
+<circle class="f-bg s-grn" cx="228" cy="66" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M222,63 v2 M234,63 v2 M221,72 q7,6 14,0"/>
+<path class="f-grn-l s-grn" stroke-width="3" stroke-linejoin="round" d="M208,132 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<text class="tx f-grn m" x="228" y="158" font-size="17" font-weight="700">the assistant</text>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M288,75 H338 m-9,-7 l9,7 l-9,7"/>
+<rect class="f-bg s-blu" x="350" y="22" width="306" height="112" rx="8" stroke-width="3"/>
+<path class="n s-blu" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M350,52 h306"/>
+<text class="tx f-text2" x="364" y="43" font-size="15" font-weight="700">GitHub: natozenbilek/workbench86</text>
+<rect class="f-blu-l s-blu" x="366" y="68" width="116" height="38" rx="5" stroke-width="2"/>
+<text class="tx f-blu m" x="424" y="93" font-size="16" font-weight="700">New issue</text>
+<text class="tx f-text2" x="500" y="84" font-size="15.5" font-weight="700">anyone can read it</text>
+<text class="tx f-red" x="500" y="108" font-size="15.5" font-weight="700">no homework</text>
+<text class="tx f-blu m" x="503" y="158" font-size="17" font-weight="700">issue</text>
+</svg>

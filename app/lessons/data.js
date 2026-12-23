@@ -1008,6 +1008,84 @@ const LESSONS = [{
         'Hata yolun sonu değildir: kodu okuyun, dediğini yapın, PAT RESET\'e basıp yeniden yükleyin.'],
     },
   ],
+}, {
+  id: 'board-mode',
+  title: ['Board mode and error codes', 'Kart modu ve hata kodları'],
+  key: null, file: null,
+  drawn: true,
+  steps: [
+    {
+      teaches: 'board mode', kind: 'send', pic: 'l-lock', at: null, btn: ['Connect', 'Bağlan'],
+      say: ['When a board connects, one more thing changes on the page. Press Connect.',
+        'Kart bağlanınca sayfada bir şey daha değişir. Bağlan\'a basın.'],
+      then: ['The Debug panel is locked. What you upload runs on the board, and the board does not send back what is in its boxes.',
+        'Debug paneli kilitlendi. Yüklediğiniz program kartta çalışır, kart da kendi kutularındaki sayıları geri göndermez.'],
+    },
+    {
+      teaches: 'what stays open', pic: 'l-open-shut', at: null,
+      say: ['Only the simulator\'s buttons close. You can still write a program, press Assemble and upload.',
+        'Yalnız simülatörün düğmeleri kapanır. Program yazabilir, Assemble\'a basabilir, yükleyebilirsiniz.'],
+    },
+    {
+      teaches: 'Simulate anyway', kind: 'send', pic: 'l-anyway', at: null, btn: ['Simulate anyway', 'Simulate anyway'],
+      say: ['To use the simulator again you can press Disconnect. With **Simulate anyway** the board stays connected: press it.',
+        'Simülatöre dönmek için Disconnect\'e basabilirsiniz. **Simulate anyway** ile kart bağlı kalır: ona basın.'],
+      then: ['The panel is open again and shows the numbers of the simulator, not of the board. The next upload locks it again.',
+        'Panel yeniden açıldı, kartın değil simülatörün sayılarını gösterir. Bir sonraki yükleme onu yeniden kilitler.'],
+    },
+    {
+      teaches: 'the label with no board', pic: 'l-pill-sim', at: null, sees: ['READY', 'RUNNING'],
+      say: ['You know the word at the lower left. With no board it tells about the simulator: READY or RUNNING.',
+        'Sol alttaki durum yazısını biliyorsunuz. Kart yokken simülatörü anlatır: READY ya da RUNNING.'],
+    },
+    {
+      teaches: 'the label with a board', kind: 'send', pic: 'l-pill-board', at: null, btn: ['Upload and Run', 'Upload and Run'], sees: ['BOARD', 'RUNNING', 'RESET'],
+      say: ['With a board it shows what the board is doing. Press Upload and Run and watch it.',
+        'Kart bağlıyken kartın ne yaptığını gösterir. Upload and Run\'a basıp yazıyı izleyin.'],
+      then: ['While it says BOARD RUNNING the board does not listen. Press PAT RESET before the next upload.',
+        'BOARD RUNNING yazarken kart dinlemez. Bir sonraki yüklemeden önce PAT RESET\'e basın.'],
+    },
+    {
+      teaches: 'the letters', pic: 'l-families', at: null,
+      say: ['You know U01 and B01. The letter of a code tells what kind of trouble it is, and there are five.',
+        'U01 ve B01\'i biliyorsunuz. Koddaki harf, sorunun türünü söyler. Beş harf var.'],
+    },
+    {
+      teaches: 'codes with C', pic: 'l-c-codes', at: null,
+      say: ['C is for the connection. With C01 another tab of the browser or another program holds the port.',
+        'C, bağlantı demektir. C01\'de portu tarayıcının başka bir sekmesi ya da başka bir program tutuyordur.'],
+    },
+    {
+      teaches: 'codes with A', pic: 'l-a-codes', at: null,
+      say: ['With an A code nothing went to the board. The most common is A02: Assemble found an error in your program.',
+        'A kodunda karta hiçbir şey gitmemiştir. En sık görüleni A02: Assemble programınızda hata bulmuştur.'],
+    },
+    {
+      teaches: 'codes with W', pic: 'l-noise', at: null,
+      say: ['W is only a warning, and the page goes on. W01 says there was noise on the line: if it repeats, look at the cable.',
+        'W yalnız bir uyarıdır, sayfa işini sürdürür. W01 hatta cızırtı olduğunu söyler: tekrarlarsa kabloya bakın.'],
+    },
+    {
+      teaches: 'the whole list', at: 'menu',
+      say: ['The list of all the codes is on GitHub. Open **Source code** in this menu: it is in the folder docs, in the file hardware-guide.',
+        'Bütün kodların listesi GitHub\'da. Bu menüden **Source code**\'u açın: docs klasöründe, hardware-guide dosyasında.'],
+    },
+    {
+      teaches: 'Copy', pic: 'l-copy', at: null,
+      say: ['If you cannot solve an error, press **Copy** in the Terminal. It copies the log and puts the last code and upload on top.',
+        'Bir hatayı çözemezseniz Terminal\'deki **Copy**\'ye basın. Kaydı kopyalar, başına son kodu ve yüklemeyi ekler.'],
+    },
+    {
+      teaches: 'report it', pic: 'l-issue', at: null,
+      say: ['Show the log to the lab assistant first. If need be, open an issue on GitHub: anyone can read it, and the log has the bytes of your program, so no homework.',
+        'Kaydı önce asistana gösterin. Çözülmezse GitHub\'da bir issue açın: herkes okur, kayıtta programınızın byte\'ları da var, ödevse koymayın.'],
+    },
+    {
+      teaches: null, kind: 'last', pic: 'l-three', at: null,
+      say: ['When something goes wrong: look at the lower left, read the letter, do what the sentence says.',
+        'Bir şey ters giderse: durum yazısına bakın, harfi okuyun, cümlenin dediğini yapın.'],
+    },
+  ],
 }];
 
 // The lesson to open when none is chosen: the first one not finished yet, and the

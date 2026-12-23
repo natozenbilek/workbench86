@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 196" width="680" height="196" role="img" aria-labelledby="l-lock-en-t l-lock-en-d" lang="en">
+<title id="l-lock-en-t">Board mode</title>
+<desc id="l-lock-en-d">When a board connects the Debug panel dims and locks, and a strip says Board connected, with the button Simulate anyway.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-text3" x="16" y="10" width="648" height="176" rx="8" stroke-width="2"/>
+<path class="n s-text3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M16,48 H664"/>
+<rect class="f-bg s-blu" x="512" y="14" width="136" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-blu m" x="580.0" y="35" font-size="15" font-weight="700">Device</text>
+<rect class="f-blu-l s-blu" x="32" y="62" width="250" height="108" rx="6" stroke-width="2"/>
+<text class="tm f-blu m" x="157" y="122" font-size="18" font-weight="700">MOV AL,5</text>
+<rect class="f-bg s-grn" x="300" y="62" width="348" height="108" rx="6" stroke-width="2.5"/>
+<rect class="n s-grn" x="312.0" y="106" width="75.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-grn m" x="349.5" y="128" font-size="13" font-weight="700">AX</text>
+<rect class="n s-grn" x="393.0" y="106" width="75.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-grn m" x="430.5" y="128" font-size="13" font-weight="700">BX</text>
+<rect class="n s-grn" x="474.0" y="106" width="75.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-grn m" x="511.5" y="128" font-size="13" font-weight="700">CX</text>
+<rect class="n s-grn" x="555.0" y="106" width="75.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-grn m" x="592.5" y="128" font-size="13" font-weight="700">DX</text>
+<text class="tx f-grn m" x="474" y="88" font-size="16" font-weight="700">Debug</text>
+<g data-go="0,0" data-at="0" data-dur="200" opacity="0"><rect class="f-bg s-grn" x="512" y="14" width="136" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-grn m" x="580.0" y="35" font-size="15" font-weight="700">Disconnect</text></g>
+<g data-go="0,0" data-at="500" data-dur="200" opacity="0"><rect class="f-bg s-text3" x="300" y="62" width="348" height="108" rx="6" stroke-width="2.5"/>
+<rect class="n s-text3" x="312.0" y="106" width="75.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-text3 m" x="349.5" y="128" font-size="13" font-weight="700">AX</text>
+<rect class="n s-text3" x="393.0" y="106" width="75.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-text3 m" x="430.5" y="128" font-size="13" font-weight="700">BX</text>
+<rect class="n s-text3" x="474.0" y="106" width="75.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-text3 m" x="511.5" y="128" font-size="13" font-weight="700">CX</text>
+<rect class="n s-text3" x="555.0" y="106" width="75.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-text3 m" x="592.5" y="128" font-size="13" font-weight="700">DX</text>
+<path class="n s-amb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M465,146 v-8 a9,9 0 0 1 18,0 v8"/>
+<rect class="f-amb" x="460" y="146" width="28" height="22" rx="4" stroke-width="0"/></g>
+<g data-go="0,0" data-at="900" data-dur="200" opacity="0"><rect class="f-amb-l s-amb" x="306" y="68" width="336" height="30" rx="4" stroke-width="2"/>
+<text class="tx f-amb" x="316" y="88" font-size="14" font-weight="700">Board connected.</text>
+<rect class="f-bg s-amb" x="510" y="71" width="126" height="24" rx="4" stroke-width="1.5"/>
+<text class="tx f-amb m" x="573" y="88" font-size="13" font-weight="700">Simulate anyway</text></g>
+</svg>

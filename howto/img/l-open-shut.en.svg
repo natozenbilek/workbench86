@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 140" width="680" height="140" role="img" aria-labelledby="l-open-shut-en-t l-open-shut-en-d" lang="en">
+<title id="l-open-shut-en-t">What closes and what stays</title>
+<desc id="l-open-shut-en-d">Closed: Step, Back, Run, Reset. Open: Assemble, Explorer, editor, Upload and Run.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<text class="tx f-red m" x="66" y="48" font-size="18" font-weight="700">closed</text>
+<rect class="f-bg s-red" x="128" y="27" width="124" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-red m" x="190.0" y="48" font-size="15" font-weight="700">Step</text>
+<rect class="f-bg s-red" x="262" y="27" width="124" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-red m" x="324.0" y="48" font-size="15" font-weight="700">Back</text>
+<rect class="f-bg s-red" x="396" y="27" width="124" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-red m" x="458.0" y="48" font-size="15" font-weight="700">Run</text>
+<rect class="f-bg s-red" x="530" y="27" width="124" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-red m" x="592.0" y="48" font-size="15" font-weight="700">Reset</text>
+<text class="tx f-grn m" x="66" y="118" font-size="18" font-weight="700">open</text>
+<rect class="f-bg s-grn" x="128" y="97" width="124" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-grn m" x="190.0" y="118" font-size="15" font-weight="700">Assemble</text>
+<rect class="f-bg s-grn" x="262" y="97" width="124" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-grn m" x="324.0" y="118" font-size="15" font-weight="700">Explorer</text>
+<rect class="f-bg s-grn" x="396" y="97" width="124" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-grn m" x="458.0" y="118" font-size="15" font-weight="700">editor</text>
+<rect class="f-bg s-grn" x="530" y="97" width="124" height="30" rx="5" stroke-width="2.5"/>
+<text class="tx f-grn m" x="592.0" y="118" font-size="15" font-weight="700">Upload and Run</text>
+</svg>

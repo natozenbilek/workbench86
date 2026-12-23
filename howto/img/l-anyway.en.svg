@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 168" width="680" height="168" role="img" aria-labelledby="l-anyway-en-t l-anyway-en-d" lang="en">
+<title id="l-anyway-en-t">Simulate anyway</title>
+<desc id="l-anyway-en-d">After Simulate anyway the panel unlocks, and the board stays connected.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-text3" x="24" y="14" width="400" height="120" rx="6" stroke-width="2.5"/>
+<rect class="n s-text3" x="36.0" y="58" width="88.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-text3 m" x="80.0" y="80" font-size="13" font-weight="700">AX</text>
+<rect class="n s-text3" x="130.0" y="58" width="88.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-text3 m" x="174.0" y="80" font-size="13" font-weight="700">BX</text>
+<rect class="n s-text3" x="224.0" y="58" width="88.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-text3 m" x="268.0" y="80" font-size="13" font-weight="700">CX</text>
+<rect class="n s-text3" x="318.0" y="58" width="88.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-text3 m" x="362.0" y="80" font-size="13" font-weight="700">DX</text>
+<path class="n s-amb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M215,108 v-8 a9,9 0 0 1 18,0 v8"/>
+<rect class="f-amb" x="210" y="108" width="28" height="22" rx="4" stroke-width="0"/>
+<rect class="f-amb-l s-amb" x="32" y="20" width="384" height="30" rx="4" stroke-width="2"/>
+<text class="tx f-amb" x="42" y="40" font-size="14" font-weight="700">Board connected.</text>
+<rect class="f-bg s-amb" x="282" y="23" width="128" height="24" rx="4" stroke-width="1.5"/>
+<text class="tx f-amb m" x="346" y="40" font-size="13" font-weight="700">Simulate anyway</text>
+<path class="n s-grn" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M426,74 H504"/>
+<rect class="f-grn-l s-grn" x="506" y="14" width="150" height="120" rx="8" stroke-width="3"/>
+<rect class="f-bg s-grn" x="522" y="30" width="80" height="26" rx="4" stroke-width="2.5"/>
+<text class="tm f-grn m" x="562" y="48" font-size="14" font-weight="700">80286</text>
+<g data-go="0,0" data-at="0" data-dur="200" opacity="0"><rect class="n s-amb" x="282" y="23" width="128" height="24" rx="4" stroke-width="4"/></g>
+<g data-go="0,0" data-at="500" data-dur="200" opacity="0"><rect class="f-bg s-grn" x="24" y="14" width="400" height="120" rx="6" stroke-width="2.5"/>
+<rect class="n s-grn" x="36.0" y="58" width="88.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-grn m" x="80.0" y="80" font-size="13" font-weight="700">AX</text>
+<rect class="n s-grn" x="130.0" y="58" width="88.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-grn m" x="174.0" y="80" font-size="13" font-weight="700">BX</text>
+<rect class="n s-grn" x="224.0" y="58" width="88.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-grn m" x="268.0" y="80" font-size="13" font-weight="700">CX</text>
+<rect class="n s-grn" x="318.0" y="58" width="88.0" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-grn m" x="362.0" y="80" font-size="13" font-weight="700">DX</text>
+<text class="tx f-grn m" x="224" y="42" font-size="16" font-weight="700">Debug</text></g>
+<text class="tx f-blu m" x="224" y="158" font-size="17" font-weight="700">the page</text>
+<text class="tx f-grn m" x="581" y="158" font-size="17" font-weight="700">DIGIAC 2000</text>
+</svg>

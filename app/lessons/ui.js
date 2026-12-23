@@ -126,6 +126,7 @@ const LESSON_PLACES = {
   problems: () => document.getElementById('termPanel'),
   status: () => document.querySelector('.status-bar'),
   device: () => document.getElementById('serialBtn'),
+  menu: () => document.querySelector('.hd-overflow-btn'),
   upload: () => document.getElementById('uploadBtn'),
   state: () => document.getElementById('st'),
   terminal: () => document.getElementById('termBtn'),
@@ -144,7 +145,7 @@ function lessonPlace(name) {
   if (!name) return { el: null };
   let el = LESSON_PLACES[name]();
   if (lessonShown(el)) return { el };
-  let files = /^(files|folder|example|mine|download|new|open)$/.test(name), hidden = !/^(program|line|editor|tab|banner|errors|problems|status|settings|device|upload|state|terminal)/.test(name) && document.querySelector('.mn').classList.contains(files ? 'lp-hidden' : 'rp-hidden');
+  let files = /^(files|folder|example|mine|download|new|open)$/.test(name), hidden = !/^(program|line|editor|tab|banner|errors|problems|status|settings|device|upload|menu|state|terminal)/.test(name) && document.querySelector('.mn').classList.contains(files ? 'lp-hidden' : 'rp-hidden');
   return hidden ? { el: document.getElementById(files ? 'filesBtn' : 'debugBtn'), hidden } : { el: null };
 }
 // The lines of the lesson's program.

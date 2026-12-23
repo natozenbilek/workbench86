@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 160" width="680" height="160" role="img" aria-labelledby="l-copy-en-t l-copy-en-d" lang="en">
+<title id="l-copy-en-t">Copy</title>
+<desc id="l-copy-en-d">The text that Copy copies. Its first line has the last code and the last upload, below it are the lines of the Terminal.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-amb" x="24" y="14" width="632" height="112" rx="8" stroke-width="3"/>
+<path class="n s-amb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M24,44 h632"/>
+<text class="tx f-text2" x="38" y="35" font-size="15" font-weight="700">the text that Copy copies</text>
+<text class="tm f-amb" x="40" y="72" font-size="15" font-weight="700">workbench86 ... | last code: U03 | last upload: ...</text>
+<text class="tm f-text2" x="40" y="96" font-size="14" font-weight="600">=== UPLOAD: 6B @ 100H (C + ESC exit) ===</text>
+<text class="tm f-text2" x="40" y="116" font-size="14" font-weight="600">[WARN] No PAT: prompt after segment</text>
+<text class="tx f-amb m" x="340" y="150" font-size="16" font-weight="700">&#8593; Copy adds this line</text>
+</svg>

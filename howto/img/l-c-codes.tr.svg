@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 108" width="680" height="108" role="img" aria-labelledby="l-c-codes-tr-t l-c-codes-tr-d" lang="tr">
+<title id="l-c-codes-tr-t">C kodları</title>
+<desc id="l-c-codes-tr-d">C06: kart bağlı değil, Device'a basın. C01: port başka yerde açık, orayı kapatın.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-blu" x="24" y="10" width="84" height="38" rx="6" stroke-width="3"/>
+<text class="tm f-blu m" x="66" y="36" font-size="18" font-weight="700">C06</text>
+<text class="tx f-text" x="124" y="35" font-size="17" font-weight="600">kart bağlı değil</text>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M390,29 h30 m-8,-7 l8,7 l-8,7"/>
+<text class="tx f-grn" x="434" y="35" font-size="17" font-weight="700">Device'a basın</text>
+<rect class="f-bg s-blu" x="24" y="60" width="84" height="38" rx="6" stroke-width="3"/>
+<text class="tm f-blu m" x="66" y="86" font-size="18" font-weight="700">C01</text>
+<text class="tx f-text" x="124" y="85" font-size="17" font-weight="600">port başka yerde açık</text>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M390,79 h30 m-8,-7 l8,7 l-8,7"/>
+<text class="tx f-grn" x="434" y="85" font-size="17" font-weight="700">orayı kapatın</text>
+</svg>

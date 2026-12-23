@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 152" width="680" height="152" role="img" aria-labelledby="l-pill-board-tr-t l-pill-board-tr-d" lang="tr">
+<title id="l-pill-board-tr-t">Durum yazısı kartı anlatıyor</title>
+<desc id="l-pill-board-tr-d">BOARD, UPLOADING, BOARD RUNNING. PAT RESET yeniden BOARD'a döndürüyor.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-grn" x="20" y="20" width="130" height="38" rx="19" stroke-width="3"/>
+<circle class="f-grn" cx="40" cy="39" r="6"/>
+<text class="tm f-grn" x="54" y="45" font-size="16" font-weight="700">BOARD</text>
+<text class="tx f-text2 m" x="85.0" y="80" font-size="15" font-weight="600">bağlı</text>
+<g data-go="0,0" data-at="300" data-dur="200" opacity="0"><path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M156,39 H202 m-8,-7 l8,7 l-8,7"/>
+<rect class="f-bg s-blu" x="210" y="20" width="166" height="38" rx="19" stroke-width="3"/>
+<circle class="f-blu" cx="230" cy="39" r="6"/>
+<text class="tm f-blu" x="244" y="45" font-size="16" font-weight="700">UPLOADING</text>
+<text class="tx f-text2 m" x="293.0" y="80" font-size="15" font-weight="600">byte'lar gidiyor</text></g>
+<g data-go="0,0" data-at="1500" data-dur="200" opacity="0"><path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M382,39 H428 m-8,-7 l8,7 l-8,7"/>
+<rect class="f-bg s-amb" x="436" y="20" width="220" height="38" rx="19" stroke-width="3"/>
+<circle class="f-amb" cx="456" cy="39" r="6"/>
+<text class="tm f-amb" x="470" y="45" font-size="16" font-weight="700">BOARD RUNNING</text>
+<text class="tx f-text2 m" x="546.0" y="80" font-size="15" font-weight="600">program kartta</text></g>
+<g data-go="0,0" data-at="2700" data-dur="200" opacity="0"><path class="n s-amb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M546,92 V118 H85 V94 m-7,9 l7,-9 l7,9"/>
+<text class="tx f-amb m" x="316" y="140" font-size="16" font-weight="700">PAT RESET</text></g>
+</svg>
