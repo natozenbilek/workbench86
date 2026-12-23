@@ -540,7 +540,8 @@ Then a script does what a student would: open the program, Step, Back, in the
 second lesson change line 2, Assemble and Step twice, and also what a student should not: Step or Run too
 early, a Reset, another number, the change taken back, the old program loaded
 again, another file in front. In the third lesson it runs, pauses, sets the
-speed and resets, and does each at the wrong time too. A step must be done only by its own work, and
+speed and resets, and does each at the wrong time too; in the fourth it writes
+a label wrong, opens Problems, assembles and puts it right. A step must be done only by its own work, and
 otherwise name the button that brings the student back. The values the sentences
 name (such as AL is 05, 08, 09) must be the ones the engine gives. Every sentence must be
 there in both languages, with the same words marked, and every place and element

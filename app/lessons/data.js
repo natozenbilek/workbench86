@@ -13,7 +13,8 @@
 // it, and bytes, the lines in the processor (lessonNumber and lessonLoaded, below).
 //
 // A step:
-//   kind   what is done in it, when not Step or Back: open, edit, load (Assemble), run,
+//   kind   what is done in it, when not Step or Back: open, edit, load (Assemble),
+//          error (an Assemble that finds the mistake), problems (its list opened), run,
 //          pause, speed (hz, the one to choose), reset; start is a picture before the
 //          program is open, last the goodbye
 //   say    what to do or to know; **word** is a name on the screen
@@ -25,6 +26,7 @@
 //   pic    a drawing (howto/img/) shown in the balloon
 //   arrow  an arrow is drawn from the last line of the program back to the first
 //   pair   the balloon shows line 2 of the text beside line 2 of the processor's copy
+//   err    the line with the mistake must be marked
 //   then   what to look at now that it is done, and look, the place the ring marks
 //   sees   a label of the page the step names only to say where a thing is
 // Text is [English, Turkish]. The words on the page are English in both.
@@ -193,7 +195,7 @@ const LESSONS = [{
         '**MOV**\'u biliyorsunuz: ilk satır AL\'ye 1 koyar, ikinci satır 2 koyar.'],
     },
     {
-      teaches: 'JMP', sees: 'AGAIN', arrow: true, at: 'line3', text: 0, prog: 0, ic: [0, 0],
+      teaches: 'JMP', arrow: true, at: 'line3', text: 0, prog: 0, ic: [0, 0],
       say: ['The last line is **JMP AGAIN**: go back to the line named AGAIN.',
         'Son satır **JMP AGAIN**: AGAIN adlı satıra geri dön.'],
     },
@@ -252,6 +254,95 @@ const LESSONS = [{
         'Run, program bitene ya da siz Pause\'a basana kadar sürer. Hızı, siz değiştirene kadar Max kalır.'],
     },
   ],
+}, {
+  id: 'errors',
+  title: ['Errors', 'Hatalar'],
+  key: 'Fourth lesson',
+  file: 'fourth-lesson.asm',
+  program: 'AGAIN:  MOV     AL,1\n        MOV     AL,2\n        JMP     AGAIN\n',
+  form: /^AGAIN: ?MOV AL ?, ?0*1H?\nMOV AL ?, ?0*2H?\nJMP AGAIN(1)?$/,
+  bytes: /^176,1\n176,2\n235,250$/,
+  steps: [
+    {
+      teaches: null, kind: 'open', at: 'program', text: 0, prog: 0, ic: [0, 0], look: 'program',
+      say: ['You will make a mistake in this lesson on purpose, to see what the page shows. Press Open it here.',
+        'Bu derste bilerek bir hata yapacak, sayfanın ne gösterdiğini göreceksiniz. Buradaki Aç düğmesine basın.'],
+      then: ['It is the program of the last lesson. No line has run yet.',
+        'Önceki dersin programı. Henüz hiçbir satırı çalışmadı.'],
+    },
+    {
+      teaches: 'label', at: 'line1', text: 0, prog: 0, ic: [0, 0],
+      say: ['AGAIN at the start of line 1 is a **label**: the name of that line.',
+        '1. satırın başındaki AGAIN bir **label**, yani o satırın adı.'],
+    },
+    {
+      teaches: 'wrong name', kind: 'edit', at: 'line3', text: 1, prog: 0, ic: null, look: 'line3',
+      say: ['Now the mistake: on line 3, write AGAIN1 in place of AGAIN.',
+        'Şimdi hatayı yapın: 3. satırda AGAIN yerine AGAIN1 yazın.'],
+      then: ['Line 3 now wants to go to a label named AGAIN1. The program has no such label.',
+        '3. satır artık AGAIN1 adlı bir label\'a gitmek istiyor. Programda öyle bir label yok.'],
+      stray: ['Line 3 must be JMP AGAIN1.',
+        '3. satır JMP AGAIN1 olmalı.'],
+    },
+    {
+      teaches: 'check while typing', err: true, at: 'line3', text: 1, prog: 0, ic: null,
+      say: ['The page checks your text as you type. It put a red wavy line under the mistake.',
+        'Sayfa, metninizi siz yazarken denetler. Hatalı satırın altına kırmızı, dalgalı bir çizgi çekti.'],
+    },
+    {
+      teaches: 'F8', err: true, at: 'line3', text: 1, prog: 0, ic: null,
+      say: ['In a long program, the **F8** key takes you to the next line with an error.',
+        'Uzun bir programda **F8** tuşu sizi sıradaki hatalı satıra götürür.'],
+    },
+    {
+      teaches: 'Problems', kind: 'problems', err: true, at: 'errors', text: 1, prog: 0, ic: null, look: 'problems',
+      say: ['This button counts the errors. Press it: the list, **Problems**, opens.',
+        'Bu düğme hataları sayar. Basın: **Problems** adlı liste açılır.'],
+      then: ['Each row of the list is one error. Click it and you are on its line in the program.',
+        'Listedeki her satır bir hatadır. Birine tıklarsanız programdaki yerine gidersiniz.'],
+    },
+    {
+      teaches: 'banner', kind: 'error', at: 'assemble', text: 1, prog: 0, ic: null, look: 'banner',
+      say: ['Press **Assemble** with the mistake still there.',
+        'Hatayı düzeltmeden **Assemble**\'a basın.'],
+      then: ['The red banner says where the mistake is and what: line 3, an unknown label.',
+        'Kırmızı şerit hatanın yerini ve ne olduğunu söyler: 3. satır, bilinmeyen label.'],
+    },
+    {
+      teaches: null, kind: 'edit', at: 'line3', text: 0, prog: 0, ic: null, look: 'line3',
+      say: ['Put it right: on line 3, write AGAIN again.',
+        'Hatayı düzeltin: 3. satırda yeniden AGAIN yazın.'],
+      then: ['The banner and the wavy line are gone: the page finds no error now.',
+        'Kırmızı şerit de dalgalı çizgi de gitti: sayfa artık hata bulmuyor.'],
+    },
+    {
+      teaches: 'Ctrl+Enter', kind: 'load', at: 'assemble', text: 0, prog: 0, ic: null, look: 'program',
+      say: ['Press **Assemble**. The keys **Ctrl+Enter** do the same, on a Mac **Cmd+Enter**.',
+        '**Assemble**\'a basın. **Ctrl+Enter** tuşları da aynı işi yapar, Mac\'te **Cmd+Enter**.'],
+      then: ['No red banner this time: Assemble found no error.',
+        'Bu kez kırmızı şerit çıkmadı: Assemble hata bulmadı.'],
+    },
+    {
+      teaches: 'instruction', at: 'program', text: 0, prog: 0, ic: [0, 0],
+      say: ['What we called a job is an **instruction**. This program has three, one on each line.',
+        'Bu derslerde iş dediğimiz şeyin adı **instruction**. Bu programda üç tane var, her satırda bir.'],
+    },
+    {
+      teaches: 'status bar', at: 'status', text: 0, prog: 0, ic: [0, 0],
+      say: ['This is the status bar. It says what the page did last: Assembled 3 instructions.',
+        'Burası durum çubuğu. Sayfanın son yaptığını söyler: Assembled 3 instructions.'],
+    },
+    {
+      teaches: 'Ctrl+click', at: 'line3', text: 0, prog: 0, ic: [0, 0],
+      say: ['**Ctrl+click** on AGAIN here takes you to its label, on line 1. On a Mac it is **Cmd+click**.',
+        'Buradaki AGAIN\'e **Ctrl+click** yaparsanız label\'ın olduğu 1. satıra gidersiniz. Mac\'te **Cmd+click**.'],
+    },
+    {
+      teaches: null, kind: 'last', at: 'assemble', text: 0, prog: 0, ic: null,
+      say: ['With an error it is always the same: read the banner, put that line right, press Assemble again.',
+        'Hata çıkınca yol hep aynıdır: şeridi okuyun, o satırı düzeltin, yeniden Assemble\'a basın.'],
+    },
+  ],
 }];
 
 // Which program the text is: the number on line 2 for the lesson that changes it, 0
@@ -280,13 +371,19 @@ function lessonNow(lesson, at, done, s) {
   if (step.kind === 'open') return { at, done: done || (ready && s.ic === 0), away: false, fix: null };
   if (!s.onFile) return { at, done: done && !read, away: true, fix: null };
   if (done && !read) return { at, done, away: false, fix: null };
-  let edit = steps.findIndex(x => x.kind === 'edit');
+  let edit = steps.findLastIndex((x, i) => i < at && x.kind === 'edit');   // the change this step stands on
   if (step.kind === 'edit') return { at, done: s.text === step.text, away: false, fix: null };
-  if (s.text !== step.text) return edit >= 0 && at > edit ? { at: edit, done: false, away: false, fix: null } : { at, done: false, away: true, fix: null };
+  if (s.text !== step.text) return edit >= 0 ? { at: edit, done: false, away: false, fix: null } : { at, done: false, away: true, fix: null };
+  // The text with the mistake is never in the processor: it keeps the program before.
+  if (step.kind === 'error') return { at, done: s.error, away: false, fix: null };
+  if (step.err) {
+    return { at, done: s.checks && s.marked && (read || s.problems), away: false, fix: s.checks ? null : 'checks' };
+  }
   if (step.kind === 'speed') return { at, done: s.spd === step.hz, away: false, fix: null };
   if (s.running && s.prog === step.prog && step.ic === null) return { at, done: step.kind === 'run', away: false, fix: null };
   if (s.running) return { at, done: false, away: false, fix: 'pause' };
   if (s.prog !== step.prog) return { at, done: false, away: false, fix: step.kind === 'load' ? null : 'assemble' };
+  if (step.kind === 'load') return { at, done: s.assembled, away: false, fix: null };
   if (step.ic === null) return { at, done: step.kind === 'pause' || (step.kind === 'reset' && s.ic === 0), away: false, fix: null };
   let [from, to] = step.ic;
   let fix = s.ic < Math.min(from, to) ? 'step' : s.ic > Math.max(from, to) ? 'back' : null;

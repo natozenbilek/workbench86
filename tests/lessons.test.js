@@ -22,8 +22,9 @@ var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT +
 // What a sentence may name only once a step has taught it: every instruction,
 // register and flag, the buttons, and words with a meaning of their own here.
 var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pause', 'Max', 'instruction', 'register', 'memory', 'byte', 'hex', 'assembler',
-  'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug'];
-var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor' };
+  'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
+  'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar'];
+var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
   for (var t in TURKISH) plain = plain.replace(t, TURKISH[t]);
@@ -34,26 +35,24 @@ function sentences(s) { return [s.say, s.then, s.stray].filter(Boolean); }
 
 var known = [];   // what the lessons before gave, too
 L.LESSONS.forEach(function (l) {
-  var twice = [], early = [];
+  var twice = [], early = [], labels = (l.program.match(/^\w+(?=:)/gm) || []);   // the names the program itself gives
   l.steps.forEach(function (s, i) {
     if (s.teaches && known.indexOf(s.teaches) >= 0) twice.push(i + 1);
     var own = s.teaches ? [s.teaches] : [];
     sentences(s).forEach(function (t) { t.forEach(function (one) {
-      names(one).forEach(function (w) { if (known.concat(own, s.sees || []).indexOf(w) < 0) early.push([i + 1, w]); });
+      names(one).forEach(function (w) { if (known.concat(own, labels, s.sees || []).indexOf(w) < 0) early.push([i + 1, w]); });
     }); });
     known = known.concat(own);
   });
   check(l.id + ': every step says what it teaches, one thing or nothing', l.steps.filter(function (s) {
-    return s.teaches !== null && !(typeof s.teaches === 'string' && /^[\w ]+$/.test(s.teaches));
+    return s.teaches !== null && !(typeof s.teaches === 'string' && /^[\w +]+$/.test(s.teaches));
   }).length, 0);
   check(l.id + ': no step teaches a thing again', twice, []);
   check(l.id + ': no sentence names what no step has taught yet', early, []);
   check(l.id + ': what is taught by its name is named in that step', l.steps.filter(function (s) {
     return /^[A-Z]/.test(s.teaches || '') && !s.say.every(function (t) { return names(t).indexOf(s.teaches) >= 0; });
   }).length, 0);
-  check(l.id + ': its program uses only the taught names', names(l.program).filter(function (w) {
-    return known.indexOf(w) < 0 && !l.steps.some(function (s) { return (s.sees || '') === w; });
-  }), []);
+  check(l.id + ': its program uses only the taught names', names(l.program).filter(function (w) { return known.concat(labels).indexOf(w) < 0; }), []);
   check(l.id + ': no sentence is over 90 characters, no step says over two', l.steps.filter(function (s) {
     return sentences(s).some(function (t) { return t.some(function (one) {
       var parts = one.split(/[.:] /); return parts.length > 3 || parts.some(function (p) { return p.length > 90; });
@@ -81,23 +80,36 @@ check('the number on line 2', [P, P.replace('3', '4'), 'mov al, 5\n\n add al,04h
 
 // lessonState of ui.js, over the engine; the tab in front and the history are the page's.
 var first = L.LESSONS[0], lesson = first, spd = 20, at = 0, done = false, tab = null, past = [], future = [];
-var stateOf = new Function('lesson', 'activeTabKey', 'ed', 'asmLines', 'ic', 'running', 'spd', 'lessonNumber', 'lessonLoaded',
+var stateOf = new Function('lesson', 'activeTabKey', 'ed', 'asmLines', 'ic', 'running', 'spd', 'lessonNumber', 'lessonLoaded', 'liveCheck', 'lessonShown', 'document',
   UI.slice(UI.indexOf('function lessonState()'), UI.indexOf('// The places a ring')) + 'var lesson286 = { lesson: lesson }; return lessonState();');
 var runs = false;
+// The page beside the engine: the banner, the status bar, the check while typing and
+// whether the rows of Problems are shown. An Assemble that finds an error leaves the
+// program that is in the processor.
+var page = { banner: false, log: '', checks: true, rows: false, marked: false };
+var paper = { getElementById: function (id) { return id === 'log' ? { textContent: page.log } : { hidden: !page.banner }; }, querySelector: function (q) { return q === '.hl-err' ? page.marked : page.rows; } };
+function edit(text) { __ed.value = text; page.banner = false; page.log = ''; page.marked = page.checks && assembleSource(text).errors.length > 0; }
+function pressAssemble() {
+  var errors = assembleSource(__ed.value).errors;
+  page.banner = errors.length > 0;
+  if (page.banner) { page.log = 'Line ' + errors[0].ln + ': ' + errors[0].msg; return errors.length; }
+  load(__ed.value);
+  return 0;
+}
 // AL in the CPU, and in the sentence in the balloon, in both languages.
 function al() {
   var s = lesson.steps[at];
   return [getAL()].concat((s.then || s.say).map(function (t) { return parseInt((/\b0\d\b/.exec(t) || [])[0], 16); }));
 }
 function look() {
-  var now = L.lessonNow(lesson, at, done, stateOf(lesson, tab, __ed, asmLines, ic, runs, spd, L.lessonNumber, L.lessonLoaded));
+  var now = L.lessonNow(lesson, at, done, stateOf(lesson, tab, __ed, asmLines, ic, runs, spd, L.lessonNumber, L.lessonLoaded, page.checks, Boolean, paper));
   at = now.at; done = now.done;
   return [at + 1, done, now.away ? 'away' : now.fix];
 }
 function next() { at++; done = false; return look(); }
 function step() { past.push(captureSnap()); future = []; execOne(); }
 function back() { future.push(captureSnap()); restoreSnap(past.pop()); }
-function load(text) { past = []; future = []; return assemble(text).ok; }
+function load(text) { past = []; future = []; page.banner = false; var ok = assemble(text).ok; page.log = 'Assembled ' + asmLines.length + ' instructions.'; return ok; }
 var NEW = P.replace('3', '4');
 
 check('no two lessons share an id, a key or a file', ['id', 'key', 'file'].filter(function (k) {
@@ -255,5 +267,49 @@ runs = true;
 check('c4: and it runs: Pause first', look(), [4, false, 'pause']);
 runs = false; load(Q); __ed.value = Q.replace('2', '3');
 check('c4: the text changed: away', look(), [4, false, 'away']);
+
+// The fourth lesson: an error, where it is shown, and the way out.
+begin(3); page.rows = false;
+var R = lesson.program, W = R.replace('JMP     AGAIN', 'JMP     AGAIN1');
+check('its program, and the one with the mistake', [R, W, W.toLowerCase(), W + '1', W.replace('AGAIN1', 'AGAIN2'), R.replace('AGAIN:', 'AGAIN1:'), P].map(function (t) { return L.lessonNumber(t, lesson); }), [0, 1, 1, NaN, NaN, NaN, NaN]);
+check('d1: waits for its program', look(), [1, false, null]);
+tab = lesson.key; load(R);
+check('d1: the program of the last lesson, as it says', [look(), R === Q, barLine()], [[1, true, null], true, 1]);
+check('d2: the label is read', next(), [2, true, null]);
+check('d3: waits for the mistake', next(), [3, false, null]);
+edit(R.replace('2', '3')); tab = lesson.file;
+check('d3: another change: waits', look(), [3, false, null]);
+edit(W);
+check('d3: done', look(), [3, true, null]);
+check('d4, d5: the marked line and F8 are read', [next(), next()], [[4, true, null], [5, true, null]]);
+page.marked = false;
+check('d5: not marked yet: waits', look(), [5, false, null]);
+page.marked = true; page.checks = false;
+check('d5: no check while typing: Settings first', look(), [5, false, 'checks']);
+page.checks = true;
+check('d6: waits for Problems', [look(), next()], [[5, true, null], [6, false, null]]);
+load(P); edit(W);   // another file was run in between
+check('d6: another program in the processor does not matter', look(), [6, false, null]);
+page.rows = true;
+check('d6: done with its rows shown', look(), [6, true, null]);
+load(R); edit(W);
+check('d7: waits for Assemble', next(), [7, false, null]);
+check('d7: one error, on the line and of the kind it says', [pressAssemble(), page.log, says(7, 'then', 3)], [1, 'Line 3: Unknown label AGAIN1', true]);
+check('d7: done, and the program before is still in the processor', [look(), L.lessonLoaded(asmLines, lesson)], [[7, true, null], 0]);
+check('d8: waits for the text put right', next(), [8, false, null]);
+edit(R);
+check('d8: done, with no error left as it says', [look(), page.marked, page.banner], [[8, true, null], false, false]);
+check('d9: waits for Assemble, though the processor has the program', [next(), L.lessonLoaded(asmLines, lesson)], [[9, false, null], 0]);
+edit(W);
+check('d9: the mistake again: back to putting it right', look(), [8, false, null]);
+edit(R); look(); next(); pressAssemble();
+check('d9: done, and no banner as it says', [look(), page.banner], [[9, true, null], false]);
+check('d10: read, with three instructions as it says', [next(), asmLines.length], [[10, true, null], 3]);
+check('d11: the status bar says what the sentence quotes', [next(), lesson.steps[10].say.every(function (t) { return t.indexOf(page.log) > 0; })], [[11, true, null], true]);
+var target = new Function('stripComment', readFile(TEST_ROOT + '/app/editor/symbols.js') + '\nreturn gotoTarget;')(stripComment)(R, assembleSource(R), 3, R.split('\n')[2].indexOf('AGAIN') + 2);
+check('d12: Ctrl+click goes to the line it says', [next(), target.kind, target.line, says(12, 'say', 1)], [[12, true, null], 'def', 1, true]);
+check('d13: the goodbye is there', next(), [13, true, null]);
+at = 4; done = false; edit(R);
+check('d5: the mistake taken back: the change again', look(), [3, false, null]);
 
 report('lessons');

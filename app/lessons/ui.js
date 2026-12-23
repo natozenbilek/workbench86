@@ -31,6 +31,7 @@ const LESSON_FIXES = {
   pause: ['run', ['The program is running by itself. Press **Pause**.', 'Program kendiliğinden çalışıyor. **Pause**\'a basın.']],
   assemble: ['assemble', ['The processor has another program. Press **Assemble**.', 'İşlemcide başka bir program var. **Assemble**\'a basın.']],
   back: ['back', ['The program is ahead of the lesson. Press **← Back**.', 'Program dersin ilerisinde. **← Back**\'e basın.']],
+  checks: ['settings', ['The page does not check while you type. Turn on Check while typing in **Settings**.', 'Sayfa siz yazarken denetlemiyor. **Settings**\'te Check while typing\'i açın.']],
   step: ['step', ['The program is behind the lesson. Press **Step**.', 'Program dersin gerisinde. **Step**\'e basın.']],
 };
 
@@ -42,6 +43,8 @@ function lessonState() {
     onFile: activeTabKey === l.key || new RegExp('^' + copy + '$').test(activeTabKey),
     text: lessonNumber(ed.value, l), prog: lessonLoaded(asmLines, l),
     ic, running: !!running, spd,
+    error: !document.getElementById('errorBanner').hidden, assembled: /^Assembled /.test(document.getElementById('log').textContent),
+    checks: liveCheck, marked: !!document.querySelector('.hl-err'), problems: lessonShown(document.querySelector('#probList .prob-row')),
   };
 }
 
@@ -62,6 +65,11 @@ const LESSON_PLACES = {
   line3: () => lns.querySelector('[data-line="3"]'),
   editor: () => document.querySelector('.ed-wrap'),
   debug: () => document.getElementById('rp'),
+  banner: () => document.getElementById('errorBanner'),
+  errors: () => document.querySelector('.live-badge'),
+  problems: () => document.getElementById('termPanel'),
+  status: () => document.querySelector('.status-bar'),
+  settings: () => document.querySelector('.hd-settings'),
   files: () => document.querySelector('.lp'),
 };
 // The element to mark, or the header's button that shows its hidden panel.
@@ -69,7 +77,7 @@ function lessonPlace(name) {
   if (!name) return { el: null };
   let el = LESSON_PLACES[name]();
   if (lessonShown(el)) return { el };
-  let files = name === 'files', hidden = !/^(program|line|editor)/.test(name) && document.querySelector('.mn').classList.contains(files ? 'lp-hidden' : 'rp-hidden');
+  let files = name === 'files', hidden = !/^(program|line|editor|banner|errors|problems|status|settings)/.test(name) && document.querySelector('.mn').classList.contains(files ? 'lp-hidden' : 'rp-hidden');
   return hidden ? { el: document.getElementById(files ? 'filesBtn' : 'debugBtn'), hidden } : { el: null };
 }
 // The lines of the lesson's program.
