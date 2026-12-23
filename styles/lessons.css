@@ -18,9 +18,10 @@
 .lesson.done { background: linear-gradient(var(--grn-l), var(--grn-l)), var(--bg2); border-color: var(--grn); }
 .lesson-hd { font-size: var(--fs-xs); line-height: 1.4; color: var(--text2); }
 .lesson-hd b { margin-right: var(--sp-3); font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+#lessonAt { white-space: nowrap; }
 #lessonPick {
-  max-width: 210px;
-  margin-right: var(--sp-3);
+  max-width: 180px;
+  margin-right: var(--sp-2);
   padding: var(--sp-1) var(--sp-2);
   font: inherit; font-size: var(--fs-sm); font-weight: 600;
   color: var(--text);

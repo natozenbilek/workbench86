@@ -63,7 +63,7 @@ function lessonState() {
   return {
     onFile: activeTabKey === l.key || new RegExp('^' + copy + '$').test(activeTabKey),
     text: lessonNumber(ed.value, l), prog: lessonLoaded(asmLines, l),
-    ic, running: !!running, spd,
+    ic, running: !!running, spd, fwd: !document.getElementById('stepFwdBtn').disabled,
     error: !document.getElementById('errorBanner').hidden, assembled: /^Assembled /.test(document.getElementById('log').textContent),
     checks: liveCheck, marked: !!document.querySelector('.hl-err'), problems: lessonShown(document.querySelector('#probList .prob-row')),
   };
@@ -74,10 +74,14 @@ const lessonShown = e => !!e && e.getClientRects().length > 0;
 const LESSON_PLACES = {
   step: () => document.getElementById('stepBtn'),
   back: () => document.getElementById('stepBackBtn'),
+  fwd: () => document.getElementById('stepFwdBtn'),
   run: () => document.getElementById('runBtn'),
   assemble: () => document.getElementById('asmBtn'),
   cpu: () => document.querySelector('#rgGP'),
   al: () => document.querySelector('#rgGP .rv-split'),   // the AX card is the first: AH:AL
+  current: () => document.querySelector('.cd-hero'),
+  changes: () => document.getElementById('diffBox'),
+  ip: () => document.querySelector('#rgCtl .rc'),   // the first of its cards
   reset: () => document.getElementById('simResetBtn'),
   speed: () => document.getElementById('spd'),
   program: () => lns,   // all its lines
@@ -227,7 +231,8 @@ function lessonLook() {
     document.getElementById('lessonX').setAttribute('aria-label', LESSON_WORDS.close[tr]);
   }
   let box = lessonRing(place.el, [L.at, told, now.fix, !!place.hidden].join());
-  let lit = pic ? [] : lessonLit(box), turn = lessonArrow(step.arrow && !L.away && !locked && !fix);
+  let also = step.also && !told && LESSON_PLACES[step.also]();
+  let lit = pic ? [] : lessonLit(box).concat(lessonShown(also) ? lessonBox(also) : []), turn = lessonArrow(step.arrow && !L.away && !locked && !fix);
   lessonDim(pic || (box && step.kind !== 'last') ? lit : null);
   if (turn && box && place.el.closest('#lns')) box = { ...box, right: Math.max(box.right, turn) };   // the balloon stands clear of the arrow
   lessonBalloon(box, lit, !!place.el && (place.el.id === 'rp' || !!place.el.closest('#lns, .lp')));

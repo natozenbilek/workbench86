@@ -17,13 +17,13 @@ function readFile(path) {
   try { return require('fs').readFileSync(path, 'utf8'); } catch (e) { return null; }
 }
 var L = new Function(readFile(TEST_ROOT + '/app/lessons/data.js') + '\nreturn { LESSONS: LESSONS, lessonNow: lessonNow, lessonNumber: lessonNumber, lessonLoaded: lessonLoaded, lessonAhead: lessonAhead };')();
-var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT + '/index.html');
+var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT + '/index.html'), PANELS = readFile(TEST_ROOT + '/app/panels/layout.js');
 
 // What a sentence may name only once a step has taught it: every instruction,
 // register and flag, the buttons, and words with a meaning of their own here.
 var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pause', 'Max', 'instruction', 'register', 'memory', 'byte', 'hex', 'assembler',
   'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
-  'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar'];
+  'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short'];
 var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
@@ -66,12 +66,12 @@ L.LESSONS.forEach(function (l) {
     });
   }).length, 0);
   check(l.id + ': every place it marks is one ui.js knows', l.steps.filter(function (s) {
-    return (s.at && UI.indexOf('\n  ' + s.at + ': ') < 0) || (s.then && UI.indexOf('\n  ' + s.look + ': ') < 0);
+    return [s.at, s.also].some(function (p) { return p && UI.indexOf('\n  ' + p + ': ') < 0; }) || (s.then && UI.indexOf('\n  ' + s.look + ': ') < 0);
   }).length, 0);
 });
 check('the names check sees an instruction, a register and a word', names('**SUB** takes BX, see memory'), ['SUB', 'BX', 'memory']);
 var ids = (UI.match(/getElementById\('([^']+)'\)/g) || []).map(function (m) { return m.slice(16, -2); });
-check('the page has the elements the lesson uses', [ids.length > 5, ids.filter(function (id) { return PAGE.indexOf('id="' + id + '"') < 0; })], [true, []]);
+check('the page has the elements the lesson uses', [ids.length > 5, ids.filter(function (id) { return (PAGE + PANELS).indexOf('id="' + id + '"') < 0; })], [true, []]);
 
 // The program's number, in the ways a student may write it.
 var P = L.LESSONS[0].program;
@@ -87,7 +87,7 @@ var runs = false;
 // whether the rows of Problems are shown. An Assemble that finds an error leaves the
 // program that is in the processor.
 var page = { banner: false, log: '', checks: true, rows: false, marked: false };
-var paper = { getElementById: function (id) { return id === 'log' ? { textContent: page.log } : { hidden: !page.banner }; }, querySelector: function (q) { return q === '.hl-err' ? page.marked : page.rows; } };
+var paper = { getElementById: function (id) { return id === 'log' ? { textContent: page.log } : id === 'stepFwdBtn' ? { disabled: !future.length } : { hidden: !page.banner }; }, querySelector: function (q) { return q === '.hl-err' ? page.marked : page.rows; } };
 function edit(text) { __ed.value = text; page.banner = false; page.log = ''; page.marked = page.checks && assembleSource(text).errors.length > 0; }
 function pressAssemble() {
   var errors = assembleSource(__ed.value).errors;
@@ -221,7 +221,7 @@ __ed.value = P;
 check('b5: the text put back: the change again', look(), [4, false, null]);
 __ed.value = NEW; look(); next(); load(NEW);
 check('b5: done, and both have 2 as it says', [look(), asmLines[1].bytes, says(5, 'then', 2)], [[5, true, null], [4, 2], true]);
-check('b6: the status bar says what the sentence quotes', [next(), lesson.steps[5].say.every(function (t) { return t.indexOf(': ' + page.log.split(' ')[0] + '.') > 0; })], [[6, true, null], true]);
+check('b6: the status bar says what the sentence quotes', [next(), lesson.steps[5].say.every(function (t) { return t.indexOf(': ' + page.log) > 0; })], [[6, true, null], true]);
 check('b7: waits for two Steps, from the start as it says', [next(), barLine()], [[7, false, null], 1]);
 step();
 check('b7: one is not enough', look(), [7, false, null]);
@@ -325,11 +325,52 @@ edit(W);
 check('d9: the mistake again: back to putting it right', look(), [8, false, null]);
 edit(R); look(); next(); pressAssemble();
 check('d9: done, and no banner as it says', [look(), page.banner], [[9, true, null], false]);
-check('d10: read, with three instructions as it says', [next(), asmLines.length], [[10, true, null], 3]);
 var target = new Function('stripComment', readFile(TEST_ROOT + '/app/editor/symbols.js') + '\nreturn gotoTarget;')(stripComment)(R, assembleSource(R), 3, R.split('\n')[2].indexOf('AGAIN') + 2);
-check('d11: Ctrl+click goes to the line it says', [next(), target.kind, target.line, says(11, 'say', 1)], [[11, true, null], 'def', 1, true]);
-check('d12: the goodbye is there', next(), [12, true, null]);
+check('d10: Ctrl+click goes to the line it says', [next(), target.kind, target.line, says(10, 'say', 1)], [[10, true, null], 'def', 1, true]);
+check('d11: the goodbye is there', next(), [11, true, null]);
 at = 4; done = false; edit(R);
 check('d5: the mistake taken back: the change again', look(), [3, false, null]);
+
+// The fifth lesson: the box of the last instruction, what changed, IP and Fwd.
+begin(4); page.rows = false;
+var V = lesson.program;
+function hex(n, d) { return ('000' + n.toString(16)).slice(-d).toUpperCase(); }
+function tells(n, what, words) { return lesson.steps[n - 1][what].every(function (t) { return words.every(function (w) { return t.indexOf(w) >= 0; }); }); }
+check('its program, in the ways a student may write it', [V, 'again: mov al,05h\nadd al , 3 ; three\njmp again', V.replace('3', '4'), Q, P, ''].map(function (t) { return L.lessonNumber(t, lesson); }), [0, 0, NaN, NaN, NaN, NaN]);
+check('e1: waits for its program', look(), [1, false, null]);
+tab = lesson.key; load(V);
+check('e1: it adds the numbers it says, and nothing has run', [look(), says(1, 'say', 5), says(1, 'say', 3), barLine()], [[1, true, null], true, true, 1]);
+check('e2: waits for Step', next(), [2, false, null]);
+var old = hex(AX, 4);
+step();
+check('e2: done, and it was the instruction it says', [look(), tells(2, 'then', ['MOV AL,' + hex(asmLines[0].bytes[1], 2)])], [[2, true, null], true]);
+check('e3: the bar is on the instruction it says', [next(), barLine(), tells(3, 'say', [V.split('\n')[1].trim().replace(/\s+/, ' ')])], [[3, true, null], 2, true]);
+check('e4: AX changed as it says', [next(), tells(4, 'say', [old, hex(AX, 4)]), old !== hex(AX, 4)], [[4, true, null], true, true]);
+check('e5: IP is as it says', [next(), tells(5, 'say', [hex(IP, 4)])], [[5, true, null], true]);
+check('e6: the places are the ones it says', [next(), tells(6, 'say', [hex(asmLines[0].addr, 4), hex(asmLines[1].addr, 4)]), asmLines[0].bytes.length], [[6, true, null], true, 2]);
+check('e6: the drawing has the places, the codes and the text of the program, and IP beside the next', ['en', 'tr'].filter(function (l) {
+  var svg = readFile(TEST_ROOT + '/howto/img/d-instruction-places.' + l + '.svg'), plain = svg.replace(/<defs>[\s\S]*<\/defs>|<desc[\s\S]*<\/desc>/g, ''), desc = /<desc[^>]*>([^<]*)/.exec(svg)[1];
+  var texts = (plain.match(/<text[^>]*>[^<]*/g) || []).map(function (t) { return t.replace(/<[^>]*>/, ''); }).filter(function (t) { return /^([0-9A-F]{4}|[0-9A-F]{2} [0-9A-F]{2}|[A-Z]{3} .*)$/.test(t); });
+  var want = V.trim().split('\n').map(function (t, i) { return [hex(asmLines[i].addr, 4), asmLines[i].bytes.map(function (b) { return hex(b, 2); }).join(' '), t.replace(/^\w+:/, '').trim().replace(/\s+/, ' ')]; });
+  var y = function (w) { return +new RegExp('y="(\\d+)"[^>]*>' + w + '<').exec(plain)[1]; };
+  return texts.join() !== want.map(function (w) { return w.join(); }).join() || y('IP') !== y(hex(IP, 4)) || !want.every(function (w) { return desc.indexOf(w[0] + ': ' + w[1] + ', ' + w[2]) > 0; }) || desc.indexOf('IP') < 0 || desc.lastIndexOf(hex(IP, 4)) < desc.indexOf('IP');
+}), []);
+check('e7: waits for two Steps', next(), [7, false, null]);
+step();
+check('e7: one is not enough, and IP is first what it says', [look(), tells(7, 'then', [hex(IP, 4)])], [[7, false, null], true]);
+step();
+check('e7: done, and IP and the bar are back as it says', [look(), tells(7, 'then', [hex(IP, 4)]), barLine()], [[7, true, null], true, 1]);
+check('e8: the JMP is a short one to the place it says', [next(), asmLines[2].bytes[0], tells(8, 'say', [hex(IP, 4)])], [[8, true, null], 0xEB, true]);
+check('e9: waits for Back', next(), [9, false, null]);
+back();
+check('e9: done, and IP is the place of the line it says', [look(), tells(9, 'then', [hex(IP, 4)]), barLine(), says(9, 'then', 3)], [[9, true, null], true, 3, true]);
+check('e10: waits for Fwd', next(), [10, false, null]);
+future = [];
+check('e10: nothing to do again: Step', look(), [10, false, 'step']);
+step(); back();
+check('e10: after it, Fwd again', look(), [10, false, null]);
+past.push(captureSnap()); restoreSnap(future.pop());
+check('e10: done, and IP is as it says', [look(), tells(10, 'then', [hex(IP, 4)])], [[10, true, null], true]);
+check('e11: the goodbye is there', next(), [11, true, null]);
 
 report('lessons');

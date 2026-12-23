@@ -541,9 +541,10 @@ second lesson change line 2, Assemble and Step twice, and also what a student sh
 early, a Reset, another number, the change taken back, the old program loaded
 again, another file in front. In the third lesson it runs, pauses, sets the
 speed and resets, and does each at the wrong time too; in the fourth it writes
-a label wrong, opens Problems, assembles and puts it right. A step must be done only by its own work, and
+a label wrong, opens Problems, assembles and puts it right; in the fifth it reads
+what a Step changed, IP and Fwd. A step must be done only by its own work, and
 otherwise name the button that brings the student back. The values the sentences
-name (such as AL is 05, 08, 09) must be the ones the engine gives. Every sentence must be
+name (such as AL is 05 or IP is 0102) must be the ones the engine gives. Every sentence must be
 there in both languages, with the same words marked, and every place and element
 the balloon uses must exist. So must every drawing, in both languages, and the
 machine code drawn must be the assembler's. The finished

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 640 220" width="640" height="220" role="img" aria-labelledby="d-instruction-places-en-t d-instruction-places-en-d" lang="en">
+<title id="d-instruction-places-en-t">Places and machine code</title>
+<desc id="d-instruction-places-en-d">The place and the machine code of the three lines. 0100: B0 05, MOV AL,5. 0102: 04 03, ADD AL,3. 0104: EB FA, JMP AGAIN. IP points at 0102.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .f-amb{fill:var(--amb,#7d6608)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}
+.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}
+.wbfig .s-grn{stroke:var(--grn,#1d7a45)}
+.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-grn-l s-grn" x="96" y="12" width="300" height="196" rx="6" stroke-width="3"/>
+<text class="tx f-text" x="120" y="48" font-size="22" font-weight="700">Place</text>
+<text class="tx f-text" x="224" y="48" font-size="22" font-weight="700">Machine code</text>
+<text class="tx f-text" x="430" y="48" font-size="22" font-weight="700">Your text</text>
+<text class="tm f-text" x="120" y="94" font-size="26" font-weight="700">0100</text>
+<text class="tm f-text" x="224" y="94" font-size="26" font-weight="600">B0 05</text>
+<text class="tm f-text" x="430" y="94" font-size="26" font-weight="600">MOV AL,5</text>
+<text class="tm f-amb" x="120" y="140" font-size="26" font-weight="700">0102</text>
+<text class="tm f-text" x="224" y="140" font-size="26" font-weight="600">04 03</text>
+<text class="tm f-text" x="430" y="140" font-size="26" font-weight="600">ADD AL,3</text>
+<text class="tm f-text" x="120" y="186" font-size="26" font-weight="700">0104</text>
+<text class="tm f-text" x="224" y="186" font-size="26" font-weight="600">EB FA</text>
+<text class="tm f-text" x="430" y="186" font-size="26" font-weight="600">JMP AGAIN</text>
+<text class="tm f-amb" x="14" y="140" font-size="26" font-weight="700">IP</text>
+<path class="s-text3" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M54,131 H110 m-10,-7 l10,7 l-10,7"/>
+</svg>

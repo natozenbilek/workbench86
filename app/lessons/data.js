@@ -15,11 +15,11 @@
 // A step:
 //   kind   what is done in it, when not Step or Back: open, edit, load (Assemble),
 //          error (an Assemble that finds the mistake), problems (its list opened), run,
-//          pause, speed (hz, the one to choose), reset; start is a picture before the
+//          pause, speed (hz, the one to choose), reset, fwd; start is a picture before the
 //          program is open, last the goodbye
 //   say    what to do or to know; **word** is a name on the screen
 //   at     what the ring marks (a place of LESSON_PLACES, ui.js), null for nothing
-//   ic     how many jobs have run when the step starts and when it is done; the same
+//   ic     how many instructions have run when the step starts and when it is done; the same
 //          twice for a step that is only read, null where it does not matter
 //   text   what lessonNumber gives for the text, prog what lessonLoaded gives for the
 //          processor: in the first lesson the number on line 2, before and after the change
@@ -28,6 +28,7 @@
 //   pair   the balloon shows line 2 of the text beside line 2 of the processor's copy
 //   err    the line with the mistake must be marked
 //   then   what to look at now that it is done, and look, the place the ring marks
+//   also   a second place the sentence speaks of, not dimmed
 //   sees   a label of the page the step names only to say where a thing is
 // Text is [English, Turkish]. The words on the page are English in both.
 const LESSONS = [{
@@ -52,9 +53,9 @@ const LESSONS = [{
         'Program editörde açıldı. Programlar burada yazılır.'],
     },
     {
-      teaches: 'order', at: 'program', text: 3, prog: 3, ic: [0, 0],
-      say: ['The program has two lines. Each line is one small job, done from top to bottom.',
-        'Programın iki satırı var. Her satır küçük bir iş; işler yukarıdan aşağıya yapılır.'],
+      teaches: 'instruction', at: 'program', text: 3, prog: 3, ic: [0, 0],
+      say: ['The program has two lines. Each line is an **instruction**, one small job, done from top to bottom.',
+        'Programın iki satırı var. Her satır bir **instruction**, yani tek bir iş. Yukarıdan aşağıya yapılırlar.'],
     },
     {
       teaches: 'AL', sees: 'AX', at: 'al', text: 3, prog: 3, ic: [0, 0],
@@ -63,15 +64,15 @@ const LESSONS = [{
     },
     {
       teaches: 'MOV', at: 'line1', text: 3, prog: 3, ic: [0, 0],
-      say: ['The first job is **MOV AL,5**: put 5 in AL. It is not done yet.',
-        'İlk iş **MOV AL,5**: AL\'ye 5 koy. Henüz yapılmadı.'],
+      say: ['The first instruction is **MOV AL,5**: put 5 in AL. It is not done yet.',
+        'İlk instruction **MOV AL,5**: AL\'ye 5 koy. Henüz yapılmadı.'],
     },
     {
       teaches: 'Step', at: 'step', text: 3, prog: 3, ic: [0, 1], look: 'al',
-      say: ['Press **Step**. It does one job of the program.',
-        '**Step**\'e basın. Programın tek bir işini yapar.'],
-      then: ['The first job is done: 5 is in AL now.',
-        'İlk iş yapıldı: AL\'de artık 5 var.'],
+      say: ['Press **Step**. It runs one instruction.',
+        '**Step**\'e basın. Tek bir instruction çalıştırır.'],
+      then: ['The first instruction is done: 5 is in AL now.',
+        'İlk instruction yapıldı: AL\'de artık 5 var.'],
     },
     {
       teaches: 'digits', at: 'al', text: 3, prog: 3, ic: [1, 1],
@@ -80,13 +81,13 @@ const LESSONS = [{
     },
     {
       teaches: 'bar', at: 'line2', text: 3, prog: 3, ic: [1, 1],
-      say: ['The blue bar went down to the second line. It always shows the next job.',
-        'Mavi çubuk ikinci satıra indi. Hep sıradaki işi gösterir.'],
+      say: ['The blue bar went down to the second line. It always shows the next instruction.',
+        'Mavi çubuk ikinci satıra indi. Hep sıradaki instruction\'ı gösterir.'],
     },
     {
       teaches: 'ADD', at: 'line2', text: 3, prog: 3, ic: [1, 1],
-      say: ['The second job is **ADD AL,3**: add 3 to the number in AL.',
-        'İkinci iş **ADD AL,3**: AL\'deki sayıya 3 ekle.'],
+      say: ['The second instruction is **ADD AL,3**: add 3 to the number in AL.',
+        'İkinci instruction **ADD AL,3**: AL\'deki sayıya 3 ekle.'],
     },
     {
       teaches: 'end', at: 'step', text: 3, prog: 3, ic: [1, 2], look: 'al',
@@ -104,8 +105,8 @@ const LESSONS = [{
     },
     {
       teaches: 'processor', at: 'cpu', text: 3, prog: 3, ic: [1, 1],
-      say: ['It is the processor that does the jobs. It keeps its numbers in these boxes, and AL is in the first.',
-        'İşleri yapan işlemcidir. Sayıları bu kutularda tutar, AL de ilk kutunun içinde.'],
+      say: ['It is the processor that runs the instructions. It keeps its numbers in these boxes, and AL is in the first.',
+        'Instruction\'ları çalıştıran, işlemcidir. Sayıları bu kutularda tutar, AL de ilk kutunun içinde.'],
     },
     {
       teaches: 'Debug', at: 'debug', text: 3, prog: 3, ic: [1, 1],
@@ -114,8 +115,8 @@ const LESSONS = [{
     },
     {
       teaches: null, kind: 'last', at: 'al', text: 3, prog: 3, ic: null,
-      say: ['This is how a program runs: the jobs are done one by one. In this one you saw the result of each in AL.',
-        'Bir program böyle çalışır: işler tek tek yapılır. Bu programda her birinin sonucunu AL\'de gördünüz.'],
+      say: ['This is how a program runs: the instructions are done one by one. In this one you saw the result of each in AL.',
+        'Bir program böyle çalışır: instruction\'lar tek tek yapılır. Bu programda her birinin sonucunu AL\'de gördünüz.'],
     },
   ],
 }, {
@@ -141,8 +142,8 @@ const LESSONS = [{
     },
     {
       teaches: 'machine code', pic: 'd-machine-code', at: null, text: 3, prog: 3, ic: [0, 0],
-      say: ['That copy is machine code. Here each line became two codes: the first names the job, the second is its number.',
-        'O kopya makine kodudur. Bu programda her satır iki koda dönüştü: ilki işi, ikincisi sayıyı söyler.'],
+      say: ['That copy is machine code. Here each line became two codes: the first says what to do, the second is the number.',
+        'O kopya makine kodudur. Bu programda her satır iki koda dönüştü: ilki ne yapılacağını, ikincisi sayıyı söyler.'],
     },
     {
       teaches: 'change', kind: 'edit', pair: true, at: 'line2', text: 2, prog: 3, ic: null, look: 'line2',
@@ -162,8 +163,8 @@ const LESSONS = [{
     },
     {
       teaches: 'status bar', at: 'status', text: 2, prog: 2, ic: [0, 0],
-      say: ['This is the status bar. It says what the page did last: Assembled.',
-        'Burası durum çubuğu. En son ne yapıldığını yazar: Assembled.'],
+      say: ['This is the status bar. It says what the page did last: Assembled 2 instructions.',
+        'Burası durum çubuğu. En son ne yapıldığını yazar: Assembled 2 instructions.'],
     },
     {
       teaches: 'restart', at: 'step', text: 2, prog: 2, ic: [0, 2], look: 'al',
@@ -213,8 +214,8 @@ const LESSONS = [{
     },
     {
       teaches: 'Run', kind: 'run', at: 'run', text: 0, prog: 0, ic: null, look: 'al',
-      say: ['Press **Run**. The processor does the jobs one after another, without Step.',
-        '**Run**\'a basın. İşlemci işleri Step beklemeden art arda yapar.'],
+      say: ['Press **Run**. The processor runs the instructions one after another, without Step.',
+        '**Run**\'a basın. İşlemci instruction\'ları Step beklemeden art arda çalıştırır.'],
       then: ['AL goes 01, 02, 01, 02 by itself. The program is running.',
         'AL kendiliğinden 01, 02, 01, 02 oluyor. Program çalışıyor.'],
     },
@@ -222,15 +223,15 @@ const LESSONS = [{
       teaches: 'Pause', kind: 'pause', at: 'run', text: 0, prog: 0, ic: null, look: 'program',
       say: ['While the program runs, the same button is **Pause**. Press it.',
         'Program çalışırken aynı düğmenin adı **Pause** olur. Ona basın.'],
-      then: ['The program stopped where it was. The blue bar shows the next job.',
-        'Program olduğu yerde durdu. Mavi çubuk sıradaki işi gösteriyor.'],
+      then: ['The program stopped where it was. The blue bar shows the next instruction.',
+        'Program olduğu yerde durdu. Mavi çubuk sıradaki instruction\'ı gösteriyor.'],
     },
     {
       teaches: 'speed', kind: 'speed', hz: 5, at: 'speed', text: 0, prog: 0, ic: null, look: 'speed',
-      say: ['The speed of Run is chosen in this list. Choose **5 Hz**: 5 jobs a second.',
-        'Run\'ın hızı bu listeden seçilir. **5 Hz** seçin: saniyede 5 iş.'],
-      then: ['Run will be slower now, and you can follow each job.',
-        'Run\'a bastığınızda program daha yavaş çalışacak, her işi izleyebileceksiniz.'],
+      say: ['The speed of Run is chosen in this list. Choose **5 Hz**: 5 instructions a second.',
+        'Run\'ın hızı bu listeden seçilir. **5 Hz** seçin: saniyede 5 instruction.'],
+      then: ['Run will be slower now, and you can follow each instruction.',
+        'Run\'a bastığınızda program daha yavaş çalışacak, her instruction\'ı izleyebileceksiniz.'],
     },
     {
       teaches: null, kind: 'run', arrow: true, at: 'run', text: 0, prog: 0, ic: null, look: 'program',
@@ -328,11 +329,6 @@ const LESSONS = [{
         'Bu kez kırmızı şerit çıkmadı: Assemble hata bulmadı.'],
     },
     {
-      teaches: 'instruction', at: 'program', text: 0, prog: 0, ic: [0, 0],
-      say: ['What we called a job is an **instruction**. This program has three, one on each line.',
-        'Bu derslerde iş dediğimiz şeyin adı **instruction**. Bu programda üç tane var, her satırda bir.'],
-    },
-    {
       teaches: 'Ctrl+click', at: 'line3', text: 0, prog: 0, ic: [0, 0],
       say: ['**Ctrl+click** on AGAIN here takes you to its label, on line 1. On a Mac it is **Cmd+click**.',
         'Buradaki AGAIN\'e **Ctrl+click** yaparsanız label\'ın olduğu 1. satıra gidersiniz. Mac\'te **Cmd+click**.'],
@@ -341,6 +337,81 @@ const LESSONS = [{
       teaches: null, kind: 'last', at: 'assemble', text: 0, prog: 0, ic: null,
       say: ['With an error it is always the same: read the banner, put that line right, press Assemble again.',
         'Hata çıkınca yol hep aynıdır: şeridi okuyun, o satırı düzeltin, yeniden Assemble\'a basın.'],
+    },
+  ],
+}, {
+  id: 'current',
+  title: ['Current instruction and IP', 'Current instruction ve IP'],
+  key: 'Fifth lesson',
+  file: 'fifth-lesson.asm',
+  program: 'AGAIN:  MOV     AL,5\n        ADD     AL,3\n        JMP     AGAIN\n',
+  form: /^AGAIN: ?MOV AL ?, ?0*5H?\nADD AL ?, ?0*3H?\nJMP AGAIN$/,
+  bytes: /^176,5\n4,3\n235,250$/,
+  steps: [
+    {
+      teaches: null, kind: 'open', at: 'program', text: 0, prog: 0, ic: [0, 0], look: 'program',
+      say: ['The program you will open adds 5 and 3, then starts over. Press Open it here.',
+        'Açacağınız program 5 ile 3\'ü toplar, sonra başa döner. Buradaki Aç düğmesine basın.'],
+      then: ['You know all three instructions: **MOV**, **ADD** and **JMP**. None has run yet.',
+        'Üç instruction\'ı da biliyorsunuz: **MOV**, **ADD** ve **JMP**. Henüz hiçbiri çalışmadı.'],
+    },
+    {
+      teaches: 'Current instruction', at: 'step', also: 'current', text: 0, prog: 0, ic: [0, 1], look: 'current',
+      say: ['Press **Step** and look at the **Current instruction** box.',
+        '**Step**\'e basın, **Current instruction** kutusuna bakın.'],
+      then: ['The box says which instruction has just run: MOV AL,05.',
+        'Kutu az önce çalışan instruction\'ı yazar: MOV AL,05.'],
+    },
+    {
+      teaches: 'done and next', at: 'line2', also: 'current', text: 0, prog: 0, ic: [1, 1],
+      say: ['In spite of its name, the box shows the one that is done. The blue bar shows the next one: ADD AL,3.',
+        'Adı Current olsa da kutu, biten instruction\'ı gösterir. Mavi çubuk sıradakini gösterir: ADD AL,3.'],
+    },
+    {
+      teaches: 'AX', at: 'changes', text: 0, prog: 0, ic: [1, 1],
+      say: ['The last row says what changed. **AX** went from 0000 to 0005, because AL is its right half.',
+        'En alt satır neyin değiştiğini söyler. **AX** 0000\'dan 0005\'e geçti, çünkü AL onun sağ yarısı.'],
+    },
+    {
+      teaches: 'IP', at: 'ip', also: 'changes', text: 0, prog: 0, ic: [1, 1],
+      say: ['The row you just read has IP too. **IP** holds the place of the next instruction in the machine code: now 0102.',
+        'Az önceki satırda IP de var. **IP** sıradaki instruction\'ın makine kodundaki yerini tutar: şimdi 0102.'],
+    },
+    {
+      teaches: 'place', pic: 'd-instruction-places', at: null, text: 0, prog: 0, ic: [1, 1],
+      say: ['The program starts at 0100. Line 1 has two codes and takes two places, so line 2 is at 0102.',
+        'Program 0100\'den başlar. İlk satırın iki kodu iki yer tutar, bu yüzden ikinci satır 0102\'de.'],
+    },
+    {
+      teaches: 'the place goes back', at: 'step', also: 'ip', text: 0, prog: 0, ic: [1, 3], look: 'ip',
+      say: ['Press **Step** two times and watch IP.',
+        'İki kez **Step**\'e basın, IP\'yi izleyin.'],
+      then: ['First it was 0104. Then JMP went back to line 1, and IP is 0100 again.',
+        'Önce 0104 oldu. Sonra JMP ilk satıra döndü, IP yeniden 0100.'],
+    },
+    {
+      teaches: 'JMP short', at: 'current', text: 0, prog: 0, ic: [3, 3],
+      say: ['The box writes your JMP AGAIN as **JMP short**, the same JMP to a near place. Below it is the place: 0100.',
+        'Kutu, JMP AGAIN\'inizi **JMP short** diye yazar, yani yakına giden aynı JMP. Gittiği yer altında: 0100.'],
+    },
+    {
+      teaches: null, at: 'back', text: 0, prog: 0, ic: [3, 2], look: 'ip',
+      say: ['Press **← Back**. It undoes the JMP.',
+        '**← Back**\'e basın. JMP\'yi geri alır.'],
+      then: ['IP is back too: 0104, the place of line 3.',
+        'IP de geri geldi: 0104, yani 3. satırın yeri.'],
+    },
+    {
+      teaches: 'Fwd', kind: 'fwd', at: 'fwd', text: 0, prog: 0, ic: [2, 3], look: 'ip',
+      say: ['Now press **Fwd →**. It does again what Back has undone.',
+        'Şimdi **Fwd →** düğmesine basın. Back\'in geri aldığını yeniden yapar.'],
+      then: ['The JMP is done again, and IP is 0100.',
+        'JMP yeniden yapıldı, IP de 0100 oldu.'],
+    },
+    {
+      teaches: null, kind: 'last', at: 'current', text: 0, prog: 0, ic: null,
+      say: ['After each Step look at two places: Current instruction says what was done, IP says where the next one is.',
+        'Her Step\'ten sonra iki yere bakın: Current instruction ne yapıldığını, IP sıradakinin yerini söyler.'],
     },
   ],
 }];
@@ -391,5 +462,6 @@ function lessonNow(lesson, at, done, s) {
   if (step.ic === null) return { at, done: step.kind === 'pause' || (step.kind === 'reset' && s.ic === 0), away: false, fix: null };
   let [from, to] = step.ic;
   let fix = s.ic < Math.min(from, to) ? 'step' : s.ic > Math.max(from, to) ? 'back' : null;
+  if (step.kind === 'fwd' && s.ic === from && !s.fwd) fix = 'step';   // nothing to do again: Step gives the same
   return { at, done: s.ic === to, away: false, fix };
 }
