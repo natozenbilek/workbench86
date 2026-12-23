@@ -546,7 +546,9 @@ otherwise name the button that brings the student back. The values the sentences
 name (such as AL is 05, 08, 09) must be the ones the engine gives. Every sentence must be
 there in both languages, with the same words marked, and every place and element
 the balloon uses must exist. So must every drawing, in both languages, and the
-machine code drawn must be the assembler's. It reads `lessonState` from `app/lessons/ui.js`; the
+machine code drawn must be the assembler's. The finished
+lessons must be kept, also where the browser keeps nothing. It reads `lessonState`
+and the functions of the finished lessons from `app/lessons/ui.js`; the
 balloon and the ring themselves need a browser.
 
 `steps.test.js` checks the steps of the history: `app/main/calls.js`,

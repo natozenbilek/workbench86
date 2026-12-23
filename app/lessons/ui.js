@@ -18,6 +18,27 @@ function lessonLangToggle() {
   try { localStorage.setItem(LESSON_LANG_KEY, lessonLang.kept); } catch (_) {}
   lessonLook();
 }
+
+// The lessons whose last step was reached, kept in this browser. The list marks them,
+// and Lessons and the welcome screen open the one after.
+const LESSON_DONE_KEY = 'workbench86_lessons_done';
+function lessonsDone() {
+  let kept = lessonsDone.kept || '';
+  try { kept = localStorage.getItem(LESSON_DONE_KEY) || kept; } catch (_) {}
+  return kept.split(',').filter(id => LESSONS.some(l => l.id === id));
+}
+function lessonMark(id) {
+  let done = lessonsDone();
+  if (done.includes(id)) return;
+  lessonsDone.kept = done.concat(id).join();
+  try { localStorage.setItem(LESSON_DONE_KEY, lessonsDone.kept); } catch (_) {}
+  lessonWelcome();
+}
+// The welcome screen's button, in the page's own language.
+function lessonWelcome() {
+  let done = lessonsDone(), to = document.getElementById('lessonFirst');
+  if (done.length) to.textContent = done.length < LESSONS.length ? 'Next lesson: ' + lessonAhead(done).title[0] : 'Lessons: open one again';
+}
 const LESSON_WORDS = {
   next: ['Next', 'Sonraki'], open: ['Open it', 'Aç'], more: ['Next lesson', 'Sonraki ders'], end: ['End the lesson', 'Dersi bitir'], pick: ['Choose a lesson', 'Ders seçin'], close: ['Close the lesson', 'Dersi kapat'],
   mine: ['Your text', 'Metniniz'], theirs: ['In the processor', 'İşlemcide'],
@@ -102,9 +123,9 @@ function lessonBox(el) {
   return { left, right, top: r.top, bottom: r.bottom };
 }
 
-// The first lesson, or the one the list of the first step or the last button gives.
+// The lesson the list of the first step or the last button gives, or the one ahead.
 function lessonStart(id) {
-  let l = LESSONS.find(x => x.id === id) || LESSONS[0];
+  let l = LESSONS.find(x => x.id === id) || lessonAhead(lessonsDone());
   lesson286 = { lesson: l, at: 0, done: false, away: false };
   // Its program is an example like the others, so the first edit copies it to My
   // files. The Explorer lists the examples of Object.keys(EX_META): not this one,
@@ -165,6 +186,7 @@ function lessonLook() {
   if (!L) return;
   let s = lessonState(), now = lessonNow(L.lesson, L.at, L.done, s);
   L.at = now.at; L.done = now.done; L.away = now.away;
+  if (L.at === L.lesson.steps.length - 1) lessonMark(L.lesson.id);
   let step = L.lesson.steps[L.at], tr = lessonLang() === 'tr' ? 1 : 0, last = L.at === L.lesson.steps.length - 1;
   let read = !step.then, told = L.done && !read, locked = simLocked() && !L.done, fix = LESSON_FIXES[now.fix];
   let text = locked ? LESSON_WORDS.locked[tr] : L.away ? LESSON_WORDS.away[tr] : told ? step.then[tr] : fix ? fix[1][tr]
@@ -186,7 +208,7 @@ function lessonLook() {
     title.textContent = L.lesson.title[tr];
     title.hidden = !(pick.hidden = L.at > 0);   // on the first step the title is the list of the lessons
     if (!pick.hidden) {
-      pick.replaceChildren(...LESSONS.map((l, i) => new Option((i + 1) + '. ' + l.title[tr], l.id)));
+      pick.replaceChildren(...LESSONS.map((l, i) => new Option((lessonsDone().includes(l.id) ? '✓ ' : '') + (i + 1) + '. ' + l.title[tr], l.id)));
       pick.value = L.lesson.id;
       pick.setAttribute('aria-label', LESSON_WORDS.pick[tr]);
     }
@@ -195,7 +217,7 @@ function lessonLook() {
     let two = document.getElementById('lessonPair');
     two.hidden = !pair;
     two.classList.toggle('differ', s.text !== s.prog);
-    [LESSON_WORDS.mine[tr], 'ADD AL,' + (s.text === s.text ? s.text : '?'), LESSON_WORDS.theirs[tr], step.pair === 'code' ? '04 ' + s.prog.toString(16).toUpperCase().padStart(2, '0') : 'ADD AL,' + s.prog].forEach((t, i) => { two.children[i].textContent = t; });
+    [LESSON_WORDS.mine[tr], 'ADD AL,' + (s.text === s.text ? s.text : '?'), LESSON_WORDS.theirs[tr], '04 ' + s.prog.toString(16).toUpperCase().padStart(2, '0')].forEach((t, i) => { two.children[i].textContent = t; });
     lessonPicture(pic, tr ? 'tr' : 'en');
     if (!btn && document.activeElement === go) box.focus();
     go.hidden = !btn; go.textContent = btn;
@@ -351,3 +373,5 @@ function lessonHides(el, r) {
   if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Enter' || e.key.length === 1)) e.stopPropagation();
 }));
 ['scroll', 'resize'].forEach(t => addEventListener(t, () => { if (lesson286) lessonLook(); }, true));
+
+lessonWelcome();
