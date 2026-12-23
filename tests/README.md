@@ -530,16 +530,20 @@ checksum not checked, Open's `.hex` in one case only, a start line of another
 form taken as a comment, a row with one slip skipped, and 228 more), fails at
 least one of its checks; three more cannot change what the code does.
 
-`lessons.test.js` takes the first lesson (`app/lessons/data.js`) through the
-assembler and the CPU, as a student would: open the example, Step, Back, Run,
-change line 6, Assemble, Step. Each step must wait, and be done only by what it
-asks for; the example's changed copy does not start the lesson, a change taken
-back or the old program loaded again leads back to its step, and another file in
-front makes the lesson wait where it was. The values the sentences name (AX is
-0080, 6 instructions, the bytes B0 90) must be the ones the engine gives. Every
-sentence must be there in both languages, with the same words marked, and every
-place and element the strip uses must exist. It reads `lessonState` from
-`app/lessons/ui.js`; the strip and the ring themselves need a browser.
+`lessons.test.js` checks the two rules of the first lesson
+(`app/lessons/data.js`), then takes it through the assembler and the CPU. The
+rules: a step teaches one new thing or none, and no sentence names an
+instruction, a register, a button or a word such as "memory" that neither the
+step nor one before it teaches; the lesson's program uses only taught names too.
+Then a script does what a student would: open the program, Step, Back, change
+line 2, Assemble, Step twice, and also what a student should not: Step or Run too
+early, a Reset, another number, the change taken back, the old program loaded
+again, another file in front. A step must be done only by its own work, and
+otherwise name the button that brings the student back. The values the sentences
+name (AL is 05, 08, 09) must be the ones the engine gives. Every sentence must be
+there in both languages, with the same words marked, and every place and element
+the strip uses must exist. It reads `lessonState` from `app/lessons/ui.js`; the
+strip and the ring themselves need a browser.
 
 `steps.test.js` checks the steps of the history: `app/main/calls.js`,
 `app/main/loops.js`, `app/main/regions.js`, `app/main/sim.js` and

@@ -10,7 +10,7 @@ Chrome ya da Edge kullanın. Editör ve simülatör her tarayıcıda çalışır
 
 ## Kısa bir ilk program
 
-En kısa başlangıç sayfanın kendisinde: karşılama ekranında ya da üst çubuktaki ⋮ menüsünde First lesson'a basın. Ders tek bir programı yedi adımda işler, yaklaşık beş dakika sürer: programı açar, komut komut çalıştırır, geri gelir, değiştirir ve yeniden çalıştırırsınız. Nasıl işlediği [İlk ders](#ilk-ders) bölümünde. Aşağıda ikinci bir program var; onu kendiniz yazacaksınız.
+En kısa başlangıç sayfanın kendisinde: karşılama ekranında ya da üst çubuktaki ⋮ menüsünde First lesson'a basın. Ders iki satırlık bir programı on üç küçük adımda işler: programı satır satır çalıştırır, geri gelir, bir sayıyı değiştirir ve yeniden çalıştırırsınız. Nasıl işlediği [İlk ders](#ilk-ders) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
 
 Sayfada üç sütun var. Solda Explorer durur: dosyalarınız ve örnekler. Ortada editör durur. Sağda Debug paneli durur: çalıştırma düğmeleri panelin üstündedir, register'lar ve bellek onların altındadır.
 
@@ -513,12 +513,12 @@ workbench86 bu iş akışını değiştirmiyor, etrafına tam bir IDE kuruyor. N
 
 ## İlk ders
 
-Ders sayfanın kendisinde, gerçek düğmelerle yürür. Üst çubuğun altındaki şerit yapılacak tek bir şey söyler, sarı bir halka da yerini gösterir: Explorer'daki dosya, Step, bir register, programın bir satırı. Söyleneni yapınca şerit yeşile döner ve ne olduğunu anlatır; Sonraki düğmesi sıradaki adıma geçirir.
+Ders sayfanın kendisinde, gerçek düğmelerle yürür. Üst çubuğun altındaki şerit tek bir şey söyler, sarı bir halka da yerini gösterir: bir düğme, programın bir satırı ya da AL'deki sayı. Yapılacak bir iş varsa, yaptığınızda şerit yeşile döner ve ne olduğunu söyler. Sonraki düğmesi sıradaki adıma geçirir. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
 
 - Karşılama ekranından, üst çubuktaki ⋮ menüsünden ve command palette'ten açılır. × dersi istediğiniz an kapatır; ders her zaman 1. adımdan başlar.
 - Şeritteki TR ve EN dersin dilini değiştirir. How to use sayfası da aynı seçimi kullanır.
-- Ders sizin yerinize hiçbir şeye basmaz. Değiştirdiğiniz program bir örnek olduğu için değişikliğiniz, her örnekte olduğu gibi, My files'taki bir kopyaya gider.
-- Başka bir dosya açarsanız şerit bekler; Aç düğmesi dersin programını geri getirir. Explorer ya da Debug paneli gizliyse halka, onu gösteren üst çubuk düğmesini işaretler.
+- Ders sizin yerinize hiçbir şeye basmaz. Programı `first-lesson.asm` bir örnektir (dersi ilk başlattığınız andan sayfayı yenileyene kadar demos klasöründe durur); bu yüzden değişikliğiniz, her örnekte olduğu gibi, My files'taki bir kopyaya gider.
+- Run gibi başka bir düğmeye basarsanız şerit sizi hangi düğmenin geri getireceğini söyler. Başka bir dosya açarsanız şerit bekler; Aç düğmesi dersin programını geri getirir. Debug paneli gizliyse halka, onu gösteren üst çubuk düğmesini işaretler.
 - Kart bağlıyken simülatör durur; ders de siz Disconnect'e ya da Simulate anyway'e basana kadar bekler.
 
 ## How to use sayfası
@@ -1010,9 +1010,9 @@ On yedi suite var:
    - Back out: Back'in tuttuğu 500 adımın ve tutulan 1.000 açık CALL'un ötesinde de; bir Step over'ın girdiği bir `CALL`'dan ve başka bir yordamda başlamış bir Run'dan sonra da, o yordam Run o 1.000'i aşmadan dönmüş olsa bile; dönmüş bir `CALL`'dan geçen bir Run'dan sonra da;
    - bölgeler: işaretleri, ardlarından gelen kelimeler ve hataları, bir bölgede ve bir breakpoint'ten sonra içinde Step, ilk satırındaki bir breakpoint'te de, içinde Back ve Fwd, işaretli bir yordam ve interrupt handler'ı, bölgeye gelince bekleyen bir interrupt, sınır ve `changes`'in saydığıyla bölgenin değiştirdiği. Bu son karşılaştırma içinde alınan bir interrupt'la da, tutulan 1.000 açık CALL'un ötesinde de, önekli olanlar da dahil SP'nin altındaki yerel değişkenlerle de denetleniyor; `MOV` ile indirilen ya da FFFF'ten taşan bir `ADD SP`'den sonraki SP'nin altındaki veri karşılaştırılmıyor. Yüklenip geri konan ES ve bölgede ya da çağırdığı bir yordamda bir `HALT` de denetleniyor.
 
-17. İlk ders (`app/lessons/data.js`), assembler ve işlemci üzerinde baştan sona: her adım yapılana kadar bekliyor, geri alınan bir değişiklik kendi adımına döndürüyor, öne başka bir dosya gelince ders bekliyor ve cümlelerdeki sayılar işlemcinin verdiği sayılar. Her cümlenin İngilizcesi de Türkçesi de var.
+17. İlk ders (`app/lessons/data.js`). Her adım en çok tek bir yeni şey öğretiyor ve hiçbir cümle, henüz bir adımda öğretilmemiş bir komutun, register'ın ya da düğmenin adını anmıyor. Ardından ders assembler ve işlemci üzerinde baştan sona yürüyor: bir adım ancak işi yapılınca bitiyor, erken basılan bir düğme ya da geri alınan bir değişiklik öğrenciyi geri döndürüyor, öne başka bir dosya gelince ders bekliyor ve cümlelerdeki sayılar işlemcinin verdiği sayılar. Her cümlenin İngilizcesi de Türkçesi de var.
 
-Bu suite'ler sırasıyla 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 99, 102 ve 26 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](../tests/README.md) dosyasında.
+Bu suite'ler sırasıyla 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 99, 102 ve 44 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](../tests/README.md) dosyasında.
 
 `app/` altındaki koddan testler yalnız şu parçaları kapsıyor:
 

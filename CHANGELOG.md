@@ -17,10 +17,11 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
 
 ### Page
 - First lesson: a lesson on the page itself, with the real buttons. A strip under
-  the header says one thing to do and a ring marks where; when it is done, the
-  strip says what happened. In seven steps the student opens an example, steps,
-  goes back, runs it, changes a line, assembles and steps again. In English and
-  Turkish, from the welcome screen, the ⋮ menu and the command palette.
+  the header says one thing and a ring marks where; when there is something to
+  do, the strip says what happened once it is done. In thirteen steps, each with
+  one new thing at most, the student runs a program of two lines, goes back,
+  changes a number, assembles and runs it again. In English and Turkish, from the
+  welcome screen, the ⋮ menu and the command palette.
 
 ## 2026-12-23
 
