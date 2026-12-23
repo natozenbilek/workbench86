@@ -303,6 +303,8 @@ var LINES = [
   ['XCHG AL,WORD PTR [BX]', null], ['XCHG [BX],[SI]', null], ['XCHG AL,5', null], ['XCHG AX,DS', null],
   ['TEST AL,BL', '84 d8'],
   ['TEST AL,0FH', 'a8 0f'],
+  ['TEST AL,[BX]', '84 07'], ['TEST [BX],AL', '84 07'], ['TEST DX,[SI+5]', '85 54 05'], ['TEST ES:[DI],CH', '26 84 2d'], ['TEST BX,CX', '85 cb'],
+  ['TEST AX,BYTE PTR [BX]', null], ['TEST [BX],[SI]', null], ['TEST AX,DS', null], ['TEST DS,[BX]', null],
   ['CMP AL,[SI]', '3a 04'],
   ['ADC AX,BX', '13 c3'],  // same as NASM's 11 d8
   ['SBB AL,1', '1c 01'],
@@ -330,6 +332,11 @@ var LINES = [
   ['JZ L1', '74 1e'],  // same as NASM's 75 03 e9 1b 00
   ['LOOP L1', 'e2 1e'],
   ['CALL L1', 'e8 1d 00'],
+  ['JMP BX', 'ff e3'], ['CALL SI', 'ff d6'], ['JMP [BX]', 'ff 27'], ['CALL [BX]', 'ff 17'], ['CALL WORD PTR [BP+2]', 'ff 56 02'],
+  ['JMP ES:[DI+5]', '26 ff 65 05'], ['CALL [200H]', 'ff 16 00 02'], ['JMP WORD PTR 200H', 'ff 26 00 02'], ['CALL 200H[BX]', 'ff 97 00 02'],
+  ['JMP AL', null], ['JMP DS', null], ['CALL BYTE PTR [BX]', null], ['JMP [BX+BP]', null], ['JMP L1+2', null], ['CALL FAR PTR L1', null],
+  ['JMP SHORT L1', 'eb 1e'], ['jmp short L1', 'eb 1e'], ['JMP SHORT NOWHERE', null], ['JMP SHORT BX', null], ['CALL SHORT L1', null],
+  ['JPE L1', '7a 1e'], ['JPO L1', '7b 1e'],
   ['RET 4', 'c2 04 00'],
   ['INT 3', 'cd 03'],
   ['INT 28H', 'cd 28'],
@@ -340,7 +347,7 @@ var LINES = [
   // Other instructions
   ['AAM', 'd4 0a'],
   ['AAM 16', 'd4 10'],
-  ['XLAT', 'd7'],
+  ['XLAT', 'd7'], ['XLATB', 'd7'],
   ['PUSH WORD PTR [BX]', 'ff 37'],
   ['POP [BX]', '8f 07'],
   ['PUSH CS', '0e'],
@@ -457,5 +464,16 @@ check('a label without a colon goes before each instruction, with the bytes it h
   Array.from(MNEMONICS).filter(function (w) { var a = assembleSource('ORG 100H\nL1 ' + formOf(w)), b = assembleSource('ORG 100H\nL1: ' + formOf(w)); return !a.ok || !b.ok || a.labels.L1 !== 0x100 || JSON.stringify(a.output) !== JSON.stringify(b.output); }), []);
 check('ADC and AAA are names as before: before EQU and DB, and as a label without a colon; two instructions on a line are still an error',
   ['ADC EQU 98H\nIN AL,ADC', 'MOV AL,[AAA]\nAAA DB 5', 'JMP ADC\nADC MOV AL,5', 'DAA DAS', 'LAHF SAHF', 'NOP NOP'].map(function (l) { return assembleSource('ORG 100H\n' + l).ok; }), [true, true, true, false, false, false]);
+
+// JMP and CALL through a register or memory, and JMP SHORT.
+check('a label comes first, as before: JMP TABLE is a jump to TABLE, JMP SHORT one to a label SHORT; a name the program does not have is still an unknown label',
+  [lineOf('JMP TABLE\nTABLE DW 5'), lineOf('JMP SHORT\nSHORT: NOP'), lineOf('JMP NOWHERE'), lineOf('CALL NOWHERE'), lineOf('JMP SHORT NOWHERE')],
+  ['eb 00', 'eb 00', 'Unknown label NOWHERE', 'Unknown label NOWHERE', 'Unknown label NOWHERE']);
+check('JMP AL says what a jump takes', lineOf('JMP AL'), 'JMP takes a label, a 16-bit register or a word in memory, not AL');
+var shortTo = function (n) { return lineOf('JMP SHORT L\nDB ' + new Array(n).fill('0').join(',') + '\nL: NOP'); };
+check('JMP SHORT reaches 127 bytes on, and one more is an error, where JMP takes its three-byte form', [shortTo(127), shortTo(128)], ['eb 7f', 'Branch too far (128)']);
+check('XLATB, JPE and JPO are names too, as before: before EQU and DB, and as a label without a colon',
+  ['JPO EQU 5\nMOV AL,JPO', 'MOV AL,[XLATB]\nXLATB DB 5', 'JMP JPE\nJPE MOV AL,5'].map(function (l) { return assembleSource('ORG 100H\n' + l).ok; }), [true, true, true]);
+check('ES: XLATB gives the DB line, as ES: XLAT does', assemble('ES: XLATB').log.indexOf('For XLATB, put DB 26H on the line above it') >= 0, true);
 
 report('assembler');

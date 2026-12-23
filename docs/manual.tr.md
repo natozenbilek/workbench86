@@ -553,11 +553,11 @@ Simülatör her komutun ne yaptığını modeller, bunu yapan donanımı değil.
 
 Uygulanmış olanlar:
 
-- Veri taşıma: `MOV`, register'lar arasında ya da bellekle `XCHG`, `PUSH`, `POP`, `PUSHA`, `POPA`, `PUSHF`, `POPF`, `LEA`, `IN`, `OUT`, `XLAT`, `CBW`, `CWD`, `LAHF`, `SAHF` ve segment register'lar için `PUSH` ile `POP`. `PUSHA` ve `POPA` 80186 ile gelen komutlardır; setin 80286 CPU kartı bunları çalıştırır.
+- Veri taşıma: `MOV`, register'lar arasında ya da bellekle `XCHG`, `PUSH`, `POP`, `PUSHA`, `POPA`, `PUSHF`, `POPF`, `LEA`, `IN`, `OUT`, `XLAT` (ya da `XLATB`), `CBW`, `CWD`, `LAHF`, `SAHF` ve segment register'lar için `PUSH` ile `POP`. `PUSHA` ve `POPA` 80186 ile gelen komutlardır; setin 80286 CPU kartı bunları çalıştırır.
 - Aritmetik: `ADD`, `SUB`, `ADC`, `SBB`, `INC`, `DEC`, `NEG`, `CMP`, `MUL`, tek operandlı ve sabitli (`IMUL BX,CX,10`, bir 80186 biçimi) `IMUL`, `DIV`, `IDIV` ve BCD ile ASCII düzeltme komutları `DAA`, `DAS`, `AAA`, `AAS`, `AAM`, `AAD`.
 - Mantık, shift ve rotate: `AND`, `OR`, `XOR`, `NOT`, `TEST`, `SHL`, `SAL`, `SHR`, `SAR`, `ROL`, `ROR`, `RCL`, `RCR`; kaydırma sayısı 1, `CL` ya da bir sayı olur (1'den farklı bir sayı 80186 biçimidir). Simülatör, 80286 gibi sayının alttaki 5 bitini kullanır.
 - String komutları: `MOVSB`, `MOVSW`, `STOSB`, `STOSW`, `LODSB`, `LODSW`, `CMPSB`, `CMPSW`, `SCASB` ve `SCASW`, tekrar ön ekleriyle birlikte. `MOVS BYTE PTR [DI],[SI]` gibi operandlı biçimler kabul edilmez.
-- Near control flow: bir label'a `JMP` ve `CALL`, koşullu sıçramalar, `JCXZ`, `LOOP`, `LOOPE`, `LOOPZ`, `LOOPNE`, `LOOPNZ`, `RET`, `RET n`, `INT`, `IRET`. 28H dışındaki her n için `INT n`, vektör kuruluysa interrupt vektör tablosu üzerinden atlar, kurulu değilse bir şey yapmaz.
+- Near control flow: bir label'a ya da 16 bitlik bir register'ın veya bellekteki bir word'ün tuttuğu adrese `JMP` ve `CALL` (`JMP BX`, `CALL [BX]`, `CALL TABLE[BX]`), bir label'a `JMP SHORT` (label iki byte'lık sıçramanın erişemeyeceği yerdeyse hata verir), koşullu sıçramalar, `JCXZ`, `LOOP`, `LOOPE`, `LOOPZ`, `LOOPNE`, `LOOPNZ`, `RET`, `RET n`, `INT`, `IRET`. 28H dışındaki her n için `INT n`, vektör kuruluysa interrupt vektör tablosu üzerinden atlar, kurulu değilse bir şey yapmaz.
 - Flag control: `CLC`, `STC`, `CMC`, `CLD`, `STD`, `CLI`, `STI`.
 - Ön ekler: `LOCK`, sıçrama ve `CALL` dışındaki her komutun önüne yazılır (`LOCK INC BYTE PTR [200H]`); simülatörde tek işlemci olduğu için bir şeyi değiştirmez. `CS:`, `DS:`, `ES:` ve `SS:` segment override'ları operandın içine yazılır: `MOV AL,ES:[BX]`. Komutun önüne yazılırsa (`ES: MOV AL,[BX]`) hata verir.
 - Ayrıca `NOP` ve `HLT`.
@@ -565,8 +565,7 @@ Uygulanmış olanlar:
 Uygulanmamış olanlar:
 
 - Far `CALL`, far `JMP` ve far `RET`.
-- Register ya da bellek üzerinden dolaylı `JMP` ve `CALL` ile `JMP SHORT`. CPU modeli dolaylı `JMP` ve `CALL`'u çalıştırabilir, ama assembler bunları reddeder.
-- `LDS`, `LES`, `INTO`, `WAIT`, `ESC` ve `XLATB`, `JPE`, `JPO` takma adları (`XLAT`, `JP` ve `JNP` çalışır).
+- `LDS`, `LES`, `INTO`, `WAIT` ve `ESC`.
 - `PUSHA`, `POPA`, sayıyla shift ve sabitli `IMUL` dışındaki 80186 ve 80286 eklemeleri, örneğin `ENTER`, `LEAVE`, `BOUND` ve immediate ile `PUSH`. Sabitsiz `IMUL BX,CX`, çünkü bir 80386 komutudur.
 - Protected mode.
 - FPU.
@@ -997,7 +996,7 @@ On altı suite var:
    - Back out: Back'in tuttuğu 500 adımın ve tutulan 1.000 açık CALL'un ötesinde de; bir Step over'ın girdiği bir `CALL`'dan ve başka bir yordamda başlamış bir Run'dan sonra da, o yordam Run o 1.000'i aşmadan dönmüş olsa bile; dönmüş bir `CALL`'dan geçen bir Run'dan sonra da;
    - bölgeler: işaretleri, ardlarından gelen kelimeler ve hataları, bir bölgede ve bir breakpoint'ten sonra içinde Step, ilk satırındaki bir breakpoint'te de, içinde Back ve Fwd, işaretli bir yordam ve interrupt handler'ı, bölgeye gelince bekleyen bir interrupt, sınır ve `changes`'in saydığıyla bölgenin değiştirdiği. Bu son karşılaştırma içinde alınan bir interrupt'la da, tutulan 1.000 açık CALL'un ötesinde de, önekli olanlar da dahil SP'nin altındaki yerel değişkenlerle de denetleniyor; `MOV` ile indirilen ya da FFFF'ten taşan bir `ADD SP`'den sonraki SP'nin altındaki veri karşılaştırılmıyor. Yüklenip geri konan ES ve bölgede ya da çağırdığı bir yordamda bir `HALT` de denetleniyor.
 
-Bu suite'ler sırasıyla 336, 105, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 217, 112, 95 ve 101 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](../tests/README.md) dosyasında.
+Bu suite'ler sırasıyla 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 95 ve 102 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](../tests/README.md) dosyasında.
 
 `app/` altındaki koddan testler yalnız şu parçaları kapsıyor:
 
@@ -1021,7 +1020,7 @@ workbench86 fiziksel kartta da kullanıldı. Nisan 2026'daki lab oturumlarında 
 - `INCLUDE` yalnızca `PATCALLS.INC` dosyasını kabul eder. Başka bir `INCLUDE` satırı assembler hatası verir.
 - Yazarken denetim 262.144 karakterden uzun bir dosyayı (düz ASCII'de 256 KB) ve denetimi yarım saniyeden uzun süren bir dosyayı atlar; Assemble onları yine denetler.
 - Assembler'ın bazı kuralları MASM'dan farklıdır. Yalın bir label adresini verir, yani `MOV AX,COUNT` bir `COUNT DW` değişkeninin adresini yükler (değişkeni okumak için `[COUNT]` yazın). Boyutunu belirleyen bir şey taşımayan bellek operandı word sayılır. Baştaki `0` ve `H` eki olmayan hex rakamları sayıyı hex yapar. Değerler 16 bitte başa sarar. `/` JavaScript'in bölmesidir. Bir label iki kez tanımlanabilir. Liste [docs/KNOWN_ISSUES.md](KNOWN_ISSUES.md#assembler) dosyasında. `PUSHA`, `POPA`, sayıyla shift ve sabitli `IMUL` dışındaki 80186 ve 80286 eklemeleri assemble edilmez.
-- Far `CALL`, far `JMP` ve far `RET` uygulanmadı; dolaylı `JMP` ve `CALL`, protected mode ve FPU da yok. CPU modeli real mode'un bir alt kümesi.
+- Far `CALL`, far `JMP` ve far `RET` uygulanmadı; protected mode ve FPU da yok. CPU modeli real mode'un bir alt kümesi.
 - Back geçmişin en fazla 500 adımını tutar. Bir Run bunlardan biridir: Run'dan sonra Back, Run'ın içinde bir noktaya değil, Run'ın başladığı yere döner. 500'den eski adımlar silinmiş olur; oraya dönmek için Reset'e basıp programı yeniden çalıştırmak gerekir.
 - MUART timer'ı zamanı değil, çalışan komutları sayar. Timer ya da `WTNMS` kullanan programlar Max'tan düşük hızlarda dakikalar sürer. Cycle ve Time 80286 saat çevrimlerini sayar, ama simülatördeki timer bunları kullanmaz.
 - Potansiyometre, ultrasonik ve optik girişlerin kontrolü yok, sabit değerlerde kalırlar. IR0 ve IR1 hiç tetiklenmez; PIC maskesi ve timer saat seçimi dikkate alınmaz.

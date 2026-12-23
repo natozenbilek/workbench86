@@ -217,7 +217,8 @@ Each is documented in [manual.md](manual.md#how-the-assembler-works).
 - A bare label is its address, as an immediate, where MASM reads a variable:
   `MOV AX,COUNT` loads the address of a `COUNT DW` variable. Write `[COUNT]` to
   read it. Where the address cannot be meant (`MOV AL,COUNT`, `ADD COUNT,1`), the
-  line is an error that says so.
+  line is an error that says so. `JMP TABLE` goes to `TABLE`
+  itself, and `JMP [TABLE]` to the address the word there holds.
 - A memory operand with nothing to give its size is a word: `MOV [BX],5`,
   `INC [BX]` and `MUL [SI]` use the word form. MASM rejects these lines.
 - A number with a leading `0` and more digits is hex (`0100` is `100H`), and hex
@@ -239,15 +240,11 @@ The assembler rejects these with an error:
 - `LDS`, `LES`, `INTO`, `WAIT` and `ESC`, and `LOCK` before a jump or a call.
 - A segment override before the instruction (`ES: MOV AL,[BX]`): it goes in the
   operand, `MOV AL,ES:[BX]`. `LODSB`, `MOVSB`, `CMPSB`, their word forms and
-  `XLAT` have no operand for it, so put the prefix byte on the line above them:
-  `DB 26H` for `ES`, `2EH` for `CS`, `36H` for `SS` and `3EH` for `DS`.
-- Indirect `JMP` and `CALL` through a register or memory (`JMP BX`,
-  `CALL [BX]`), which fail with `Unknown label`. The CPU model executes those
-  opcodes (`FF /2` and `FF /4`); only the assembler lacks them.
-- `JMP SHORT label`, and a jump to an expression such as `JMP L1+2`.
-- `TEST` between a register and memory (`TEST AL,[BX]`). `TEST` with a constant
-  works on memory.
-- The aliases `XLATB`, `JPE` and `JPO` (`XLAT`, `JP` and `JNP` work).
+  `XLAT` or `XLATB` have no operand for it, so put the prefix byte on the line
+  above them: `DB 26H` for `ES`, `2EH` for `CS`, `36H` for `SS` and `3EH` for
+  `DS`.
+- A jump to an expression, such as `JMP L1+2` or `JMP $`, and `NEAR PTR`,
+  `FAR PTR` and `DWORD PTR` in a jump or a call.
 - The 80186 and 80286 additions other than `PUSHA`, `POPA`, the shifts by a
   number and `IMUL` with a constant: `ENTER`, `LEAVE`, `BOUND`, `PUSH` with an
   immediate, `INSB`/`INSW` and `OUTSB`/`OUTSW`.
@@ -301,9 +298,8 @@ monitor's own code) is in the manual's
   (`core/io/ports.js`, `handlePort1Write`).
 - After Assemble, SS is 0080 and SP FFF0. On the board, SS = 0F80 and SP = 0800
   (`docs/hardware-guide.md`, section 6), so stack behaviour can differ.
-- A jump through a register or memory (`JMP BX`), which an assembled program
-  can hold only as bytes written with `DB`, goes nowhere that the loop finder
-  knows. So it closes no loop for Next iteration and To the loop's end
+- A jump through a register or memory (`JMP BX`) goes nowhere that the loop
+  finder knows. So it closes no loop for Next iteration and To the loop's end
   (`app/main/loops.js`).
 
 ### Import and Export

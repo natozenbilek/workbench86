@@ -120,7 +120,7 @@ instructions: `<h3>Instruction Set</h3>
 <tr><td><code>LEA reg, [mem]</code></td><td>Load effective address (offset only)</td></tr>
 <tr><td><code>IN AL/AX, port</code></td><td>Read a byte from the port (imm8, or DX: only DL counts) into AL. <code>IN AX,port</code> sets AH to 00H</td></tr>
 <tr><td><code>OUT port, AL/AX</code></td><td>Write AL to the port (imm8, or DX: only DL counts). With AX only AL is written. A value goes through AL: <code>MOV AL,01H</code>, then <code>OUT UIRQEN,AL</code></td></tr>
-<tr><td><code>XLAT</code></td><td>AL &larr; [BX + AL] (table lookup)</td></tr>
+<tr><td><code>XLAT / XLATB</code></td><td>AL &larr; [BX + AL] (table lookup)</td></tr>
 <tr><td><code>CBW</code></td><td>Sign-extend AL &rarr; AX</td></tr>
 <tr><td><code>CWD</code></td><td>Sign-extend AX &rarr; DX:AX</td></tr>
 <tr><td><code>LAHF / SAHF</code></td><td>Load / Store AH from/to FLAGS low byte</td></tr></table>
@@ -145,7 +145,7 @@ instructions: `<h3>Instruction Set</h3>
 <table><tr><th>Instruction</th><th>Notes</th></tr>
 <tr><td><code>AND / OR / XOR</code></td><td>CF=OF=0 after logic ops</td></tr>
 <tr><td><code>NOT dst</code></td><td>Bitwise complement (flags unchanged)</td></tr>
-<tr><td><code>TEST a, b</code></td><td>Flags from a AND b (no store). Two registers, or a number with a register or memory; <code>BYTE PTR</code> or <code>WORD PTR</code> gives the size in memory (without one, a word)</td></tr>
+<tr><td><code>TEST a, b</code></td><td>Flags from a AND b (no store). A register with a register or memory, or a number with a register or memory; <code>BYTE PTR</code> or <code>WORD PTR</code> gives the size in memory (without one, a word)</td></tr>
 <tr><td><code>SHL / SHR</code></td><td>Shift left / logical shift right by 1, CL or a number (<code>SHL AL,4</code>, 80186)</td></tr>
 <tr><td><code>SAR</code></td><td>Arithmetic shift right (preserves sign)</td></tr>
 <tr><td><code>ROL / ROR</code></td><td>Rotate left / right</td></tr>
@@ -167,13 +167,14 @@ instructions: `<h3>Instruction Set</h3>
 
 <h4>Control Flow</h4>
 <table><tr><th>Instruction</th><th>Condition</th></tr>
-<tr><td><code>JMP label</code></td><td>Unconditional (short or near)</td></tr>
+<tr><td><code>JMP label</code></td><td>Unconditional (short or near; <code>JMP SHORT label</code> is the short one or an error)</td></tr>
+<tr><td><code>JMP reg/mem</code> &middot; <code>CALL reg/mem</code></td><td>To the address a 16-bit register or a word in memory holds: <code>JMP BX</code>, <code>CALL TABLE[BX]</code>. A bare label is the place itself: write <code>[TABLE]</code> to read it</td></tr>
 <tr><td><code>JZ / JE</code> &middot; <code>JNZ / JNE</code></td><td>ZF=1 / ZF=0</td></tr>
 <tr><td><code>JC / JB / JNAE</code> &middot; <code>JNC / JAE / JNB</code></td><td>CF=1 / CF=0</td></tr>
 <tr><td><code>JBE / JNA</code> &middot; <code>JA / JNBE</code></td><td>CF=1 or ZF=1 / CF=0 and ZF=0</td></tr>
 <tr><td><code>JS</code> &middot; <code>JNS</code></td><td>SF=1 / SF=0</td></tr>
 <tr><td><code>JO</code> &middot; <code>JNO</code></td><td>OF=1 / OF=0</td></tr>
-<tr><td><code>JP</code> &middot; <code>JNP</code></td><td>PF=1 / PF=0</td></tr>
+<tr><td><code>JP / JPE</code> &middot; <code>JNP / JPO</code></td><td>PF=1 / PF=0</td></tr>
 <tr><td><code>JL / JNGE</code> &middot; <code>JGE / JNL</code></td><td>SF&ne;OF / SF=OF</td></tr>
 <tr><td><code>JLE / JNG</code> &middot; <code>JG / JNLE</code></td><td>ZF=1 or SF&ne;OF / ZF=0 and SF=OF</td></tr>
 <tr><td><code>CALL / RET</code></td><td>Subroutine call / return</td></tr>

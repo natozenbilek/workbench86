@@ -16,14 +16,14 @@ const SIMPLE_OPS = {
   'PUSHA':[0x60],'POPA':[0x61],'PUSHF':[0x9C],'POPF':[0x9D],
   ...STRING_OP_BYTES,
   'CBW':[0x98],'CWD':[0x99],
-  'XLAT':[0xD7],'LAHF':[0x9F],'SAHF':[0x9E],
+  'XLAT':[0xD7],'XLATB':[0xD7],'LAHF':[0x9F],'SAHF':[0x9E],
   'DAA':[0x27],'DAS':[0x2F],'AAA':[0x37],'AAS':[0x3F],
   'AAM':[0xD4,0x0A],'AAD':[0xD5,0x0A]
 };
 // The conditional jumps, and those on CX.
 const JCC_OPS = {'JO':0x70,'JNO':0x71,'JB':0x72,'JC':0x72,'JNAE':0x72,'JNB':0x73,'JNC':0x73,'JAE':0x73,
   'JZ':0x74,'JE':0x74,'JNZ':0x75,'JNE':0x75,'JBE':0x76,'JNA':0x76,'JA':0x77,'JNBE':0x77,
-  'JS':0x78,'JNS':0x79,'JP':0x7A,'JNP':0x7B,'JL':0x7C,'JNGE':0x7C,'JGE':0x7D,'JNL':0x7D,
+  'JS':0x78,'JNS':0x79,'JP':0x7A,'JPE':0x7A,'JNP':0x7B,'JPO':0x7B,'JL':0x7C,'JNGE':0x7C,'JGE':0x7D,'JNL':0x7D,
   'JLE':0x7E,'JNG':0x7E,'JG':0x7F,'JNLE':0x7F};
 const LOOP_OPS = {'LOOPNZ':0xE0,'LOOPNE':0xE0,'LOOPZ':0xE1,'LOOPE':0xE1,'LOOP':0xE2,'JCXZ':0xE3};
 
@@ -158,12 +158,15 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
     return {err: needRegOrMem(mn, operands[0])};
   }
 
-  let rel8 = JCC_OPS[mn] || LOOP_OPS[mn];
+  // JMP SHORT L is the jump of two bytes, an error where L is out of its reach.
+  // SHORT with nothing after it is a label of that name.
+  let short = mn === 'JMP' ? /^SHORT\s+(.+)$/i.exec(operands[0]) : null;
+  let rel8 = JCC_OPS[mn] || LOOP_OPS[mn] || (short ? 0xEB : 0);
   if (rel8) {
     let cerr = operandCountError(mn, operands.length, 1, 1);
     if (cerr) return {err: cerr};
-    let target = resolveLabel(operands[0], defs, lbls);
-    if (target === null) return {err: `Unknown label ${operands[0]}`};
+    let name = short ? short[1] : operands[0], target = resolveLabel(name, defs, lbls);
+    if (target === null) return {err: `Unknown label ${name}`};
     let disp = target - (addr + 2);
     if (disp < -128 || disp > 127) return {err: LOOP_OPS[mn] ? 'Loop too far' : `Branch too far (${disp})`};
     return {bytes: [rel8, disp & 0xFF]};
@@ -177,7 +180,7 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
       disp = target - (addr + 3);
       return {bytes: [0xE9, disp & 0xFF, (disp >> 8) & 0xFF]};
     }
-    return {err: `Unknown label ${operands[0]}`};
+    return assembleIndirect(mn, operands[0], defs, lbls, addr);
   }
 
   if (mn === 'CALL') {
@@ -186,7 +189,7 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
       let disp = target - (addr + 3);
       return {bytes: [0xE8, disp & 0xFF, (disp >> 8) & 0xFF]};
     }
-    return {err: `Unknown label ${operands[0]}`};
+    return assembleIndirect(mn, operands[0], defs, lbls, addr);
   }
 
   if (mn === 'IN' || mn === 'OUT') {
@@ -286,6 +289,16 @@ function encodeInstruction(mn, operands, addr, defs, lbls) {
   }
 
   return {err: `Unknown instruction: ${mn}`};
+}
+
+// JMP and CALL to the address a word register or a word in memory holds, FF /4
+// and FF /2: JMP BX, CALL [BX], CALL TABLE[BX]. Only text written as a register
+// or as memory is one; any other is a label the program does not have.
+function assembleIndirect(mn, text, defs, lbls, addr) {
+  if (!isAnyReg(text) && !/\[|\]|^(?:BYTE|WORD)\s+PTR\b|^[CDES]S\s*:/i.test(text)) return {err: `Unknown label ${text}`};
+  let op = parseOperand(text, defs, lbls, addr);
+  if (!op || !(op.type === 'reg16' || (op.type === 'mem' && op.wide !== 0))) return {err: `${mn} takes a label, a 16-bit register or a word in memory, not ${text}`};
+  return {bytes: [...segPrefixBytes(op), 0xFF, ...encodeModRM(mn === 'JMP' ? 4 : 2, op)]};
 }
 
 // IMUL reg16,r/m16,constant and IMUL reg16,constant (the same as
@@ -450,9 +463,9 @@ function assembleTEST(dst, src) {
     if(wide)return{bytes:[...pfx,0xF7,...modrm,src.val&0xFF,(src.val>>8)&0xFF]};
     return{bytes:[...pfx,0xF6,...modrm,src.val&0xFF]};
   }
-  if((dst.type==='reg16'||dst.type==='reg8')&&(src.type==='reg16'||src.type==='reg8')){
-    let wide=dst.type==='reg16'?1:0;
-    return{bytes:[wide?0x85:0x84,0xC0|(src.reg<<3)|dst.reg]};
-  }
+  // One form for a register with a register or memory, whichever comes first.
+  let isReg = o => o.type === 'reg16' || o.type === 'reg8';
+  let [reg, rm] = isReg(src) ? [src, dst] : [dst, src];
+  if (isReg(reg) && (isReg(rm) || rm.type === 'mem')) return {bytes: [...segPrefixBytes(rm), reg.type === 'reg16' ? 0x85 : 0x84, ...encodeModRM(reg.reg, rm)]};
   return{err:'Unsupported TEST combination'};
 }

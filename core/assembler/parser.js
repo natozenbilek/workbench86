@@ -51,7 +51,7 @@ const ASM_MAX_PASSES = 100;
 // operand. Read as a label it was dropped, and the instruction used DS. The
 // instructions with no operand to put it in take it as a byte on the line above.
 function segNotLabel(seg, rest) {
-  let m = /^(?:LODS|MOVS|CMPS)[BW]\b|^XLAT\b/i.exec(rest);
+  let m = /^(?:LODS|MOVS|CMPS)[BW]\b|^XLATB?\b/i.exec(rest);
   return `${seg} is a segment register, not a label. ` + (m
     ? `For ${m[0].toUpperCase()}, put DB ${{ ES: '26H', CS: '2EH', SS: '36H', DS: '3EH' }[seg]} on the line above it`
     : `Write the override in the operand, as in MOV AL,${seg}:[BX]`);
@@ -59,7 +59,7 @@ function segNotLabel(seg, rest) {
 
 // Mnemonics that are a name too, as ADC EQU 98H (the board's converter), AAA DB 5
 // or LOCK DB 0: before EQU, DB or DW, or (but LOCK) as a label without a colon.
-const NAME_TOO = new Set(['LOCK','ADC','SBB','AAA','AAS','AAM','AAD','DAA','DAS','LAHF','SAHF','XLAT',
+const NAME_TOO = new Set(['LOCK','ADC','SBB','AAA','AAS','AAM','AAD','DAA','DAS','LAHF','SAHF','XLAT','XLATB','JPE','JPO',
   'JNA','JNAE','JNBE','JNG','JNGE','JNL','JNLE','LOOPE','LOOPNE']);
 
 // Assembles a source text and touches nothing else: not the simulator's memory

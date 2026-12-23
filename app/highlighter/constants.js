@@ -4,9 +4,9 @@ const HL_KEYWORDS = MNEMONICS;   // what the assembler takes (core/assembler/enc
 // Of those, the ones the ghost completion offers after the others that start the
 // same way: AD completes to ADD, not to ADC, and JN to JNC. Both assemble, so a Tab typed out of habit would change the program unseen.
 const HL_KEYWORDS_LATER = new Set(['ADC','SBB','PUSHA','POPA','LAHF','SAHF','LOOPZ','LOOPNZ','LOCK',
-  'JNA','JNAE','JNB','JNBE','JNG','JNGE','JNL','JNLE']);
+  'JNA','JNAE','JNB','JNBE','JNG','JNGE','JNL','JNLE','JPE','JPO','XLATB']);
 const HL_REGS = new Set(['AX','BX','CX','DX','AH','AL','BH','BL','CH','CL','DH','DL','SI','DI','SP','BP','CS','DS','SS','ES','IP']);
-const HL_DIRS = new Set(['ORG','DB','DW','EQU','END','INCLUDE','BYTE','WORD','PTR','OFFSET']);
+const HL_DIRS = new Set(['ORG','DB','DW','EQU','END','INCLUDE','BYTE','WORD','PTR','OFFSET','SHORT']);
 // MASM words this assembler refuses: the string instructions without B or W
 // (Unknown instruction) and SEG (not supported in an expression). They get no
 // colour, as a word the editor does not know, are not completed (STO goes to

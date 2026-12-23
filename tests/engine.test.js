@@ -388,6 +388,13 @@ function afterLine(l) {
 var LOCKED = ['XCHG AL,[BX]', 'INC BYTE PTR [BX]', 'ADD ES:[BX],BX', 'NOT WORD PTR [300H]', 'REP MOVSB', 'INC BX'];
 check('LOCK before an instruction changes nothing it does', LOCKED.map(function (l) { return afterLine('LOCK ' + l); }), LOCKED.map(afterLine));
 assemble('MOV AX,1234H\nMOV WORD PTR [300H],5678H\nXCHG AH,[300H]\nXCHG [300H],AX\nHLT'); step(20);
+// A table of procedures, the way a program picks one by number.
+assemble('MOV BX,2\nCALL TABLE[BX]\nMOV SI,OFFSET TABLE\nCALL [SI]\nMOV DX,OFFSET LAST\nJMP DX\nHLT\nP0: ADD AL,1\nRET\nP1: MOV AL,40H\nRET\nLAST: JMP SHORT DONE\nHLT\nDONE: MOV AH,7\nHLT\nTABLE DW P0,P1');
+var spWas = SP; step(30);
+check('CALL TABLE[BX], CALL [SI] and JMP DX go to the address held there and come back', [AX, SP === spWas, IP === labels.DONE + 3], [0x0741, true, true]);
+var testFlags = ['TEST AL,[300H]', 'TEST [300H],AL', 'AND AL,[300H]'].map(function (l) { assemble('MOV AL,81H\nMOV BYTE PTR [300H],0F0H\nSTC\n' + l + '\nHLT'); step(20); return [FLAGS, rb(pa(DS, 0x300))]; });
+check('TEST with memory, either way round, sets the flags AND sets and writes nothing', [testFlags[0], testFlags[1], AX & 0xFF], [testFlags[2], testFlags[2], 0x80]);
+assemble('MOV AX,1234H\nMOV WORD PTR [300H],5678H\nXCHG AH,[300H]\nXCHG [300H],AX\nHLT'); step(20);
 check('XCHG with memory swaps a byte, then a word', [AX, rw(pa(DS, 0x300))], [0x5612, 0x7834]);
 // Four segments with a byte of their own at 300H: each override, with LOCK or
 // REPNE before it too, reads its own, and LOCK alone reads DS.

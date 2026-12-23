@@ -72,7 +72,7 @@ check('each assembles to the jump it names (before: not coloured, no tooltip)',
 check('they are coloured as instructions', JNS.filter(function (w) { return !KW.has(w); }), []);
 check('their tooltip names the jump and its flags, as that jump\'s does',
   JNS.filter(function (w) { var t = TIPS[w] || ''; return t.indexOf('= ' + JN[w] + ')') < 0 || t.slice(t.lastIndexOf('. ') + 2) !== TIPS[JN[w]].slice(TIPS[JN[w]].lastIndexOf('. ') + 2); }), []);
-check('the completion offers both groups after the rest', Array.from(PAGE.HL_KEYWORDS_LATER).sort(), EIGHT.concat(JNS, 'LOCK').sort());
+check('the completion offers both groups after the rest', Array.from(PAGE.HL_KEYWORDS_LATER).sort(), EIGHT.concat(JNS, 'LOCK', 'JPE', 'JPO', 'XLATB').sort());
 // What the completion offers (ghostCandidates, app/editor/features.js), run
 // here with its own code: the word it shows first, and the others that
 // Alt+Down and Alt+Up show after it. It showed the first alone, so a word
@@ -92,7 +92,8 @@ var GHOST = new Function('HL_KEYWORDS', 'HL_KEYWORDS_LATER', 'HL_REGS', 'ed', 'g
   KW, PAGE.HL_KEYWORDS_LATER, PAGE.HL_REGS, gEd, {}, function () { return 'asm'; }, function (l, c, t) { gShown.push(t); }, PAGE.PATCALLS_GROUPS, PATCALLS, isDirective, isInstruction);
 function offers(prefix) { var g = GHOST.ghostCandidates(prefix, prefix.length); return g ? g.list : []; }
 function completes(prefix) { return offers(prefix)[0] || null; }
-check('AD still completes to ADD, JN to JNC, J to JA', [completes('AD'), completes('JN'), completes('J')], ['ADD', 'JNC', 'JA']);
+check('AD still completes to ADD, JN to JNC, J to JA, XL to XLAT', [completes('AD'), completes('JN'), completes('J'), completes('XL')], ['ADD', 'JNC', 'JA', 'XLAT']);
+check('SHORT is coloured as PTR is, and the label after it as a label', highlightLine('JMP SHORT L1'), '<span class="hl-k">JMP</span> <span class="hl-d">SHORT</span> <span class="hl-l">L1</span>');
 // The file name of an INCLUDE line, under the pointer: not in INCLUDE EQU 5,
 // which defines a name, as the assembler reads it (kod-3 #5).
 var incNameAt = new Function(featPart('function includeNameAt', '// The line (from 0) and the character') + '\nreturn includeNameAt;')();
@@ -111,10 +112,10 @@ GHOST.updateGhostText();
 var cycled = [GHOST.ghostNext(1), GHOST.ghostNext(1), GHOST.ghostNext(-1)];
 check('Alt+Down shows the next word, round the list, and Alt+Up the one before: AD shows ADD, then ADC', [gShown, cycled], [['D', 'C', 'D', 'C'], [true, true, true]]);
 function ghostAt(text, caret) { gEd.value = text; gEd.selectionStart = gEd.selectionEnd = caret; GHOST.updateGhostText(); }
-ghostAt('XL', 2);
+ghostAt('CB', 2);
 var one = GHOST.ghostNext(1);
 ghostAt('AD', 2); gEd.selectionStart = gEd.selectionEnd = 1;
-check('Alt+Down with one word that fits leaves it shown (XL: XLAT; before, the ghost went and Tab put a tab), and does nothing after the caret moved', [one, GHOST.ghostNext(1)], [true, false]);
+check('Alt+Down with one word that fits leaves it shown (CB: CBW; before, the ghost went and Tab put a tab), and does nothing after the caret moved', [one, GHOST.ghostNext(1)], [true, false]);
 check('O at the start of a statement offers no OFFSET, which cannot start one (before: OFFSET)', [offers('O'), offers('E')], [['OR', 'ORG', 'OUT'], ['END']]);
 
 // Every list against the assembler

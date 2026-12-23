@@ -553,11 +553,11 @@ The simulator models what each instruction does, not the hardware that does it. 
 
 Implemented:
 
-- Data movement: `MOV`, `XCHG` between registers or with memory, `PUSH`, `POP`, `PUSHA`, `POPA`, `PUSHF`, `POPF`, `LEA`, `IN`, `OUT`, `XLAT`, `CBW`, `CWD`, `LAHF`, `SAHF`, and `PUSH` and `POP` of the segment registers. `PUSHA` and `POPA` are 80186 additions, which the board's 80286 runs.
+- Data movement: `MOV`, `XCHG` between registers or with memory, `PUSH`, `POP`, `PUSHA`, `POPA`, `PUSHF`, `POPF`, `LEA`, `IN`, `OUT`, `XLAT` (or `XLATB`), `CBW`, `CWD`, `LAHF`, `SAHF`, and `PUSH` and `POP` of the segment registers. `PUSHA` and `POPA` are 80186 additions, which the board's 80286 runs.
 - Arithmetic: `ADD`, `SUB`, `ADC`, `SBB`, `INC`, `DEC`, `NEG`, `CMP`, `MUL`, `IMUL` with one operand and with a constant (`IMUL BX,CX,10`, an 80186 form), `DIV`, `IDIV`, and the BCD and ASCII adjust instructions `DAA`, `DAS`, `AAA`, `AAS`, `AAM`, `AAD`.
 - Logic, shifts and rotates: `AND`, `OR`, `XOR`, `NOT`, `TEST`, `SHL`, `SAL`, `SHR`, `SAR`, `ROL`, `ROR`, `RCL`, `RCR`, with a count of 1, `CL` or a number (a number other than 1 is the 80186 form). Like the 80286, the simulator uses the low 5 bits of the count.
 - String operations: `MOVSB`, `MOVSW`, `STOSB`, `STOSW`, `LODSB`, `LODSW`, `CMPSB`, `CMPSW`, `SCASB` and `SCASW`, with the repeat prefixes. The forms with operands, such as `MOVS BYTE PTR [DI],[SI]`, are not accepted.
-- Near control flow: `JMP` and `CALL` to a label, the conditional jumps, `JCXZ`, `LOOP`, `LOOPE`, `LOOPZ`, `LOOPNE`, `LOOPNZ`, `RET`, `RET n`, `INT`, `IRET`. `INT n` for any n other than 28H jumps through the interrupt vector table when the vector is set, and otherwise does nothing.
+- Near control flow: `JMP` and `CALL` to a label, or to the address that a 16-bit register or a word in memory holds (`JMP BX`, `CALL [BX]`, `CALL TABLE[BX]`), `JMP SHORT` to a label (an error where the label is out of reach of the two-byte jump), the conditional jumps, `JCXZ`, `LOOP`, `LOOPE`, `LOOPZ`, `LOOPNE`, `LOOPNZ`, `RET`, `RET n`, `INT`, `IRET`. `INT n` for any n other than 28H jumps through the interrupt vector table when the vector is set, and otherwise does nothing.
 - Flag control: `CLC`, `STC`, `CMC`, `CLD`, `STD`, `CLI`, `STI`.
 - Prefixes: `LOCK`, before any instruction but a jump or a call (`LOCK INC BYTE PTR [200H]`); it changes nothing in the simulator, which has one processor. The segment overrides `CS:`, `DS:`, `ES:` and `SS:`, written in the operand, as in `MOV AL,ES:[BX]`. Before the instruction (`ES: MOV AL,[BX]`) they are an error.
 - Also `NOP` and `HLT`.
@@ -565,8 +565,7 @@ Implemented:
 Not implemented:
 
 - Far `CALL`, far `JMP` and far `RET`.
-- Indirect `JMP` and `CALL` through a register or memory, and `JMP SHORT`. The CPU model executes indirect `JMP` and `CALL`, but the assembler rejects them.
-- `LDS`, `LES`, `INTO`, `WAIT`, `ESC`, and the aliases `XLATB`, `JPE` and `JPO` (`XLAT`, `JP` and `JNP` work).
+- `LDS`, `LES`, `INTO`, `WAIT` and `ESC`.
 - The 80186 and 80286 additions other than `PUSHA`, `POPA`, the shifts by a number and `IMUL` with a constant, such as `ENTER`, `LEAVE`, `BOUND` and `PUSH` with an immediate. `IMUL BX,CX` without a constant, which is an 80386 instruction.
 - Protected mode.
 - The FPU.
@@ -997,7 +996,7 @@ There are sixteen suites:
    - Back out, also past the 500 steps Back keeps and the 1,000 open CALLs kept, from a `CALL` that a Step over went into, after a Run that began in another procedure, also one that returned before the Run went past those 1,000, and after a Run that went through a `CALL` that returned;
    - the regions: their marks, the words after them and the errors, Step at a region and in one after a breakpoint, one on its first line too, Back and Fwd in a region, a routine and an interrupt handler marked, an interrupt due at a region, the limit, and what `changes` lists against what the region changed, also with an interrupt taken in it, past the 1,000 open CALLs kept too, locals below SP, also with a prefix, but not data below an SP moved with `MOV` or after an `ADD SP` that wraps past FFFF, ES loaded and put back, and a `HALT` in the region or in a procedure it calls.
 
-They run 336, 105, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 217, 112, 95 and 101 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
+They run 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 95 and 102 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
 
 Of the code under `app/`, the tests cover only these parts:
 
@@ -1021,7 +1020,7 @@ workbench86 has also been used on the physical board. In the April 2026 lab sess
 - `INCLUDE` accepts only `PATCALLS.INC`. Any other `INCLUDE` line is an assembler error.
 - Check while typing skips a file longer than 262,144 characters (256 KB of plain ASCII) and a file whose check takes more than half a second; Assemble still checks them.
 - Some rules of the assembler differ from MASM. A bare label is its address, so `MOV AX,COUNT` loads the address of a `COUNT DW` variable (write `[COUNT]`). A memory operand with nothing to give its size is a word. A leading `0`, and hex digits without the `H`, make a number hex. Values wrap at 16 bits. `/` is JavaScript's division. A label may be defined twice. The list is in [docs/KNOWN_ISSUES.md](KNOWN_ISSUES.md#assembler). The 80186 and 80286 additions other than `PUSHA`, `POPA`, the shifts by a number and `IMUL` with a constant are not assembled.
-- Far `CALL`, far `JMP` and far `RET` are not implemented, and neither are indirect `JMP` and `CALL`, protected mode or the FPU. The CPU model is a real mode subset.
+- Far `CALL`, far `JMP` and far `RET` are not implemented, and neither are protected mode or the FPU. The CPU model is a real mode subset.
 - Back keeps up to 500 steps of the history. A Run is one of them: Back after a Run goes back to where the Run started, not to a point inside it. Steps older than the 500 are gone, and you have to reset and run again.
 - The MUART timer counts executed instructions, not time. Below Max, timer and `WTNMS` programs take minutes. Cycle and Time count 80286 clocks, but the simulated timer does not use them.
 - The potentiometer, ultrasonic and optical inputs have no controls and stay at fixed values. IR0 and IR1 are never raised, and the PIC mask and the timer clock select are ignored.

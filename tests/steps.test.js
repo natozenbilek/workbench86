@@ -210,6 +210,11 @@ doStepOver(); fold286.limit = 1000; tick();
 check('a CALL that does not return: Step over stops after its limit and names the port read', [running, IP >= 0x103, stepPast.length, lastLog()],
   [false, true, 1, 'Step over: the CALL at line 2 has not returned after 1,000 instructions. It reads port 9EH: does it wait for an input?']);
 
+load('ORG 100H\nMOV BX,0\nCALL T[BX]\nHLT\nF: MOV AL,5\nRET\nT DW F'); step(1);
+var atCall = IP, spCall = SP; doStepOver(); tick(); var overT = [IP - atCall, AX & 0xFF, SP === spCall];
+doStepBack();
+check('Step over and Back work on a CALL through a table as on one to a label', [overT, IP - atCall], [[4, 5, true], 0]);
+
 load('ORG 100H\nCALL F\nNOP\nF: HLT');
 doStepOver(); tick();
 check('HLT in the CALL stops Step over as it stops a Run', [halt, running, lastLog()], [true, false, 'HALT. 2 instr.']);
