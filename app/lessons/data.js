@@ -679,6 +679,91 @@ const LESSONS = [{
         'Tek kabloda üç tel: biri gidiş, biri dönüş, biri de GND. Bitler sırayla gider, saniyede 9600 tane.'],
     },
   ],
+}, {
+  id: 'frame',
+  title: ['The frame', 'Frame'],
+  key: null, file: null,
+  drawn: true,
+  steps: [
+    {
+      teaches: 'letter', pic: 'l-letter', at: null,
+      say: ['The page and the board send each other letters. A letter is eight bits too: P is 01010000.',
+        'Sayfa ile kart birbirine harf gönderir. Bir harf de sekiz bittir: P, 01010000\'dır.'],
+    },
+    {
+      teaches: 'idle line', pic: 'l-idle', at: null,
+      say: ['This line shows the bit on the wire: up is 1, down is 0. With nothing to send it waits at 1.',
+        'Bu çizgi teldeki biti gösterir: yukarısı 1, aşağısı 0. Gönderilecek bir şey yokken 1\'de bekler.'],
+    },
+    {
+      teaches: 'start bit', kind: 'send', pic: 'l-start', at: null,
+      say: ['How does the other side know that a letter is coming? Press Send.',
+        'Karşı taraf bir harfin geldiğini nereden anlar? Gönder\'e basın.'],
+      then: ['The line fell to 0. This is the **start bit**: a letter comes after it.',
+        'Hat 0\'a indi. Bu, **start bit**: arkasından bir harf gelir.'],
+    },
+    {
+      teaches: 'own clocks', pic: 'l-proctor', at: null,
+      say: ['The start bit is like the start of an exam. After it each side counts the bits by its own clock.',
+        'Start bit, sınavın başlaması gibidir. Ondan sonra iki taraf da bitleri kendi saatiyle sayar.'],
+    },
+    {
+      teaches: 'data bit', kind: 'send', pic: 'l-data', at: null,
+      say: ['Now the eight bits of P. Press Send.',
+        'Şimdi sıra P\'nin sekiz bitinde. Gönder\'e basın.'],
+      then: ['These are the **data bit**s. The rightmost goes first, so P is 0 0 0 0 1 0 1 0 on the wire.',
+        'Bunlara **data bit** denir. En sağdakinden başlanır, bu yüzden P telde 0 0 0 0 1 0 1 0 olur.'],
+    },
+    {
+      teaches: 'stop bit', kind: 'send', pic: 'l-stop', at: null,
+      say: ['The letter is over. Press Send to see how it ends.',
+        'Harf nasıl biter? Görmek için Gönder\'e basın.'],
+      then: ['The line went back to 1 and stayed there for two bits. Each of them is a **stop bit**.',
+        'Hat 1\'e döndü ve iki bit boyu orada kaldı. Bunların her biri bir **stop bit**.'],
+    },
+    {
+      teaches: 'the pause', pic: 'l-dictation', at: null,
+      say: ['The line rests at 1 so that the next start bit can be seen. A teacher who dictates pauses between words too.',
+        'Hat 1\'de durur ki sonraki start bit görülsün. Dikte yaptıran öğretmen de kelimeler arasında böyle durur.'],
+    },
+    {
+      teaches: 'frame', kind: 'send', pic: 'l-frame', at: null,
+      say: ['Now one letter from start to end. Press Send.',
+        'Şimdi bir harf, baştan sona. Gönder\'e basın.'],
+      then: ['All of this is one **frame**: 1 start bit, 8 data bits and 2 stop bits. It makes 11 bits.',
+        'Bunun tamamı bir **frame**: 1 start bit, 8 data bit ve 2 stop bit. Toplam 11 bit.'],
+    },
+    {
+      teaches: '8N2', pic: 'l-8n2', at: null,
+      say: ['This shape has a short name: **8N2**. The N is for no parity, which is an extra bit that helps to find errors.',
+        'Bu düzenin kısa adı **8N2**. N, none demek: hatayı fark etmeye yarayan ek bit, yani parity, yok.'],
+    },
+    {
+      teaches: 'same settings', pic: 'l-match', at: null,
+      say: ['Both sides must use the same speed and the same 8N2. If not, the letters read make no sense.',
+        'İki tarafta da hız ve 8N2 aynı olmalı. Yoksa anlamsız harfler okunur.'],
+    },
+    {
+      teaches: 'how long a letter is', pic: 'l-frame-time', at: null,
+      say: ['At 9600 baud a frame lasts about 1.146 milliseconds. At most 872 letters fit in a second.',
+        '9600 baud\'da bir frame yaklaşık 1,146 milisaniye sürer. Bir saniyeye en çok 872 harf sığar.'],
+    },
+    {
+      teaches: 'the Teletype', pic: 'l-teletype', at: null,
+      say: ['The Teletype Model 33 of 1963 typed the letters that came over a wire. Its frame had 11 bits too.',
+        '1963\'teki Teletype Model 33, telden gelen harfleri kağıda basardı. Onun frame\'i de 11 bitten oluşurdu.'],
+    },
+    {
+      teaches: 'voltages', pic: 'l-voltage', at: null,
+      say: ['The lines so far showed the value of a bit. Its voltage is the other way up: 1 is minus, 0 is plus.',
+        'Önceki çizgiler bitin değerini gösteriyordu. Voltajı ise ters durur: 1 eksi, 0 artı voltajdır.'],
+    },
+    {
+      teaches: null, kind: 'last', pic: 'l-frame-all', at: null,
+      say: ['Each letter goes in a frame like this one: start bit, eight data bits, two stop bits.',
+        'Her harf böyle bir frame içinde gider: start bit, sekiz data bit, iki stop bit.'],
+    },
+  ],
 }];
 
 // The lesson to open when none is chosen: the first one not finished yet, and the

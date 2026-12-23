@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 178" width="680" height="178" role="img" aria-labelledby="l-voltage-en-t l-voltage-en-d" lang="en">
+<title id="l-voltage-en-t">The voltages of RS-232</title>
+<desc id="l-voltage-en-d">0 is +3 to +15 volts; 1 is -3 to -15 volts; -3 to +3 volts is invalid. Going from 1 to 0, the line climbs from minus to plus.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-text3" x="96" y="20" width="330" height="56" rx="4" stroke-width="2"/>
+<rect class="n s-red" x="96" y="76" width="330" height="28" rx="0" stroke-width="2"/>
+<rect class="f-bg s-text3" x="96" y="104" width="330" height="56" rx="4" stroke-width="2"/>
+<text class="tm f-text2" text-anchor="end" x="88" y="26" font-size="15" font-weight="700">+15 V</text>
+<text class="tm f-text2" text-anchor="end" x="88" y="82" font-size="15" font-weight="700">+3 V</text>
+<text class="tm f-text2" text-anchor="end" x="88" y="110" font-size="15" font-weight="700">-3 V</text>
+<text class="tm f-text2" text-anchor="end" x="88" y="166" font-size="15" font-weight="700">-15 V</text>
+<path class="n s-text" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M110,132 H220 V48 H300 M300,48 H412"/>
+<text class="tx f-text" x="444" y="54" font-size="19" font-weight="700">0: +3 to +15 V</text>
+<text class="tx f-red" x="444" y="96" font-size="19" font-weight="700">invalid</text>
+<text class="tx f-text" x="444" y="138" font-size="19" font-weight="700">1: -3 to -15 V</text>
+</svg>

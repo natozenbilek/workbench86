@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 160" width="680" height="160" role="img" aria-labelledby="l-letter-en-t l-letter-en-d" lang="en">
+<title id="l-letter-en-t">The letter P, eight bits</title>
+<desc id="l-letter-en-d">The eight bits of the letter P: 01010000.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-blu-l s-blu" x="56" y="30" width="84" height="84" rx="8" stroke-width="3"/>
+<text class="tm f-blu m" x="98" y="90" font-size="52" font-weight="700">P</text>
+<text class="tx f-blu m" x="98" y="140" font-size="18" font-weight="700">the letter P</text>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M158,72 H220 m-11,-8 l11,8 l-11,8"/>
+<rect class="f-bg s-amb" x="238" y="44" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="259" y="83" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-amb" x="288" y="44" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="309" y="83" font-size="30" font-weight="700">1</text>
+<rect class="f-bg s-amb" x="338" y="44" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="359" y="83" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-amb" x="388" y="44" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="409" y="83" font-size="30" font-weight="700">1</text>
+<rect class="f-bg s-amb" x="438" y="44" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="459" y="83" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-amb" x="488" y="44" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="509" y="83" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-amb" x="538" y="44" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="559" y="83" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-amb" x="588" y="44" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="609" y="83" font-size="30" font-weight="700">0</text>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M238,110 v10 H630 v-10"/>
+<text class="tx f-text m" x="434" y="146" font-size="20" font-weight="600">eight bits</text>
+</svg>

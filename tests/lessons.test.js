@@ -24,7 +24,7 @@ var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT +
 var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pause', 'Max', 'instruction', 'register', 'memory', 'byte', 'hex', 'assembler',
   'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
   'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short',
-  'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S', 'baud'];
+  'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S', 'baud', 'start bit', 'data bit', 'stop bit', 'frame', '8N2'];
 var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
@@ -140,7 +140,8 @@ check('a finished lesson is kept once, and the welcome screen names the next', k
 check('and without a storage, until the page closes', kept(broken), keeps);
 check('a lesson the page does not know is left out', kept(box('gone,' + all[1])).slice(0, 2), [[all[1]], 'Next lesson: ' + L.LESSONS[0].title[0]]);
 check('no two lessons share an id, a key or a file', ['id', 'key', 'file'].filter(function (k) {
-  return new Set(L.LESSONS.map(function (l) { return l[k]; })).size < L.LESSONS.length;
+  var own = L.LESSONS.map(function (l) { return l[k]; }).filter(Boolean);   // a lesson of drawings has no file
+  return new Set(own).size < own.length;
 }), []);
 // The drawings are there, in both languages, and the machine code drawn is the assembler's.
 var pics = L.LESSONS.reduce(function (all, l) { return all.concat(l.steps.filter(function (s) { return s.pic; })); }, []);
@@ -526,5 +527,38 @@ var five = ('0000000' + (5).toString(2)).slice(-8);
 var rate = 1000 / (parts('l-serial', 'en')[0].at - parts('l-serial', 'en')[1].at);
 check('h11: the bits went at the baud it says, in the step it says, and the board is at its own', [says(11, 'say', rate), says(11, 'say', 3) && lesson.steps[2].pic === 'l-serial', says(11, 'say', 9600), /SERIAL_BAUD = 9600\b/.test(readFile(TEST_ROOT + '/app/serial/core.js'))], [true, true, true, true]);
 check('h12: a bit is as long as it says', says(12, 'say', Math.round(1e6 / 9600)), true);
+
+// The ninth lesson: the frame. The line drawn must be the one the letter makes.
+begin(8); sentAt = null;
+check('i: each step in turn, and the ones that send wait for it', lesson.steps.map(function (s, i) {
+  at = i; done = false; var before = look(); sentAt = i; var after = look();
+  return before[1] === (s.kind !== 'send') && after[1] && before[2] === null;
+}).indexOf(false), -1);
+check('i: what is sent is a drawing that moves, and the others stand still', lesson.steps.filter(function (s) {
+  return ['en', 'tr'].some(function (l) { return (drawn(s.pic, l).indexOf('data-go=') > 0) !== (s.kind === 'send'); });
+}).length, 0);
+var core = readFile(TEST_ROOT + '/app/serial/core.js'), STOPS = +/SERIAL_STOP_BITS = (\d)/.exec(core)[1], letter = 'P'.charCodeAt(0);
+var P2 = ('0000000' + letter.toString(2)).slice(-8), LINE = [0].concat(P2.split('').reverse().map(Number)); for (var q = 0; q < STOPS; q++) LINE.push(1);
+// The pieces of the line in a drawing: how high each is, the digit under it, and when it comes.
+function pieces(name, l) {
+  var out = [], re = /(?:<g data-go="0,0" data-at="(\d+)"[^>]*>)?<path class="n s-\w+"[^>]* d="M(\d+),\d+ (?:V(\d+) )?H(\d+)"\/>\s*(?:<text class="tm[^>]* y="138"[^>]*>([01])<)?/g, m;
+  var body = drawn(name, l);
+  while ((m = re.exec(body))) if (m[5]) out.push({ at: m[1] === undefined ? null : +m[1], x: +m[2], y: m[3] === undefined ? null : +m[3], bit: +m[5] });
+  return out;
+}
+['en', 'tr'].forEach(function (l) {
+  ['l-start', 'l-data', 'l-stop', 'l-frame', 'l-frame-all'].forEach(function (n) {
+    var p = pieces(n, l), level = 54;   // it waits at 1, which is up
+    check('i ' + l + ' ' + n + ': the line is start, the letter from the right, stop, and as high as its bits', [p.map(function (b) { return b.bit; }).join(''), p.every(function (b, i) { if (b.y !== null) level = b.y; return (level === 54) === (b.bit === 1) && (!i || b.x === p[i - 1].x + 46); })], [LINE.slice(0, { 'l-start': 1, 'l-data': 9 }[n]).join(''), true]);
+  });
+  check('i ' + l + ': only the new part is sent, bit after bit', ['l-start', 'l-data', 'l-stop', 'l-frame'].map(function (n) { var t = pieces(n, l).map(function (b) { return b.at; }).filter(function (a) { return a !== null; }); return t.every(function (a, i) { return a === 250 * i; }) ? t.length : 'uneven'; }), [1, 8, STOPS, LINE.length]);
+  check('i ' + l + ': the letter drawn, and its bits in the bar of the time', [(drawn('l-letter', l).match(/>[01]</g) || []).join('').replace(/[<>]/g, ''), (drawn('l-frame-time', l).match(/>[01]</g) || []).join('').replace(/[<>]/g, '')], [P2, LINE.join('')]);
+  var ms = (1000 * LINE.length / 9600).toFixed(3).replace('.', l === 'tr' ? ',' : '.'), cps = String(Math.floor(9600 / LINE.length)), t = l === 'tr' ? 1 : 0;
+  check('i ' + l + ': the times are those of the frame', [lesson.steps[10].say[t], drawn('l-frame-time', l)].map(function (x) { return [x.split(ms).length - 1, x.split(cps).length - 1]; }).concat(drawn('l-teletype', l).indexOf(cps) > 0), [[1, 1], [2, 2], true]);
+  var bars = (drawn('l-teletype', l).match(/<rect class="f-\w+" x="236"[^>]* width="(\d+)"/g) || []).map(function (r) { return +/ width="(\d+)"/.exec(r)[1]; });
+  check('i ' + l + ': the two bars are as long as the two speeds', Math.abs(bars[1] / bars[0] - 872 / 10) < 5, true);
+});
+check('i: the letter and its bits in the sentences', [tells(1, 'say', [P2]), tells(5, 'then', [P2.split('').reverse().join(' ')]), says(8, 'then', LINE.length), says(8, 'then', STOPS)], [true, true, true, true]);
+check('i: the page opens the port as the lesson says', [/dataBits: 8/.test(core), /parity: 'none'/.test(core), STOPS], [true, true, 2]);
 
 report('lessons');

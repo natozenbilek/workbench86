@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 170" width="680" height="170" role="img" aria-labelledby="l-teletype-en-t l-teletype-en-d" lang="en">
+<title id="l-teletype-en-t">The Teletype and the line of the board</title>
+<desc id="l-teletype-en-d">On the left a Teletype of 1963. Two bars: the Teletype 10 letters a second, the line of the board 872.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-blu-l s-blu" x="44" y="66" width="150" height="66" rx="8" stroke-width="3"/>
+<rect class="f-bg s-blu" x="64" y="44" width="110" height="24" rx="4" stroke-width="3"/>
+<path class="f-bg s-blu" stroke-width="3" d="M82,44 v-30 h74 v30"/>
+<path class="n s-blu" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M92,24 h54 M92,33 h36"/>
+<circle class="f-blu" cx="66" cy="84" r="4.5"/>
+<circle class="f-blu" cx="81" cy="84" r="4.5"/>
+<circle class="f-blu" cx="96" cy="84" r="4.5"/>
+<circle class="f-blu" cx="111" cy="84" r="4.5"/>
+<circle class="f-blu" cx="126" cy="84" r="4.5"/>
+<circle class="f-blu" cx="141" cy="84" r="4.5"/>
+<circle class="f-blu" cx="156" cy="84" r="4.5"/>
+<circle class="f-blu" cx="171" cy="84" r="4.5"/>
+<circle class="f-blu" cx="70" cy="101" r="4.5"/>
+<circle class="f-blu" cx="85" cy="101" r="4.5"/>
+<circle class="f-blu" cx="100" cy="101" r="4.5"/>
+<circle class="f-blu" cx="115" cy="101" r="4.5"/>
+<circle class="f-blu" cx="130" cy="101" r="4.5"/>
+<circle class="f-blu" cx="145" cy="101" r="4.5"/>
+<circle class="f-blu" cx="160" cy="101" r="4.5"/>
+<circle class="f-blu" cx="175" cy="101" r="4.5"/>
+<circle class="f-blu" cx="74" cy="118" r="4.5"/>
+<circle class="f-blu" cx="89" cy="118" r="4.5"/>
+<circle class="f-blu" cx="104" cy="118" r="4.5"/>
+<circle class="f-blu" cx="119" cy="118" r="4.5"/>
+<circle class="f-blu" cx="134" cy="118" r="4.5"/>
+<circle class="f-blu" cx="149" cy="118" r="4.5"/>
+<circle class="f-blu" cx="164" cy="118" r="4.5"/>
+<circle class="f-blu" cx="179" cy="118" r="4.5"/>
+<text class="tx f-blu m" x="119" y="156" font-size="17" font-weight="700">Teletype, 1963</text>
+<text class="tx f-blu" x="236" y="38" font-size="18" font-weight="700">110 baud, 10 letters a second</text>
+<rect class="f-blu" x="236" y="48" width="5" height="26" rx="1" stroke-width="0"/>
+<text class="tx f-grn" x="236" y="108" font-size="17" font-weight="700">DIGIAC 2000: 9600 baud, 872 letters a second</text>
+<rect class="f-grn" x="236" y="118" width="420" height="26" rx="2" stroke-width="0"/>
+</svg>

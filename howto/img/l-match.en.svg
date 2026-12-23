@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 198" width="680" height="198" role="img" aria-labelledby="l-match-en-t l-match-en-d" lang="en">
+<title id="l-match-en-t">The settings of the two sides</title>
+<desc id="l-match-en-d">With 9600 8N2 on both sides the letter P is read as P. With different speeds the characters read make no sense.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-blu" x="24" y="14" width="150" height="56" rx="8" stroke-width="3"/>
+<text class="tm f-blu m" x="99" y="49" font-size="20" font-weight="700">9600 8N2</text>
+<path class="n s-grn" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M180,42 H300 m-11,-8 l11,8 l-11,8"/>
+<rect class="f-bg s-grn" x="308" y="14" width="150" height="56" rx="8" stroke-width="3"/>
+<text class="tm f-grn m" x="383" y="49" font-size="20" font-weight="700">9600 8N2</text>
+<path class="n s-grn" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M464,42 H524 m-11,-8 l11,8 l-11,8"/>
+<rect class="f-bg s-grn" x="532" y="14" width="110" height="56" rx="8" stroke-width="3"/>
+<text class="tm f-grn m" x="587" y="53" font-size="30" font-weight="700">P</text>
+<text class="tx f-grn m" x="240" y="32" font-size="14.5" font-weight="700">same settings</text>
+<rect class="f-bg s-blu" x="24" y="98" width="150" height="56" rx="8" stroke-width="3"/>
+<text class="tm f-blu m" x="99" y="133" font-size="20" font-weight="700">4800 8N2</text>
+<path class="n s-red" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M180,126 H300 m-11,-8 l11,8 l-11,8"/>
+<rect class="f-bg s-grn" x="308" y="98" width="150" height="56" rx="8" stroke-width="3"/>
+<text class="tm f-grn m" x="383" y="133" font-size="20" font-weight="700">9600 8N2</text>
+<path class="n s-red" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M464,126 H524 m-11,-8 l11,8 l-11,8"/>
+<rect class="f-bg s-red" x="532" y="98" width="110" height="56" rx="8" stroke-width="3"/>
+<text class="tm f-red m" x="587" y="137" font-size="30" font-weight="700">?#</text>
+<text class="tx f-red m" x="240" y="116" font-size="14.5" font-weight="700">different settings</text>
+<text class="tx f-blu m" x="99" y="186" font-size="18" font-weight="700">the page</text>
+<text class="tx f-grn m" x="383" y="186" font-size="18" font-weight="700">DIGIAC 2000</text>
+<text class="tx f-text m" x="587" y="186" font-size="18" font-weight="700">read as</text>
+</svg>

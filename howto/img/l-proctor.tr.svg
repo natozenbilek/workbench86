@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 172" width="680" height="172" role="img" aria-labelledby="l-proctor-tr-t l-proctor-tr-d" lang="tr">
+<title id="l-proctor-tr-t">Sınav başlıyor</title>
+<desc id="l-proctor-tr-d">Gözetmen Başlayabilirsiniz diyor. Onun da üç öğrencinin de kendi saati var.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<circle class="f-bg s-blu" cx="70" cy="66" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M64,63 v2 M76,63 v2 M63,72 q7,6 14,0"/>
+<path class="f-blu-l s-blu" stroke-width="3" stroke-linejoin="round" d="M50,132 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<circle class="f-bg s-amb" cx="32" cy="40" r="15" stroke-width="3"/>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M32,31 V40 l6,5"/>
+<path class="f-bg s-blu" stroke-width="2.5" stroke-linejoin="round" d="M120,30 h148 q8,0 8,8 v18 q0,8 -8,8 h-148 q-8,0 -8,-8 v-3 l-14,6 l14,-15 q0,-14 8,-14 z"/>
+<text class="tx f-text m" x="194.0" y="53" font-size="16" font-weight="600">Başlayabilirsiniz.</text>
+<text class="tx f-blu m" x="104" y="158" font-size="17" font-weight="700">gözetmen: gönderen</text>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M24,132 H656"/>
+<circle class="f-bg s-grn" cx="362" cy="66" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M356,63 v2 M368,63 v2 M355,72 q7,6 14,0"/>
+<path class="f-grn-l s-grn" stroke-width="3" stroke-linejoin="round" d="M342,132 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<circle class="f-bg s-amb" cx="404" cy="40" r="15" stroke-width="3"/>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M404,31 V40 l6,5"/>
+<circle class="f-bg s-grn" cx="472" cy="66" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M466,63 v2 M478,63 v2 M465,72 q7,6 14,0"/>
+<path class="f-grn-l s-grn" stroke-width="3" stroke-linejoin="round" d="M452,132 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<circle class="f-bg s-amb" cx="514" cy="40" r="15" stroke-width="3"/>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M514,31 V40 l6,5"/>
+<circle class="f-bg s-grn" cx="582" cy="66" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M576,63 v2 M588,63 v2 M575,72 q7,6 14,0"/>
+<path class="f-grn-l s-grn" stroke-width="3" stroke-linejoin="round" d="M562,132 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<circle class="f-bg s-amb" cx="624" cy="40" r="15" stroke-width="3"/>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M624,31 V40 l6,5"/>
+<text class="tx f-grn m" x="472" y="158" font-size="17" font-weight="700">öğrenciler: alan taraf</text>
+</svg>
