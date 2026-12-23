@@ -724,4 +724,19 @@ check('Back and Fwd sound the TONE of the step they come to, at its pitch, and s
 piezoFreq = 440; resetCpu286(0x100);
 check('a new program starts silent', piezoFreq, 0);
 
+// How many instructions a second Run gives when the browser fires the timer every
+// ms milliseconds: Safari does it every 8 ms, and 500 Hz gave half its speed there.
+function perSecond(hz, ms) {
+  load('L1: NOP\nJMP L1');
+  var clock = 0, now = performance.now;
+  performance.now = function () { return clock; };
+  spd = hz; startRun();
+  for (var t = ms; t <= 1000; t += ms) { clock = t; __tick(); }
+  stopRun(); spd = 20; performance.now = now;
+  return ic;
+}
+check('100 and 500 Hz keep their speed when the timer comes late', [perSecond(500, 4), perSecond(500, 8), perSecond(100, 10), perSecond(100, 12.5)], [500, 500, 100, 100]);
+check('at 20 Hz each turn of the timer is one instruction, a late one too', [perSecond(20, 50), perSecond(20, 62.5)], [20, 16]);
+check('after a stall (a tab in the background) a turn runs at most four turns of work', [perSecond(500, 1000), perSecond(100, 1000)], [8, 4]);
+
 report('steps');

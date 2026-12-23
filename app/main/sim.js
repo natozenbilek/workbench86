@@ -324,14 +324,24 @@ function startRun(resume, fold) {
   else if (log && log.textContent.startsWith('Tip: use Max speed')) sLog('', 0);   // switched to Max
   let fast = spd >= 9999 || fold286;
   // The speed is instructions a second. A browser fires a timer at most every
-  // 4 ms (250 times a second), so 500 Hz runs 2 instructions each 4 ms.
+  // 4 ms (250 times a second), so 500 Hz runs 2 instructions each 4 ms. Safari
+  // fires it every 8 ms, so above 60 Hz, faster than the screen draws, a turn
+  // runs what the time since the last one owes, at most four turns' worth.
   let delay = fast ? 1 : Math.max(4, Math.floor(1000/spd));
   let batch = fast ? 500 : Math.max(1, Math.round(spd * delay / 1000));
+  let last = performance.now(), owed = 0;
   tmr = setInterval(()=>{
-    if(waitUntil>0&&performance.now()<waitUntil)return;
+    let now = performance.now(), count = batch;
+    if(waitUntil>0&&now<waitUntil){last=now;return}
     waitUntil=0;
+    if (!fast && spd > 60) {
+      owed = Math.min(owed + (now - last) * spd / 1000, 4 * batch);
+      count = Math.max(1, Math.round(owed));
+      owed -= count;
+    }
+    last = now;
     let until = fold286 ? performance.now() + 12 : 0;   // a Step over or Step out: more chunks till then
-    do for(let i=0;i<batch&&!halt&&running;i++){
+    do for(let i=0;i<count&&!halt&&running;i++){
       if(waitUntil>0)break;
       let at = CS + ':' + IP;
       if (runSnap && at !== runFrom) runSkip = false;   // a Step or an Assemble moved it before the Run began

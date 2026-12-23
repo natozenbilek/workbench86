@@ -24,6 +24,9 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
   it again. A number flies from its line to AL when the line runs, and the text
   is shown beside the copy in the processor. In English and Turkish, from the
   welcome screen, the ⋮ menu and the command palette.
+- In Safari, Run at 500 Hz ran about 250 instructions a second and at 100 Hz
+  about 83, because Safari fires a page's timers less often. Both keep their
+  speed now.
 
 ## 2026-12-23
 
