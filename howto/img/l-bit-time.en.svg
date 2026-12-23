@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 200" width="680" height="200" role="img" aria-labelledby="l-bit-time-en-t l-bit-time-en-d" lang="en">
+<title id="l-bit-time-en-t">How long one bit lasts</title>
+<desc id="l-bit-time-en-d">One of the 9600 bits in a second, enlarged: about 104 microseconds.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-grn-l s-grn" x="44" y="30" width="588" height="30" rx="4" stroke-width="2.5"/>
+<path class="n s-grn" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M47,33 v24 M51,33 v24 M55,33 v24 M59,33 v24 M63,33 v24 M67,33 v24 M71,33 v24 M75,33 v24 M79,33 v24 M83,33 v24 M87,33 v24 M91,33 v24 M95,33 v24 M99,33 v24 M103,33 v24 M107,33 v24 M111,33 v24 M115,33 v24 M119,33 v24 M123,33 v24 M127,33 v24 M131,33 v24 M135,33 v24 M139,33 v24 M143,33 v24 M147,33 v24 M151,33 v24 M155,33 v24 M159,33 v24 M163,33 v24 M167,33 v24 M171,33 v24 M175,33 v24 M179,33 v24 M183,33 v24 M187,33 v24 M191,33 v24 M195,33 v24 M199,33 v24 M203,33 v24 M207,33 v24 M211,33 v24 M215,33 v24 M219,33 v24 M223,33 v24 M227,33 v24 M231,33 v24 M235,33 v24 M239,33 v24 M243,33 v24 M247,33 v24 M251,33 v24 M255,33 v24 M259,33 v24 M263,33 v24 M267,33 v24 M271,33 v24 M275,33 v24 M279,33 v24 M283,33 v24 M287,33 v24 M291,33 v24 M295,33 v24 M299,33 v24 M303,33 v24 M307,33 v24 M311,33 v24 M315,33 v24 M319,33 v24 M323,33 v24 M327,33 v24 M331,33 v24 M335,33 v24 M339,33 v24 M343,33 v24 M347,33 v24 M351,33 v24 M355,33 v24 M359,33 v24 M363,33 v24 M367,33 v24 M371,33 v24 M375,33 v24 M379,33 v24 M383,33 v24 M387,33 v24 M391,33 v24 M395,33 v24 M399,33 v24 M403,33 v24 M407,33 v24 M411,33 v24 M415,33 v24 M419,33 v24 M423,33 v24 M427,33 v24 M431,33 v24 M435,33 v24 M439,33 v24 M443,33 v24 M447,33 v24 M451,33 v24 M455,33 v24 M459,33 v24 M463,33 v24 M467,33 v24 M471,33 v24 M475,33 v24 M479,33 v24 M483,33 v24 M487,33 v24 M491,33 v24 M495,33 v24 M499,33 v24 M503,33 v24 M507,33 v24 M511,33 v24 M515,33 v24 M519,33 v24 M523,33 v24 M527,33 v24 M531,33 v24 M535,33 v24 M539,33 v24 M543,33 v24 M547,33 v24 M551,33 v24 M555,33 v24 M559,33 v24 M563,33 v24 M567,33 v24 M571,33 v24 M575,33 v24 M579,33 v24 M583,33 v24 M587,33 v24 M591,33 v24 M595,33 v24 M599,33 v24 M603,33 v24 M607,33 v24 M611,33 v24 M615,33 v24 M619,33 v24 M623,33 v24 M627,33 v24"/>
+<text class="tx f-text m" x="338" y="22" font-size="18" font-weight="600">1 second</text>
+<rect class="f-amb s-amb" x="332" y="28" width="6" height="34" rx="1" stroke-width="2"/>
+<path class="n s-amb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M332,66 L150,110 M338,66 L530,110" stroke-dasharray="6 6"/>
+<rect class="f-amb-l s-amb" x="150" y="110" width="380" height="52" rx="6" stroke-width="3"/>
+<text class="tx f-amb m" x="340" y="143" font-size="22" font-weight="700">1 bit, about 104 microseconds</text>
+<text class="tx f-text2 m" x="340" y="188" font-size="18" font-weight="600">1 second / 9600</text>
+</svg>

@@ -544,7 +544,8 @@ speed and resets, and does each at the wrong time too; in the fourth it writes
 a label wrong, opens Problems, assembles and puts it right; in the fifth it reads
 what a Step changed, IP and Fwd, and in the sixth it uses the list beside Step,
 where the arrows must point to where the CPU goes. The seventh runs nothing: there
-the open tabs and the Explorer's folder are the state. A step must be done only by its own work, and
+the open tabs and the Explorer's folder are the state. The eighth is all drawings:
+the bits in them must be those of 5, and end where the drawing says. A step must be done only by its own work, and
 otherwise name the button that brings the student back. The values the sentences
 name (such as AL is 05 or IP is 0102) must be the ones the engine gives. Every sentence must be
 there in both languages, with the same words marked, and every place and element

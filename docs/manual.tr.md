@@ -10,7 +10,7 @@ Chrome ya da Edge kullanın. Editör ve simülatör her tarayıcıda çalışır
 
 ## Kısa bir ilk program
 
-En kısa başlangıç sayfanın kendisinde: karşılama ekranında First lesson'a ya da üst çubuktaki ⋮ menüsünde Lessons'a basın. İlk derste iki satırlık bir programı küçük adımlarla, Step ile çalıştırır ve geri gelirsiniz. İkincisinde programı değiştirip assemble edersiniz. Üçüncü dersin konusu Run, Pause, hız ve Reset; dördüncüde Assemble bir hata bulur, beşincide bir Step'in ne yaptığını okursunuz, altıncı Step'in yanındaki listeyi, yedinci dosyaları ve kaydetmeyi anlatır. Nasıl işledikleri [Dersler](#dersler) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
+En kısa başlangıç sayfanın kendisinde: karşılama ekranında First lesson'a ya da üst çubuktaki ⋮ menüsünde Lessons'a basın. İlk derste iki satırlık bir programı küçük adımlarla, Step ile çalıştırır ve geri gelirsiniz. İkincisinde programı değiştirip assemble edersiniz. Üçüncü dersin konusu Run, Pause, hız ve Reset; dördüncüde Assemble bir hata bulur, beşincide bir Step'in ne yaptığını okursunuz, altıncı Step'in yanındaki listeyi, yedinci dosyaları ve kaydetmeyi, sekizinci karta giden kabloyu anlatır. Nasıl işledikleri [Dersler](#dersler) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
 
 Sayfada üç sütun var. Solda Explorer durur: dosyalarınız ve örnekler. Ortada editör durur. Sağda Debug paneli durur: çalıştırma düğmeleri panelin üstündedir, register'lar ve bellek onların altındadır.
 
@@ -513,7 +513,7 @@ workbench86 bu iş akışını değiştirmiyor, etrafına tam bir IDE kuruyor. N
 
 ## Dersler
 
-Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların sırasını izler. Şimdilik yedi ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
+Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların sırasını izler. Şimdilik sekiz ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
 
 1. Step ve Back: iki sayıyı toplayan iki satırlık bir programla simülatör, editör, AL ve Debug paneli.
 2. Assemble: makine kodunun ne olduğu, aynı programda bir değişiklik, durum çubuğu ve Explorer.
@@ -522,8 +522,9 @@ Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların s
 5. Current instruction ve IP: toplayıp başa dönen üç satırlık bir programla son Step'in ne yaptığı ve neyi değiştirdiği, sıradaki instruction'ın makine kodundaki yeri ve Fwd.
 6. Step'in menüsü: toplamayı bir `CALL`'da, bir loop içinde yapan bir programla Step out, Back out, Step over ve Next iteration.
 7. Explorer ve kaydetme: `hardware` klasöründen bir örnek, ilk değişiklikte oluşan kopyası, dosyalarınızın nerede durduğu, Download, Open ve New. Bu derste program çalışmaz.
+8. Seri iletim ve RS-232: bit nedir, seri ve paralel iletim, TX, RX ve GND, baud. Bu ders baştan sona çizimdir; dördünde Gönder'e basar, bitlerin gidişini izlersiniz.
 
-Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı, AL'deki sayı ya da sayfanın bir bölümü. Dört adımda balonda bir çizim vardır; bir `JMP`, `CALL` ya da `RET`'in nereye gittiğini de programın yanındaki bir ok gösterir. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
+Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı, AL'deki sayı ya da sayfanın bir bölümü. Bazı adımlarda balonda bir çizim vardır; bir `JMP`, `CALL` ya da `RET`'in nereye gittiğini de programın yanındaki bir ok gösterir. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
 
 - Dersler karşılama ekranından, üst çubuktaki ⋮ menüsünde Lessons'tan ve command palette'ten açılır: bitirmediğiniz ilk ders, hepsi bittiyse birincisi gelir. İlk adımda başlık bir listedir; başka bir dersi oradan seçersiniz. Son adımına geldiğiniz derslerin başında ✓ vardır. Bu bilgi tarayıcıda saklanır. Bir dersin son adımında sonraki derse geçen bir düğme vardır. × dersi istediğiniz an kapatır; ders her zaman 1. adımdan başlar.
 - İlk adımdaki TR ya da EN düğmesi dersin dilini değiştirir. How to use sayfası da aynı seçimi kullanır.

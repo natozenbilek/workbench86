@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 170" width="680" height="170" role="img" aria-labelledby="l-bits-tr-t l-bits-tr-d" lang="tr">
+<title id="l-bits-tr-t">AL'deki 5, sekiz bit</title>
+<desc id="l-bits-tr-d">AL kutusunda 05 var. Aynı sayı sekiz bitle: 00000101.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-blu-l s-blu" x="40" y="44" width="96" height="64" rx="8" stroke-width="3"/>
+<text class="tx f-blu m" x="88" y="36" font-size="22" font-weight="700">AL</text>
+<text class="tm f-text m" x="88" y="88" font-size="34" font-weight="700">05</text>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M152,76 H214 m-11,-8 l11,8 l-11,8"/>
+<rect class="f-bg s-text3" x="236" y="48" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="257" y="87" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="286" y="48" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="307" y="87" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="336" y="48" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="357" y="87" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="386" y="48" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="407" y="87" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="436" y="48" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="457" y="87" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="486" y="48" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="507" y="87" font-size="30" font-weight="700">1</text>
+<rect class="f-bg s-text3" x="536" y="48" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="557" y="87" font-size="30" font-weight="700">0</text>
+<rect class="f-amb-l s-amb" x="586" y="48" width="42" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="607" y="87" font-size="30" font-weight="700">1</text>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M236,118 v10 H628 v-10"/>
+<text class="tx f-text m" x="432" y="154" font-size="20" font-weight="600">AL: sekiz bit</text>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M607,40 v-8"/>
+<text class="tx f-amb m" x="607" y="24" font-size="18" font-weight="700">bir bit</text>
+</svg>

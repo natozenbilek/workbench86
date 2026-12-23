@@ -10,7 +10,7 @@ First time here? Do the first program in [README.md](../README.md), or the short
 
 ## Your first program
 
-The quickest start is on the page itself: press First lesson on the welcome screen, or Lessons in the header's ⋮ menu. The first lesson runs a program of two lines with Step and goes back, in small steps. In the second you change the program and assemble it, the third is about Run, Pause, the speed and Reset, in the fourth Assemble finds an error, the fifth reads what a Step did, the sixth is about the list beside Step, and the seventh about files and saving. [Lessons](#lessons) says how they work. Below is a longer program, one you type yourself.
+The quickest start is on the page itself: press First lesson on the welcome screen, or Lessons in the header's ⋮ menu. The first lesson runs a program of two lines with Step and goes back, in small steps. In the second you change the program and assemble it, the third is about Run, Pause, the speed and Reset, in the fourth Assemble finds an error, the fifth reads what a Step did, the sixth is about the list beside Step, the seventh about files and saving, and the eighth about the cable to the board. [Lessons](#lessons) says how they work. Below is a longer program, one you type yourself.
 
 The page has three columns. On the left is the Explorer, with your files and the examples. In the middle is the editor. On the right is the Debug panel: the run buttons are at its top, and the registers and the memory are under them.
 
@@ -513,7 +513,7 @@ workbench86 builds a full IDE around the same way of working, without changing i
 
 ## Lessons
 
-The lessons are the How to use page done instead of read, in the order of its slides. There are seven so far, and a lesson uses only what the ones before it gave:
+The lessons are the How to use page done instead of read, in the order of its slides. There are eight so far, and a lesson uses only what the ones before it gave:
 
 1. Step and Back: the simulator, the editor, AL and the Debug panel, with a program of two lines that adds two numbers.
 2. Assemble: what machine code is, a change in the same program, the status bar and the Explorer.
@@ -522,8 +522,9 @@ The lessons are the How to use page done instead of read, in the order of its sl
 5. Current instruction and IP: what the last Step did and changed, the place of the next instruction in the machine code, and Fwd, with a program of three lines that adds and starts over.
 6. The Step menu: Step out, Back out, Step over and Next iteration, with a program that does its adding in a `CALL`, inside a loop.
 7. The Explorer and saving: an example of the `hardware` folder, the copy its first edit makes, where your files are kept, Download, Open and New. Nothing runs in this lesson.
+8. Serial and RS-232: what a bit is, serial and parallel, TX, RX and GND, baud. This lesson is all drawings, and in four of them you press Send and watch the bits go.
 
-A lesson runs on the page itself, with the real buttons. A balloon says one thing, and the amber ring beside it marks where: a button, a line of the program, the number in AL or a whole part of the page. Four steps show a drawing in the balloon, and an arrow beside the program shows where a `JMP`, a `CALL` or a `RET` goes. The rest of the page is dimmed, but it still works. When there is something to do, the balloon turns green once you have done it and says what happened. When a line runs, its number flies from the line to AL. When you change the program, the balloon shows your text beside the copy in the processor. On a narrow screen the balloon is a strip under the header. Next goes to the next step. Each step gives one new thing and uses only what the steps before it gave.
+A lesson runs on the page itself, with the real buttons. A balloon says one thing, and the amber ring beside it marks where: a button, a line of the program, the number in AL or a whole part of the page. Some steps show a drawing in the balloon, and an arrow beside the program shows where a `JMP`, a `CALL` or a `RET` goes. The rest of the page is dimmed, but it still works. When there is something to do, the balloon turns green once you have done it and says what happened. When a line runs, its number flies from the line to AL. When you change the program, the balloon shows your text beside the copy in the processor. On a narrow screen the balloon is a strip under the header. Next goes to the next step. Each step gives one new thing and uses only what the steps before it gave.
 
 - The lessons open from the welcome screen, from Lessons in the header's ⋮ menu and from the command palette: the first lesson you have not finished, or the first of all. On its first step the title is a list, where you choose another lesson; ✓ marks the ones whose last step you reached. This is kept in the browser. The last step of a lesson has a button to the next one. The × closes a lesson at any time, and it always starts from step 1.
 - TR or EN on the first step switches its language. The How to use page uses the same choice.

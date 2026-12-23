@@ -40,7 +40,7 @@ function lessonWelcome() {
   if (done.length) to.textContent = done.length < LESSONS.length ? 'Next lesson: ' + lessonAhead(done).title[0] : 'Lessons: open one again';
 }
 const LESSON_WORDS = {
-  next: ['Next', 'Sonraki'], open: ['Open it', 'Aç'], more: ['Next lesson', 'Sonraki ders'], end: ['End the lesson', 'Dersi bitir'], pick: ['Choose a lesson', 'Ders seçin'], close: ['Close the lesson', 'Dersi kapat'],
+  next: ['Next', 'Sonraki'], open: ['Open it', 'Aç'], send: ['Send', 'Gönder'], more: ['Next lesson', 'Sonraki ders'], end: ['End the lesson', 'Dersi bitir'], pick: ['Choose a lesson', 'Ders seçin'], close: ['Close the lesson', 'Dersi kapat'],
   mine: ['Your text', 'Metniniz'], theirs: ['In the processor', 'İşlemcide'],
   away: ['The lesson goes on in its own program. Open it to continue.', 'Ders kendi programında sürüyor. Devam etmek için onu açın.'],
   locked: ['A board is connected, so the simulator is paused. Press **Disconnect** or **Simulate anyway** to go on with the lesson.',
@@ -77,6 +77,7 @@ function lessonCopy() {
 // a copy in My files (copyOnEdit, app/files/save.js), and the lesson goes on in it.
 function lessonState() {
   if (lesson286.lesson.files) return lessonFiles();
+  if (lesson286.lesson.drawn) return { sent: lesson286.sent === lesson286.at };
   let l = lesson286.lesson, copy = l.file.replace('.', '(-\\d+)?\\.');
   return {
     onFile: activeTabKey === l.key || new RegExp('^' + copy + '$').test(activeTabKey),
@@ -180,6 +181,7 @@ function lessonStart(id) {
   lessonDrawn286 = lessonSeen286 = ''; lessonIc286 = null;
   l.steps.forEach(s => { if (s.pic) lessonDrawing(s.pic, lessonLang()); });   // fetched now, there when their step comes
   document.getElementById('lesson').hidden = false;
+  document.getElementById('lessonGo').disabled = false;   // a drawing of the lesson before may still be moving
   if (!lessonTimer286) lessonTimer286 = setInterval(lessonLook, 100);
   lessonLook();
   document.getElementById('lesson').focus();
@@ -208,6 +210,7 @@ function lessonOpen() {
 // The balloon's button: open the program, Next, or the end.
 function lessonGo() {
   let L = lesson286;
+  if (!L.done && L.lesson.steps[L.at].kind === 'send') { lessonSend(); return; }
   if (L.away || !L.done) lessonOpen();
   else if (L.at === L.lesson.steps.length - 1) {
     let after = LESSONS[LESSONS.indexOf(L.lesson) + 1];
@@ -233,13 +236,13 @@ function lessonLook() {
   L.at = now.at; L.done = now.done; L.away = now.away;
   if (L.at === L.lesson.steps.length - 1) lessonMark(L.lesson.id);
   let step = L.lesson.steps[L.at], tr = lessonLang() === 'tr' ? 1 : 0, last = L.at === L.lesson.steps.length - 1;
-  let read = !step.then, told = L.done && !read, locked = simLocked() && !L.done && !L.lesson.files, fix = LESSON_FIXES[now.fix];
+  let read = !step.then, told = L.done && !read, still = L.lesson.files || L.lesson.drawn, locked = simLocked() && !L.done && !still, fix = LESSON_FIXES[now.fix];
   let text = locked ? LESSON_WORDS.locked[tr] : L.away ? LESSON_WORDS.away[tr] : told ? step.then[tr] : fix ? fix[1][tr]
     : step.stray && s.text !== lessonNumber(L.lesson.program, L.lesson) ? step.stray[tr] : step.say[tr];
   let open = step.kind === 'open' && !L.done;
   let place = L.away || locked || open ? { el: null } : lessonPlace(told ? step.look : fix ? fix[0] : step.at);
   if (place.hidden) text += ' ' + LESSON_WORDS.hidden[tr];
-  let btn = locked ? '' : L.away || open ? LESSON_WORDS.open[tr] : L.done ? LESSON_WORDS[!last ? 'next' : LESSONS.indexOf(L.lesson) < LESSONS.length - 1 ? 'more' : 'end'][tr] : '';
+  let btn = step.kind === 'send' && !L.done ? LESSON_WORDS.send[tr] : locked ? '' : L.away || open ? LESSON_WORDS.open[tr] : L.done ? LESSON_WORDS[!last ? 'next' : LESSONS.indexOf(L.lesson) < LESSONS.length - 1 ? 'more' : 'end'][tr] : '';
   let pic = step.pic && !L.away && !locked && !fix ? step.pic : '';
   if (pic) place = { el: null };
   let pair = step.pair && !L.away && !locked && s.prog === s.prog;   // not when another program is in the processor
@@ -292,6 +295,7 @@ function lessonDrawing(name, lang) {
 }
 function lessonPicture(name, lang) {
   let pic = document.getElementById('lessonPic');
+  if (name && pic.dataset.now === name + '.' + lang && pic.firstChild) return;   // it is there, and may have moved
   pic.dataset.now = name && name + '.' + lang;
   document.getElementById('lesson').classList.toggle('pic', !!name);
   pic.hidden = !name; pic.textContent = '';
@@ -305,6 +309,27 @@ function lessonPicture(name, lang) {
     lessonLook();
   });
 }
+// Sets the drawing moving, as it says itself: data-go is the way of a part, data-at
+// when it starts, data-dur how long it takes; data-gone fades it at the end, and
+// data-end shows a part when all is over. The step is done then.
+function lessonSend() {
+  let L = lesson286, at = L.at, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let parts = [...document.querySelectorAll('#lessonPic [data-go]')], go = document.getElementById('lessonGo');
+  if (L.moving) return;
+  L.moving = true; go.disabled = true;
+  let runs = parts.map(p => {
+    let [x, y] = p.dataset.go.split(',').map(Number), to = `translate(${x}px, ${y}px)`, gone = 'gone' in p.dataset;
+    let run = p.animate([{ transform: 'none', opacity: 1 }, { transform: to, opacity: 1, offset: .92 }, { transform: to, opacity: gone ? 0 : 1 }],
+      { delay: still ? 0 : +p.dataset.at, duration: still ? 1 : +p.dataset.dur, easing: 'linear', fill: 'forwards' });
+    return run.finished.catch(() => {});
+  });
+  Promise.all(runs).then(() => {
+    go.disabled = false; L.moving = false;
+    document.querySelectorAll('#lessonPic [data-end]').forEach(p => p.setAttribute('opacity', 1));
+    if (lesson286 === L && L.at === at) { L.sent = at; lessonLook(); }
+  });
+}
+
 // The way from the end of one line of the program to another, such as a JMP to the start.
 // Returns how far right it goes, 0 when it is not shown.
 function lessonArrow(ends) {
@@ -344,7 +369,7 @@ function lessonRing(el, key) {
 // What stays bright and what the balloon does not cover: the ring's place, the
 // program's lines and the card of AL.
 function lessonLit(box) {
-  if (lesson286.lesson.files) return box ? [box] : [];   // nothing runs: no line of a program, no AL
+  if (lesson286.lesson.files || lesson286.lesson.drawn) return box ? [box] : [];   // nothing runs: no line of a program, no AL
   let boxes = lessonLines().map(n => LESSON_PLACES[n]()).filter(e => lessonShown(e)).map(e => [e, lessonBox(e)]);
   let al = LESSON_PLACES.al(), card = al && al.closest('.rc');
   if (lessonShown(card)) boxes.push([card, card.getBoundingClientRect()]);

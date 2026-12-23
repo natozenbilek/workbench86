@@ -11,14 +11,16 @@
 //
 // A lesson has its program, and how to know it: form, the text as a student may write
 // it, and bytes, the lines in the processor (lessonNumber and lessonLoaded, below).
-// A lesson about files has files instead, the folder its example is in: nothing runs in it.
+// A lesson about files has files instead, the folder its example is in, and a lesson
+// of drawings has drawn: nothing runs in them.
 //
 // A step:
 //   kind   what is done in it, when not Step or Back: open, edit, load (Assemble),
 //          error (an Assemble that finds the mistake), problems (its list opened), run,
 //          pause, speed (hz, the one to choose), reset, fwd,
 //          menu (an item of the list beside Step; did, what the box then says was done); in a lesson about files: folder, example,
-//          copy (an edit of the example) and download; start is a picture before the
+//          copy (an edit of the example) and download; in a drawn lesson: send, the
+//          balloon's button that sets the drawing moving; start is a picture before the
 //          program is open, last the goodbye
 //   say    what to do or to know; **word** is a name on the screen
 //   at     what the ring marks (a place of LESSON_PLACES, ui.js), null for nothing
@@ -592,6 +594,91 @@ const LESSONS = [{
         'Laboratuvardan çıkmadan sekmeye bakın, nokta varsa Download\'a basın. İnen dosyayı yanınıza alın, USB ile ya da e-postayla.'],
     },
   ],
+}, {
+  id: 'serial',
+  title: ['Serial and RS-232', 'Seri iletim ve RS-232'],
+  key: null, file: null,   // only drawings: nothing of the page is used
+  drawn: true,
+  steps: [
+    {
+      teaches: 'cable', pic: 'l-cable', at: null,
+      say: ['Your program goes to the board through a cable. The page and the board talk over it.',
+        'Programınız karta bir kablodan gider. Sayfa ile kart bu kablodan konuşur.'],
+    },
+    {
+      teaches: 'bit', pic: 'l-bits', at: null,
+      say: ['Inside the computer a number is made of 0s and 1s: 5 is 00000101. Each one is a **bit**, and AL has eight.',
+        'Bilgisayarın içinde bir sayı 0 ve 1\'lerden oluşur: 5, 00000101\'dir. Her birine **bit** denir, AL\'de sekiz tane var.'],
+    },
+    {
+      teaches: 'serial', kind: 'send', pic: 'l-serial', at: null,
+      say: ['There is one wire here, and eight bits to send. Press Send.',
+        'Burada tek bir tel, gönderilecek sekiz bit var. Gönder\'e basın.'],
+      then: ['The bits went one after another over the same wire. This is serial.',
+        'Bitler aynı telden sırayla gitti. Buna seri iletim denir.'],
+    },
+    {
+      teaches: 'parallel', kind: 'send', pic: 'l-parallel', at: null,
+      say: ['Now every bit has a wire of its own. Press Send.',
+        'Şimdi her bitin kendi teli var. Gönder\'e basın.'],
+      then: ['The bits left at the same time, which is parallel. If one is late, the number can be read wrong. The line of the board is serial.',
+        'Bitler aynı anda çıktı, buna paralel iletim denir. Biri geç kalırsa sayı yanlış okunabilir. Kartın hattı seridir.'],
+    },
+    {
+      teaches: 'TX', pic: 'l-tx', at: null,
+      say: ['Back to one wire. The end the bits go out of is called **TX**.',
+        'Tek tele dönelim. Bitlerin çıktığı uca **TX** denir.'],
+    },
+    {
+      teaches: 'RX', kind: 'send', pic: 'l-rx', at: null,
+      say: ['The end the bits come in at is **RX**. Press Send.',
+        'Bitlerin girdiği uca **RX** denir. Gönder\'e basın.'],
+      then: ['TX of the page is wired to RX of the board.',
+        'Sayfanın TX\'i kartın RX\'ine bağlıdır.'],
+    },
+    {
+      teaches: 'the way back', kind: 'send', pic: 'l-back', at: null,
+      say: ['The board has something to say too, so there is a second wire. Press Send.',
+        'Kartın da söyleyecekleri var, bu yüzden ikinci bir tel var. Gönder\'e basın.'],
+      then: ['TX of the board is wired to RX of the page. Both sides can send at the same time.',
+        'Kartın TX\'i de sayfanın RX\'ine bağlıdır. İki taraf aynı anda gönderebilir.'],
+    },
+    {
+      teaches: 'intercom', pic: 'l-intercom', at: null,
+      say: ['An intercom is wired like this too: what one side says comes out where the other side listens.',
+        'Diyafon da böyle bağlıdır: bir tarafın konuştuğu yer, öbür tarafın dinlediği yere gider.'],
+    },
+    {
+      teaches: 'GND', pic: 'l-gnd', at: null,
+      say: ['On the wire 0 and 1 are two voltages. The third wire, **GND**, is what both sides count as 0 volts.',
+        'Telde 0 ve 1, iki ayrı voltajdır. Üçüncü tel **GND**, iki tarafın da 0 volt saydığı ortak teldir.'],
+    },
+    {
+      teaches: 'RS', pic: 'l-rs232', at: null,
+      say: ['The rules of the line to the board, such as its voltages, are called **RS-232**. They are from 1960, and still in use.',
+        'Sayfa ile kart arasındaki hattın voltaj gibi kurallarına **RS-232** denir. 1960\'tan kalmadır, bugün de kullanılır.'],
+    },
+    {
+      teaches: 'baud', pic: 'l-baud', at: null,
+      say: ['The number of bits in a second is called **baud**. In step 3 the bits went at 4 baud, and the line of the board is 9600 baud.',
+        'Bir saniyede giden bit sayısına **baud** denir. 3. adımda bitler 4 baud hızla gitti, kartın hattı ise 9600 baud.'],
+    },
+    {
+      teaches: 'how long a bit is', pic: 'l-bit-time', at: null,
+      say: ['So one bit is on the wire for a very short time: about 104 microseconds, a ten-thousandth of a second.',
+        'Yani bir bit telde çok kısa süre kalır: yaklaşık 104 mikrosaniye, saniyenin on binde biri.'],
+    },
+    {
+      teaches: 'the name baud', pic: 'l-baudot', at: null,
+      say: ['The name comes from Émile Baudot. On his telegraph of the 1870s you pressed some of five keys together for a letter.',
+        'Baud adı Émile Baudot\'dan gelir. Onun 1870\'lerdeki telgrafında bir harf için beş tuştan bazılarına birlikte basılırdı.'],
+    },
+    {
+      teaches: null, kind: 'last', pic: 'l-gnd', at: null,
+      say: ['Three wires in one cable: one there, one back, and GND. The bits go one by one, 9600 in a second.',
+        'Tek kabloda üç tel: biri gidiş, biri dönüş, biri de GND. Bitler sırayla gider, saniyede 9600 tane.'],
+    },
+  ],
 }];
 
 // The lesson to open when none is chosen: the first one not finished yet, and the
@@ -631,6 +718,7 @@ function lessonFilesNow(steps, at, done, s) {
 function lessonNow(lesson, at, done, s) {
   let steps = lesson.steps, step = steps[at], read = !step.then;
   if (lesson.files) return lessonFilesNow(steps, at, done, s);
+  if (lesson.drawn) return { at, done: done || step.kind !== 'send' || s.sent, away: false, fix: null };
   let ready = s.onFile && s.text === step.text && s.prog === step.prog && !s.running;
   if (step.kind === 'start') return { at, done: true, away: false, fix: null };   // only a picture: nothing is open yet
   if (step.kind === 'last') return { at, done: true, away: false, fix: null };   // the goodbye: true whatever the student does now

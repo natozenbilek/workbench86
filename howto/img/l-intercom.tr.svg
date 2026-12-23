@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 186" width="680" height="186" role="img" aria-labelledby="l-intercom-tr-t l-intercom-tr-d" lang="tr">
+<title id="l-intercom-tr-t">Diyafon</title>
+<desc id="l-intercom-tr-d">Kapıdaki kişi konuşunca ses evdekinin dinlediği yere gider; evdeki konuşunca kapıdakinin dinlediği yere.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14,150 H176 M504,150 H666"/>
+<circle class="f-bg s-blu" cx="58" cy="82" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M52,79 v2 M64,79 v2 M51,88 q7,6 14,0"/>
+<path class="f-blu-l s-blu" stroke-width="3" stroke-linejoin="round" d="M38,148 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<circle class="f-bg s-grn" cx="622" cy="82" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M616,79 v2 M628,79 v2 M615,88 q7,6 14,0"/>
+<path class="f-grn-l s-grn" stroke-width="3" stroke-linejoin="round" d="M602,148 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<rect class="f-bg s-blu" x="128" y="56" width="42" height="76" rx="6" stroke-width="3"/>
+<path class="n s-blu" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M138,70 h22 M138,78 h22 M138,86 h22"/>
+<circle class="f-blu" cx="149" cy="112" r="6"/>
+<rect class="f-bg s-grn" x="510" y="56" width="42" height="76" rx="6" stroke-width="3"/>
+<circle class="f-grn" cx="531" cy="74" r="6"/>
+<path class="n s-grn" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M520,100 h22 M520,108 h22 M520,116 h22"/>
+<path class="n s-blu" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M180,112 C300,112 380,108 496,108 m-11,-7 l11,7 l-11,7"/>
+<path class="n s-grn" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M500,74 C380,74 300,78 184,78 m11,-7 l-11,7 l11,7"/>
+<text class="tx f-blu m" x="222" y="134" font-size="16" font-weight="700">konuşur</text>
+<text class="tx f-blu m" x="458" y="134" font-size="16" font-weight="700">dinler</text>
+<text class="tx f-grn m" x="458" y="64" font-size="16" font-weight="700">konuşur</text>
+<text class="tx f-grn m" x="222" y="64" font-size="16" font-weight="700">dinler</text>
+<path class="f-bg s-grn" stroke-width="2.5" stroke-linejoin="round" d="M566,10 h92 q8,0 8,8 v18 q0,8 -8,8 h-22 l-8,14 l-4,-14 h-58 q-8,0 -8,-8 v-18 q0,-8 8,-8 z"/>
+<text class="tx f-text m" x="612" y="33" font-size="16" font-weight="600">Kim o?</text>
+<text class="tx f-blu m" x="92" y="176" font-size="18" font-weight="700">kapıda</text>
+<text class="tx f-grn m" x="588" y="176" font-size="18" font-weight="700">evde</text>
+</svg>

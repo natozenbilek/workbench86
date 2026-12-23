@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 222" width="680" height="222" role="img" aria-labelledby="l-baud-en-t l-baud-en-d" lang="en">
+<title id="l-baud-en-t">Baud: how many bits in a second</title>
+<desc id="l-baud-en-d">The same second twice. Above four wide bits, 4 baud. Below 9600 crowded bits, 9600 baud.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<text class="tx f-text2" x="44" y="34" font-size="18" font-weight="600">the bits of step 3</text>
+<text class="tx f-amb" text-anchor="end" x="636" y="34" font-size="18" font-weight="700">4 bits = 4 baud</text>
+<rect class="f-amb-l s-amb" x="44" y="46" width="144" height="34" rx="4" stroke-width="2.5"/>
+<rect class="f-amb-l s-amb" x="192" y="46" width="144" height="34" rx="4" stroke-width="2.5"/>
+<rect class="f-amb-l s-amb" x="340" y="46" width="144" height="34" rx="4" stroke-width="2.5"/>
+<rect class="f-amb-l s-amb" x="488" y="46" width="144" height="34" rx="4" stroke-width="2.5"/>
+<text class="tx f-text2" x="44" y="122" font-size="18" font-weight="600">the line of the board</text>
+<text class="tx f-grn" text-anchor="end" x="636" y="122" font-size="18" font-weight="700">9600 bits = 9600 baud</text>
+<rect class="f-grn-l s-grn" x="44" y="134" width="588" height="34" rx="4" stroke-width="2.5"/>
+<path class="n s-grn" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M47,137 v28 M51,137 v28 M55,137 v28 M59,137 v28 M63,137 v28 M67,137 v28 M71,137 v28 M75,137 v28 M79,137 v28 M83,137 v28 M87,137 v28 M91,137 v28 M95,137 v28 M99,137 v28 M103,137 v28 M107,137 v28 M111,137 v28 M115,137 v28 M119,137 v28 M123,137 v28 M127,137 v28 M131,137 v28 M135,137 v28 M139,137 v28 M143,137 v28 M147,137 v28 M151,137 v28 M155,137 v28 M159,137 v28 M163,137 v28 M167,137 v28 M171,137 v28 M175,137 v28 M179,137 v28 M183,137 v28 M187,137 v28 M191,137 v28 M195,137 v28 M199,137 v28 M203,137 v28 M207,137 v28 M211,137 v28 M215,137 v28 M219,137 v28 M223,137 v28 M227,137 v28 M231,137 v28 M235,137 v28 M239,137 v28 M243,137 v28 M247,137 v28 M251,137 v28 M255,137 v28 M259,137 v28 M263,137 v28 M267,137 v28 M271,137 v28 M275,137 v28 M279,137 v28 M283,137 v28 M287,137 v28 M291,137 v28 M295,137 v28 M299,137 v28 M303,137 v28 M307,137 v28 M311,137 v28 M315,137 v28 M319,137 v28 M323,137 v28 M327,137 v28 M331,137 v28 M335,137 v28 M339,137 v28 M343,137 v28 M347,137 v28 M351,137 v28 M355,137 v28 M359,137 v28 M363,137 v28 M367,137 v28 M371,137 v28 M375,137 v28 M379,137 v28 M383,137 v28 M387,137 v28 M391,137 v28 M395,137 v28 M399,137 v28 M403,137 v28 M407,137 v28 M411,137 v28 M415,137 v28 M419,137 v28 M423,137 v28 M427,137 v28 M431,137 v28 M435,137 v28 M439,137 v28 M443,137 v28 M447,137 v28 M451,137 v28 M455,137 v28 M459,137 v28 M463,137 v28 M467,137 v28 M471,137 v28 M475,137 v28 M479,137 v28 M483,137 v28 M487,137 v28 M491,137 v28 M495,137 v28 M499,137 v28 M503,137 v28 M507,137 v28 M511,137 v28 M515,137 v28 M519,137 v28 M523,137 v28 M527,137 v28 M531,137 v28 M535,137 v28 M539,137 v28 M543,137 v28 M547,137 v28 M551,137 v28 M555,137 v28 M559,137 v28 M563,137 v28 M567,137 v28 M571,137 v28 M575,137 v28 M579,137 v28 M583,137 v28 M587,137 v28 M591,137 v28 M595,137 v28 M599,137 v28 M603,137 v28 M607,137 v28 M611,137 v28 M615,137 v28 M619,137 v28 M623,137 v28 M627,137 v28"/>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M44,188 H632 M44,181 v14 M632,181 v14"/>
+<text class="tx f-text m" x="338" y="212" font-size="20" font-weight="600">1 second</text>
+</svg>

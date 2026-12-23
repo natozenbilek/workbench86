@@ -24,7 +24,7 @@ var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT +
 var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pause', 'Max', 'instruction', 'register', 'memory', 'byte', 'hex', 'assembler',
   'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
   'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short',
-  'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S'];
+  'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S', 'baud'];
 var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
@@ -67,7 +67,7 @@ L.LESSONS.forEach(function (l) {
     });
   }).length, 0);
   check(l.id + ': every place it marks is one ui.js knows', l.steps.filter(function (s) {
-    return [s.at, s.also].some(function (p) { return p && UI.indexOf('\n  ' + p + ': ') < 0; }) || (s.then && UI.indexOf('\n  ' + s.look + ': ') < 0);
+    return [s.at, s.also].some(function (p) { return p && UI.indexOf('\n  ' + p + ': ') < 0; }) || (s.then && !l.drawn && UI.indexOf('\n  ' + s.look + ': ') < 0);
   }).length, 0);
 });
 check('the names check sees an instruction, a register and a word', names('**SUB** takes BX, see memory'), ['SUB', 'BX', 'memory']);
@@ -488,5 +488,43 @@ tabs.push({ key: mineOf('-2'), dirty: true }, { key: mineOf('-x'), dirty: true }
 front = mineOf('-2'); tabs.push({ key: mineOf('-3'), dirty: false }); at = 7; done = false;
 check('of two copies the one in front counts', look(), [8, false, null]);
 check('a second copy is known by its number', [look(), (front = mineOf('-x'), look())], [[8, false, null], [8, false, 'away']]);
+
+// The eighth lesson: drawings, some of which the student sets moving.
+begin(7);
+var sentAt = null;
+look = function () {
+  var now = L.lessonNow(lesson, at, done, { sent: sentAt === at });
+  at = now.at; done = now.done;
+  return [at + 1, done, now.away ? 'away' : now.fix];
+};
+var sends = lesson.steps.map(function (s, i) { return s.kind === 'send' ? i + 1 : 0; }).filter(Boolean);
+check('h: each step in turn, and the ones that send wait for it', lesson.steps.map(function (s, i) {
+  at = i; done = false; var before = look(); sentAt = i; var after = look();
+  return before[1] === (s.kind !== 'send') && after[1] && before[2] === null;
+}).indexOf(false), -1);
+check('h: what is sent is a drawing that moves, and the others stand still', lesson.steps.filter(function (s, i) {
+  return ['en', 'tr'].some(function (l) { return (readFile(TEST_ROOT + '/howto/img/' + s.pic + '.' + l + '.svg').indexOf('data-go=') > 0) !== (sends.indexOf(i + 1) >= 0); });
+}).length, 0);
+function drawn(name, l) { return readFile(TEST_ROOT + '/howto/img/' + name + '.' + l + '.svg').replace(/<defs>[\s\S]*<\/defs>/, ''); }
+function parts(name, l) {   // the bits that move: the digit, where from, where to, when and for how long
+  return (drawn(name, l).match(/<g data-go=[\s\S]*?<\/g>/g) || []).map(function (g) {
+    var m = /data-go="(-?\d+),(-?\d+)" data-at="(\d+)" data-dur="(\d+)"/.exec(g), r = /<rect[^>]* x="(\d+)" y="(\d+)"/.exec(g);
+    return { v: />([01])</.exec(g)[1], x: +r[1], y: +r[2], to: [+r[1] + +m[1], +r[2] + +m[2]], at: +m[3], dur: +m[4] };
+  });
+}
+function boxes(name, l) { return (drawn(name, l).match(/<rect class="n s-text3"[^>]*>/g) || []).map(function (r) { return / x="(\d+)" y="(\d+)"/.exec(r).slice(1).map(Number).join(); }); }
+var five = ('0000000' + (5).toString(2)).slice(-8);
+['en', 'tr'].forEach(function (l) {
+  check('h ' + l + ': the bits drawn are those of 5', [(drawn('l-bits', l).match(/>[01]</g) || []).join('').replace(/[<>]/g, ''), parts('l-serial', l).map(function (p) { return p.v; }).join(''), parts('l-parallel', l).map(function (p) { return p.v; }).join('')], [five, five, five]);
+  check('h ' + l + ': every bit ends in a box of the other side', ['l-serial', 'l-parallel'].map(function (n) { return parts(n, l).filter(function (p) { return boxes(n, l).indexOf(p.to.join()) < 0; }).length; }), [0, 0]);
+  var s = parts('l-serial', l).slice().reverse(), p = parts('l-parallel', l);
+  check('h ' + l + ': serial goes one by one, the rightmost first, on one line', [s.every(function (b, i) { return !i || (b.at > s[i - 1].at && b.x < s[i - 1].x); }), new Set(s.map(function (b) { return b.y; })).size], [true, 1]);
+  check('h ' + l + ': one bit follows another at an even pace', new Set(s.slice(1).map(function (b, i) { return b.at - s[i].at; })).size, 1);
+  check('h ' + l + ': parallel leaves at once, each on its line, and one is late', [new Set(p.map(function (b) { return b.at; })).size, new Set(p.map(function (b) { return b.y; })).size, p.filter(function (b) { return b.dur > Math.min.apply(null, p.map(function (q) { return q.dur; })); }).length], [1, 8, 1]);
+  check('h ' + l + ': TX is at the page on the way there, and at the board on the way back', [parts('l-rx', l)[0].to[0] > parts('l-rx', l)[0].x, parts('l-back', l)[0].to[0] < parts('l-back', l)[0].x], [true, true]);
+});
+var rate = 1000 / (parts('l-serial', 'en')[0].at - parts('l-serial', 'en')[1].at);
+check('h11: the bits went at the baud it says, in the step it says, and the board is at its own', [says(11, 'say', rate), says(11, 'say', 3) && lesson.steps[2].pic === 'l-serial', says(11, 'say', 9600), /SERIAL_BAUD = 9600\b/.test(readFile(TEST_ROOT + '/app/serial/core.js'))], [true, true, true, true]);
+check('h12: a bit is as long as it says', says(12, 'say', Math.round(1e6 / 9600)), true);
 
 report('lessons');
