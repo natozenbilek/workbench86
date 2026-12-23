@@ -10,7 +10,7 @@ Chrome ya da Edge kullanın. Editör ve simülatör her tarayıcıda çalışır
 
 ## Kısa bir ilk program
 
-En kısa başlangıç sayfanın kendisinde: karşılama ekranında First lesson'a ya da üst çubuktaki ⋮ menüsünde Lessons'a basın. İlk derste iki satırlık bir programı küçük adımlarla, Step ile çalıştırır ve geri gelirsiniz. İkincisinde programı değiştirip assemble edersiniz. Üçüncü dersin konusu Run, Pause, hız ve Reset; dördüncüde Assemble bir hata bulur, beşincide bir Step'in ne yaptığını okursunuz. Nasıl işledikleri [Dersler](#dersler) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
+En kısa başlangıç sayfanın kendisinde: karşılama ekranında First lesson'a ya da üst çubuktaki ⋮ menüsünde Lessons'a basın. İlk derste iki satırlık bir programı küçük adımlarla, Step ile çalıştırır ve geri gelirsiniz. İkincisinde programı değiştirip assemble edersiniz. Üçüncü dersin konusu Run, Pause, hız ve Reset; dördüncüde Assemble bir hata bulur, beşincide bir Step'in ne yaptığını okursunuz, altıncı Step'in yanındaki listeyi anlatır. Nasıl işledikleri [Dersler](#dersler) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
 
 Sayfada üç sütun var. Solda Explorer durur: dosyalarınız ve örnekler. Ortada editör durur. Sağda Debug paneli durur: çalıştırma düğmeleri panelin üstündedir, register'lar ve bellek onların altındadır.
 
@@ -513,19 +513,20 @@ workbench86 bu iş akışını değiştirmiyor, etrafına tam bir IDE kuruyor. N
 
 ## Dersler
 
-Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların sırasını izler. Şimdilik beş ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
+Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların sırasını izler. Şimdilik altı ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
 
 1. Step ve Back: iki sayıyı toplayan iki satırlık bir programla simülatör, editör, AL ve Debug paneli.
 2. Assemble: makine kodunun ne olduğu, aynı programda bir değişiklik, durum çubuğu ve Explorer.
 3. Run ve hızı: `JMP` ile başa dönen üç satırlık bir programla Run, Pause, hız, Max ve Reset.
 4. Hatalar: bir label'ı bilerek yanlış yazar, işaretli satırı, Problems'ı ve Assemble'ın kırmızı şeridini görür, hatayı düzeltirsiniz. Ardından `Ctrl+Enter` ve `Ctrl+tık`.
 5. Current instruction ve IP: toplayıp başa dönen üç satırlık bir programla son Step'in ne yaptığı ve neyi değiştirdiği, sıradaki instruction'ın makine kodundaki yeri ve Fwd.
+6. Step'in menüsü: toplamayı bir `CALL`'da, bir loop içinde yapan bir programla Step out, Back out, Step over ve Next iteration.
 
-Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı, AL'deki sayı ya da sayfanın bir bölümü. Üç adımda balonda bir çizim vardır; `JMP`'nin başa dönüşünü de programın yanındaki bir ok gösterir. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
+Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı, AL'deki sayı ya da sayfanın bir bölümü. Üç adımda balonda bir çizim vardır; bir `JMP`, `CALL` ya da `RET`'in nereye gittiğini de programın yanındaki bir ok gösterir. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
 
 - Dersler karşılama ekranından, üst çubuktaki ⋮ menüsünde Lessons'tan ve command palette'ten açılır: bitirmediğiniz ilk ders, hepsi bittiyse birincisi gelir. İlk adımda başlık bir listedir; başka bir dersi oradan seçersiniz. Son adımına geldiğiniz derslerin başında ✓ vardır. Bu bilgi tarayıcıda saklanır. Bir dersin son adımında sonraki derse geçen bir düğme vardır. × dersi istediğiniz an kapatır; ders her zaman 1. adımdan başlar.
 - İlk adımdaki TR ya da EN düğmesi dersin dilini değiştirir. How to use sayfası da aynı seçimi kullanır.
-- Ders sizin yerinize hiçbir şeye basmaz. Programı (`first-lesson.asm`, `second-lesson.asm`, `third-lesson.asm`, `fourth-lesson.asm` ya da `fifth-lesson.asm`) Explorer'da listelenmeyen bir örnektir; bu yüzden değişikliğiniz, her örnekte olduğu gibi, My files'taki bir kopyaya gider.
+- Ders sizin yerinize hiçbir şeye basmaz. Programı (`first-lesson.asm`, `second-lesson.asm`, `third-lesson.asm`, `fourth-lesson.asm`, `fifth-lesson.asm` ya da `sixth-lesson.asm`) Explorer'da listelenmeyen bir örnektir; bu yüzden değişikliğiniz, her örnekte olduğu gibi, My files'taki bir kopyaya gider.
 - Run gibi başka bir düğmeye basarsanız balon sizi hangi düğmenin geri getireceğini söyler. Başka bir dosya açarsanız balon bekler; Aç düğmesi dersin programını geri getirir. Bir adıma gereken Debug paneli ya da Explorer gizliyse halka, onu gösteren üst çubuk düğmesini işaretler.
 - Kart bağlıyken simülatör durur; ders de siz Disconnect'e ya da Simulate anyway'e basana kadar bekler.
 

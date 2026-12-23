@@ -23,7 +23,8 @@ var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT +
 // register and flag, the buttons, and words with a meaning of their own here.
 var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pause', 'Max', 'instruction', 'register', 'memory', 'byte', 'hex', 'assembler',
   'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
-  'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short'];
+  'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short',
+  'Step out', 'Back out', 'Step over', 'Next iteration', 'loop'];
 var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
@@ -86,8 +87,8 @@ var runs = false;
 // The page beside the engine: the banner, the status bar, the check while typing and
 // whether the rows of Problems are shown. An Assemble that finds an error leaves the
 // program that is in the processor.
-var page = { banner: false, log: '', checks: true, rows: false, marked: false };
-var paper = { getElementById: function (id) { return id === 'log' ? { textContent: page.log } : id === 'stepFwdBtn' ? { disabled: !future.length } : { hidden: !page.banner }; }, querySelector: function (q) { return q === '.hl-err' ? page.marked : page.rows; } };
+var page = { card: '', banner: false, log: '', checks: true, rows: false, marked: false };
+var paper = { getElementById: function (id) { return id === 'log' ? { textContent: page.log } : id === 'diffBox' ? { textContent: page.card } : id === 'stepFwdBtn' ? { disabled: !future.length } : { hidden: !page.banner }; }, querySelector: function (q) { return q === '.hl-err' ? page.marked : page.rows; } };
 function edit(text) { __ed.value = text; page.banner = false; page.log = ''; page.marked = page.checks && assembleSource(text).errors.length > 0; }
 function pressAssemble() {
   var errors = assembleSource(__ed.value).errors;
@@ -107,8 +108,15 @@ function look() {
   return [at + 1, done, now.away ? 'away' : now.fix];
 }
 function next() { at++; done = false; return look(); }
-function step() { past.push(captureSnap()); future = []; execOne(); }
-function back() { future.push(captureSnap()); restoreSnap(past.pop()); }
+function step() { past.push(captureSnap()); future = []; execOne(); page.card = ''; }
+// An item of the list beside Step: it runs until there, as one step.
+function fold(name, there) {
+  past.push(captureSnap()); future = [];
+  var n = 0; do { execOne(); n++; } while (!there() && n < 100);
+  page.card = name + ': ' + n + ' instructions\nAX';
+  return n;
+}
+function back() { page.card = ''; future.push(captureSnap()); restoreSnap(past.pop()); }
 function load(text) { past = []; future = []; page.banner = false; var ok = assemble(text).ok; page.log = 'Assembled ' + asmLines.length + ' instructions.'; return ok; }
 var NEW = P.replace('3', '2');
 
@@ -372,5 +380,64 @@ check('e10: after it, Fwd again', look(), [10, false, null]);
 past.push(captureSnap()); restoreSnap(future.pop());
 check('e10: done, and IP is as it says', [look(), tells(10, 'then', [hex(IP, 4)])], [[10, true, null], true]);
 check('e11: the goodbye is there', next(), [11, true, null]);
+
+// The sixth lesson: into a CALL and out, over it, and once around the loop.
+begin(5);
+var C = lesson.program;
+check('its program, in the ways a student may write it', [C, 'again: mov al,05h\ncall plus3\n jmp again\nplus3: add al , 3 ; three\nret', C.replace(',3', ',4'), C.replace('RET', ''), V, ''].map(function (t) { return L.lessonNumber(t, lesson); }), [0, 0, NaN, NaN, NaN, NaN]);
+check('f1: waits for its program', look(), [1, false, null]);
+tab = lesson.key; load(C);
+check('f1: it adds the numbers it says', [look(), says(1, 'say', 5), says(1, 'say', 3), barLine()], [[1, true, null], true, true, 1]);
+check('f2, f3: CALL and RET are read', [next(), next()], [[2, true, null], [3, true, null]]);
+var S0 = SP;
+// Where a CALL, a RET and the JMP go: the lines the arrows of the steps end at.
+var ways = lesson.steps.filter(function (s) { return s.arrow; }).map(function (s) { return s.arrow; });
+var gone = [];
+for (var k = 0; k < 5; k++) { var was = barLine(); step(); if (barLine() !== was + 1) gone.push([was, barLine()]); }
+check('the arrows go where the CPU goes', ways, [gone[0], gone[1], gone[2]]);
+load(C);
+check('f4: waits for two Steps', next(), [4, false, null]);
+step(); step();
+check('f4: done, in PLUS3', [look(), barLine(), C.split('\n')[3].indexOf('PLUS3:')], [[4, true, null], 4, 0]);
+check('f5: waits for Step out', next(), [5, false, null]);
+step(); step();
+check('f5: the same by Step: back first', [look(), barLine()], [[5, false, 'back'], 3]);
+back();
+check('f5: and all the way back', look(), [5, false, 'back']);
+back();
+check('f5: then Step out again', look(), [5, false, null]);
+fold('Step out', function () { return SP === S0; });
+check('f5: done, on the line after the CALL', [look(), barLine(), getAL()], [[5, true, null], 3, 8]);
+check('f6: waits for Back', next(), [6, false, null]);
+back();
+check('f6: done, one Back is enough as it says', [look(), barLine()], [[6, true, null], 4]);
+check('f7: waits for Step', next(), [7, false, null]);
+step();
+check('f7: done, the RET is next', [look(), barLine()], [[7, true, null], 5]);
+check('f8: waits for Back out', next(), [8, false, null]);
+back();
+check('f8: one Back is not enough', look(), [8, false, null]);
+back();
+check('f8: done, the CALL is the next one', [look(), barLine()], [[8, true, null], 2]);
+check('f9: waits for Step over', next(), [9, false, null]);
+step();
+check('f9: Step went in: back first', look(), [9, false, 'back']);
+back();
+var ax = hex(AX, 4), ran = fold('Step over', function () { return SP === S0; });
+check('f9: done, on the line after the CALL', [look(), barLine()], [[9, true, null], 3]);
+check('f10: the box as it says', [next(), says(10, 'say', ran), tells(10, 'say', [ax, hex(AX, 4)]), ax !== hex(AX, 4)], [[10, true, null], true, true, true]);
+check('f11: waits for Step', next(), [11, false, null]);
+step();
+check('f11: done, at the start', [look(), barLine()], [[11, true, null], 1]);
+check('f12: waits for Next iteration', next(), [12, false, null]);
+ran = fold('Next iteration', function () { return barLine() === 1; });
+check('f12: done, with as many instructions as it says', [look(), barLine(), says(12, 'then', ran)], [[12, true, null], 1, true]);
+check('f13, f14: the end of a loop is read, and the goodbye is there', [next(), next()], [[13, true, null], [14, true, null]]);
+// The items by their name on the page, and what the box says after them.
+var items = { out: 'stepOutBtn', over: 'stepOverBtn', backout: 'backOutBtn', iteration: 'stepIterBtn' }, NAMES = /FOLD_NAMES = .*/.exec(readFile(TEST_ROOT + '/app/main/sim.js'))[0];
+check('each item of the list is on the page under the name it says, and the box names it so', lesson.steps.filter(function (s) { return s.kind === 'menu'; }).filter(function (s) {
+  return !new RegExp('id="' + items[s.at] + '"[^>]*>' + s.teaches + ' ?<').test(PAGE) || UI.indexOf(s.at + ": () => lessonItem('" + items[s.at] + "')") < 0 || (s.did && (s.did !== s.teaches || NAMES.indexOf("'" + s.did + "'") < 0));
+}), []);
+check('and the last one too', [PAGE.indexOf("To the loop's end</button>") > 0, tells(13, 'say', ["To the loop's end"])], [true, true]);
 
 report('lessons');

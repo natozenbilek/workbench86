@@ -15,7 +15,8 @@
 // A step:
 //   kind   what is done in it, when not Step or Back: open, edit, load (Assemble),
 //          error (an Assemble that finds the mistake), problems (its list opened), run,
-//          pause, speed (hz, the one to choose), reset, fwd; start is a picture before the
+//          pause, speed (hz, the one to choose), reset, fwd,
+//          menu (an item of the list beside Step; did, what the box then says was done); start is a picture before the
 //          program is open, last the goodbye
 //   say    what to do or to know; **word** is a name on the screen
 //   at     what the ring marks (a place of LESSON_PLACES, ui.js), null for nothing
@@ -24,7 +25,7 @@
 //   text   what lessonNumber gives for the text, prog what lessonLoaded gives for the
 //          processor: in the first lesson the number on line 2, before and after the change
 //   pic    a drawing (howto/img/) shown in the balloon
-//   arrow  an arrow is drawn from the last line of the program back to the first
+//   arrow  an arrow is drawn from one line of the program to another
 //   pair   the balloon shows line 2 of the text beside line 2 of the processor's copy
 //   err    the line with the mistake must be marked
 //   then   what to look at now that it is done, and look, the place the ring marks
@@ -201,12 +202,12 @@ const LESSONS = [{
         '**MOV**\'u biliyorsunuz: ilk satır AL\'ye 1 koyar, ikinci satır 2 koyar.'],
     },
     {
-      teaches: 'JMP', arrow: true, at: 'line3', text: 0, prog: 0, ic: [0, 0],
+      teaches: 'JMP', arrow: [3, 1], at: 'line3', text: 0, prog: 0, ic: [0, 0],
       say: ['The last line is **JMP AGAIN**: go back to the line named AGAIN.',
         'Son satır **JMP AGAIN**: AGAIN adlı satıra geri dön.'],
     },
     {
-      teaches: 'endless', arrow: true, at: 'step', text: 0, prog: 0, ic: [0, 3], look: 'line1',
+      teaches: 'endless', arrow: [3, 1], at: 'step', text: 0, prog: 0, ic: [0, 3], look: 'line1',
       say: ['Press **Step** three times and watch the blue bar.',
         'Üç kez **Step**\'e basın, mavi çubuğu izleyin.'],
       then: ['The bar is back at the first line. This program never ends.',
@@ -234,7 +235,7 @@ const LESSONS = [{
         'Run\'a bastığınızda program daha yavaş çalışacak, her instruction\'ı izleyebileceksiniz.'],
     },
     {
-      teaches: null, kind: 'run', arrow: true, at: 'run', text: 0, prog: 0, ic: null, look: 'program',
+      teaches: null, kind: 'run', arrow: [3, 1], at: 'run', text: 0, prog: 0, ic: null, look: 'program',
       say: ['Press **Run**. The program goes on from where it stopped: watch the blue bar.',
         '**Run**\'a basın. Program kaldığı yerden devam eder: mavi çubuğu izleyin.'],
       then: ['The bar goes down line by line. After the third line it is back at the first.',
@@ -414,6 +415,104 @@ const LESSONS = [{
         'Her Step\'ten sonra iki yere bakın: Current instruction ne yapıldığını, IP sıradakinin yerini söyler.'],
     },
   ],
+}, {
+  id: 'menu',
+  title: ['The Step menu', 'Step\'in menüsü'],
+  key: 'Sixth lesson',
+  file: 'sixth-lesson.asm',
+  program: 'AGAIN:  MOV     AL,5\n        CALL    PLUS3\n        JMP     AGAIN\nPLUS3:  ADD     AL,3\n        RET\n',
+  form: /^AGAIN: ?MOV AL ?, ?0*5H?\nCALL PLUS3\nJMP AGAIN\nPLUS3: ?ADD AL ?, ?0*3H?\nRET$/,
+  bytes: /^176,5\n232,2,0\n235,249\n4,3\n195$/,
+  steps: [
+    {
+      teaches: null, kind: 'open', at: 'program', text: 0, prog: 0, ic: [0, 0], look: 'line4',
+      say: ['The program you will open adds 5 and 3 too, but the adding is a part of its own. Press Open it here.',
+        'Açacağınız program da 5 ile 3\'ü toplar, ama toplama ayrı bir parça. Buradaki Aç düğmesine basın.'],
+      then: ['The adding is that part. It starts at the label PLUS3.',
+        'O parça bu: toplama, PLUS3 adlı label\'da başlıyor.'],
+    },
+    {
+      teaches: 'CALL', arrow: [2, 4], at: 'line2', text: 0, prog: 0, ic: [0, 0],
+      say: ['**CALL PLUS3**: go to PLUS3. When that part is done, the program comes back.',
+        '**CALL PLUS3**: PLUS3\'e git. O parça bitince program geri döner.'],
+    },
+    {
+      teaches: 'RET', arrow: [5, 3], at: 'line5', text: 0, prog: 0, ic: [0, 0],
+      say: ['**RET** is the end of the part. It goes back to the line after the CALL.',
+        '**RET** parçanın sonudur. CALL\'dan sonraki satıra geri döner.'],
+    },
+    {
+      teaches: 'into a CALL', at: 'step', text: 0, prog: 0, ic: [0, 2], look: 'line4',
+      say: ['Press **Step** two times.',
+        'İki kez **Step**\'e basın.'],
+      then: ['The second Step ran the CALL. It only went to PLUS3, and the blue bar is there now.',
+        'İkinci Step CALL\'u çalıştırdı. CALL yalnız PLUS3\'e götürdü, mavi çubuk şimdi orada.'],
+    },
+    {
+      teaches: 'Step out', kind: 'menu', did: 'Step out', at: 'out', also: 'list', text: 0, prog: 0, ic: [2, 4], look: 'line3',
+      say: ['Press **▾** beside Step. In its list choose **Step out**.',
+        'Step\'in yanındaki **▾** düğmesine basın. Açılan listeden **Step out**\'u seçin.'],
+      then: ['The rest of the part ran at once. You are back at the line after the CALL.',
+        'Parçanın kalanı bir kerede çalıştı. CALL\'dan sonraki satıra döndünüz.'],
+    },
+    {
+      teaches: 'one Back', at: 'back', text: 0, prog: 0, ic: [4, 2], look: 'line4',
+      say: ['Press **← Back** once.',
+        'Bir kez **← Back**\'e basın.'],
+      then: ['One Back undid the whole Step out. You are in PLUS3 again.',
+        'Tek Back, Step out\'un hepsini geri aldı. Yeniden PLUS3\'ün içindesiniz.'],
+    },
+    {
+      teaches: null, at: 'step', text: 0, prog: 0, ic: [2, 3], look: 'line5',
+      say: ['Press **Step** once.',
+        'Bir kez **Step**\'e basın.'],
+      then: ['The ADD has run and RET is next. You are still in PLUS3.',
+        'ADD çalıştı, sırada RET var. PLUS3\'ün içinden çıkmadınız.'],
+    },
+    {
+      teaches: 'Back out', kind: 'menu', at: 'backout', also: 'list', text: 0, prog: 0, ic: [3, 1], look: 'line2',
+      say: ['Now choose **Back out** in the same **▾** list.',
+        'Şimdi aynı **▾** listesinden **Back out**\'u seçin.'],
+      then: ['Back out undid both the ADD and the CALL. Back would have undone only the ADD.',
+        'Back out, ADD\'i de CALL\'u da geri aldı. Back yalnız ADD\'i geri alırdı.'],
+    },
+    {
+      teaches: 'Step over', kind: 'menu', did: 'Step over', at: 'over', also: 'list', text: 0, prog: 0, ic: [1, 4], look: 'line3',
+      say: ['This time do not go in: choose **Step over** in the **▾** list.',
+        'Bu kez içeri girmeyin: **▾** listesinden **Step over**\'ı seçin.'],
+      then: ['CALL, ADD and RET ran as one step. The blue bar went straight to the line after the CALL.',
+        'CALL, ADD ve RET tek adımda çalıştı. Mavi çubuk doğrudan CALL\'dan sonraki satıra geçti.'],
+    },
+    {
+      teaches: 'the whole CALL', sees: 'SP', at: 'current', text: 0, prog: 0, ic: [4, 4],
+      say: ['The last part of the box sums up all three: 3 instructions ran, and AX went from 0005 to 0008. Leave the SP line for now.',
+        'Kutunun alt kısmı üçünü birden özetler: 3 instruction çalıştı, AX 0005\'ten 0008\'e geçti. SP satırını şimdilik geçin.'],
+    },
+    {
+      teaches: 'loop', arrow: [3, 1], at: 'step', text: 0, prog: 0, ic: [4, 5], look: 'line1',
+      say: ['The next one is the JMP. Press **Step**.',
+        'Sırada JMP var. **Step**\'e basın.'],
+      then: ['You are at the start again. Lines that repeat like this are a **loop**, and the green line on the left marks them.',
+        'Yeniden baştasınız. Böyle yinelenen satırlara **loop** denir; soldaki yeşil çizgi onları gösterir.'],
+    },
+    {
+      teaches: 'Next iteration', kind: 'menu', did: 'Next iteration', at: 'iteration', also: 'list', text: 0, prog: 0, ic: [5, 10], look: 'current',
+      say: ['Choose **Next iteration** in the **▾** list. It runs the loop once around.',
+        '**▾** listesinden **Next iteration**\'ı seçin. Loop\'un bir turunu çalıştırır.'],
+      then: ['One turn ran as one step: 5 instructions, 3 on the lines of the loop and 2 in PLUS3.',
+        'Bir tur tek adımda çalıştı: 5 instruction, üçü loop\'un satırlarında, ikisi PLUS3\'te.'],
+    },
+    {
+      teaches: 'the end of a loop', at: 'more', text: 0, prog: 0, ic: [10, 10],
+      say: ['The last one in the list, **To the loop\'s end**, runs until the loop ends. This loop never ends, so leave it.',
+        'Listenin sonundaki **To the loop\'s end**, loop bitene kadar çalıştırır. Bu loop hiç bitmez, ona basmayın.'],
+    },
+    {
+      teaches: null, kind: 'last', at: 'more', text: 0, prog: 0, ic: null,
+      say: ['To see inside a CALL press Step. To pass it in one step choose Step over.',
+        'Bir CALL\'un içini görmek için Step\'e basın. Tek adımda geçmek için Step over\'ı seçin.'],
+    },
+  ],
 }];
 
 // The lesson to open when none is chosen: the first one not finished yet, and the
@@ -463,5 +562,7 @@ function lessonNow(lesson, at, done, s) {
   let [from, to] = step.ic;
   let fix = s.ic < Math.min(from, to) ? 'step' : s.ic > Math.max(from, to) ? 'back' : null;
   if (step.kind === 'fwd' && s.ic === from && !s.fwd) fix = 'step';   // nothing to do again: Step gives the same
-  return { at, done: s.ic === to, away: false, fix };
+  let reached = s.ic === to && (!step.did || s.did === step.did);
+  if (step.did && !reached && s.ic > from) fix = 'back';   // the same lines by Step: not what this step shows
+  return { at, done: reached, away: false, fix };
 }

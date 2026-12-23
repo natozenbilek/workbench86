@@ -8,7 +8,7 @@
 
 const LESSON_LANG_KEY = 'workbench86_howto_lang';   // the How to use page's own key: one choice for both
 let lesson286 = null;   // { lesson, at, done, away }
-let lessonTimer286 = 0, lessonDrawn286 = '', lessonSeen286 = '', lessonIc286 = null;
+let lessonTimer286 = 0, lessonDrawn286 = '', lessonSeen286 = '', lessonIc286 = null;   // [instructions run, line of the next one], at the last look
 
 function lessonLang() {
   try { return localStorage.getItem(LESSON_LANG_KEY) === 'tr' ? 'tr' : 'en'; } catch (_) { return lessonLang.kept || 'en'; }
@@ -64,6 +64,7 @@ function lessonState() {
     onFile: activeTabKey === l.key || new RegExp('^' + copy + '$').test(activeTabKey),
     text: lessonNumber(ed.value, l), prog: lessonLoaded(asmLines, l),
     ic, running: !!running, spd, fwd: !document.getElementById('stepFwdBtn').disabled,
+    did: (/^(.+): [\d,]+ instruction/.exec(document.getElementById('diffBox').textContent) || [])[1],
     error: !document.getElementById('errorBanner').hidden, assembled: /^Assembled /.test(document.getElementById('log').textContent),
     checks: liveCheck, marked: !!document.querySelector('.hl-err'), problems: lessonShown(document.querySelector('#probList .prob-row')),
   };
@@ -71,10 +72,18 @@ function lessonState() {
 
 // The places a ring can mark.
 const lessonShown = e => !!e && e.getClientRects().length > 0;
+// An item of the list beside Step, or the button that opens the list.
+const lessonItem = id => [id, 'stepMoreBtn'].map(i => document.getElementById(i)).find(lessonShown);
 const LESSON_PLACES = {
   step: () => document.getElementById('stepBtn'),
   back: () => document.getElementById('stepBackBtn'),
   fwd: () => document.getElementById('stepFwdBtn'),
+  more: () => document.getElementById('stepMoreBtn'),
+  list: () => document.getElementById('stepMenu'),
+  over: () => lessonItem('stepOverBtn'),
+  out: () => lessonItem('stepOutBtn'),
+  backout: () => lessonItem('backOutBtn'),
+  iteration: () => lessonItem('stepIterBtn'),
   run: () => document.getElementById('runBtn'),
   assemble: () => document.getElementById('asmBtn'),
   cpu: () => document.querySelector('#rgGP'),
@@ -88,6 +97,8 @@ const LESSON_PLACES = {
   line1: () => lns.querySelector('[data-line="1"]'),
   line2: () => lns.querySelector('[data-line="2"]'),
   line3: () => lns.querySelector('[data-line="3"]'),
+  line4: () => lns.querySelector('[data-line="4"]'),
+  line5: () => lns.querySelector('[data-line="5"]'),
   editor: () => document.querySelector('.ed-wrap'),
   debug: () => document.getElementById('rp'),
   banner: () => document.getElementById('errorBanner'),
@@ -107,8 +118,11 @@ function lessonPlace(name) {
 }
 // The lines of the lesson's program.
 const lessonLines = () => lesson286.lesson.program.trim().split('\n').map((_, i) => 'line' + (i + 1));
-// The numbers of the program as the editor shows them, one on each line.
-const lessonNumbers = () => [...document.querySelectorAll('#edHL .hl-n')];
+// The number the editor shows on a line, undefined where it has none.
+function lessonNumberAt(line) {
+  let row = lns.querySelector(`[data-line="${line}"]`), r = row && row.getBoundingClientRect();
+  return r && [...document.querySelectorAll('#edHL .hl-n')].find(n => { let b = n.getBoundingClientRect(), y = (b.top + b.bottom) / 2; return y > r.top && y < r.bottom; });
+}
 // Where it is on the screen: of AL the second number of AH:AL, of a line its text.
 function lessonBox(el) {
   if (el === lns) {
@@ -232,12 +246,13 @@ function lessonLook() {
   }
   let box = lessonRing(place.el, [L.at, told, now.fix, !!place.hidden].join());
   let also = step.also && !told && LESSON_PLACES[step.also]();
-  let lit = pic ? [] : lessonLit(box).concat(lessonShown(also) ? lessonBox(also) : []), turn = lessonArrow(step.arrow && !L.away && !locked && !fix);
+  let lit = pic ? [] : lessonLit(box).concat(lessonShown(also) ? lessonBox(also) : []), turn = lessonArrow(!L.away && !locked && !fix && step.arrow);
   lessonDim(pic || (box && step.kind !== 'last') ? lit : null);
   if (turn && box && place.el.closest('#lns')) box = { ...box, right: Math.max(box.right, turn) };   // the balloon stands clear of the arrow
   lessonBalloon(box, lit, !!place.el && (place.el.id === 'rp' || !!place.el.closest('#lns, .lp')));
-  if (s.onFile && !s.running && s.text === s.prog && lessonIc286 !== null && s.ic === lessonIc286 + 1) lessonFly(s.ic);
-  lessonIc286 = s.onFile ? s.ic : null;
+  if (s.onFile && !s.running && s.text === s.prog && lessonIc286 && s.ic === lessonIc286[0] + 1) lessonFly(lessonIc286[1]);
+  let next = asmLines.find(l => l.addr === IP);
+  lessonIc286 = s.onFile ? [s.ic, next && next.ln] : null;
 }
 
 // A drawing of the How to use page, fetched once. Its colours are the page's (var).
@@ -263,16 +278,17 @@ function lessonPicture(name, lang) {
     lessonLook();
   });
 }
-// The way of a program that starts over: from the end of its last line up to the first.
+// The way from the end of one line of the program to another, such as a JMP to the start.
 // Returns how far right it goes, 0 when it is not shown.
-function lessonArrow(on) {
-  let arrow = document.getElementById('lessonArrow'), ends = lessonLines().map(n => LESSON_PLACES[n]());
-  let boxes = on && ends.every(lessonShown) ? ends.map(lessonBox) : [];
-  arrow.toggleAttribute('hidden', !boxes.length || boxes.some((b, i) => lessonHides(ends[i], b)));
+function lessonArrow(ends) {
+  let arrow = document.getElementById('lessonArrow');
+  let [from, to] = (ends || []).map(n => LESSON_PLACES['line' + n]()), lines = lessonLines().map(n => LESSON_PLACES[n]()).filter(lessonShown);
+  let boxes = [from, to].every(lessonShown) ? [from, to].map(lessonBox) : [];
+  arrow.toggleAttribute('hidden', !boxes.length || lessonHides(from, boxes[0]) || lessonHides(to, boxes[1]));
   if (arrow.hasAttribute('hidden')) return 0;
-  let y = b => Math.round((b.top + b.bottom) / 2), a = boxes[0], z = boxes[boxes.length - 1];
-  let from = Math.max(a.right, z.right), right = Math.round(from) + 26;   // past the longest line, clear of a ring round them all
-  arrow.firstElementChild.setAttribute('d', `M${from + 6} ${y(z)}H${right - 6}Q${right} ${y(z)} ${right} ${y(z) - 6}V${y(a) + 6}Q${right} ${y(a)} ${right - 6} ${y(a)}H${from + 8}m7 -5l-7 5l7 5`);
+  let [y, end] = boxes.map(b => Math.round((b.top + b.bottom) / 2)), way = end > y ? 6 : -6;
+  let left = Math.max(...lines.map(l => lessonBox(l).right)), right = Math.round(left) + 26;   // past the longest line, clear of a ring round them all
+  arrow.firstElementChild.setAttribute('d', `M${left + 6} ${y}H${right - 6}Q${right} ${y} ${right} ${y + way}V${end - way}Q${right} ${end} ${right - 6} ${end}H${left + 8}m7 -5l-7 5l7 5`);
   return right + 4;
 }
 
@@ -350,7 +366,7 @@ function lessonBalloon(box, lit, beside) {
 }
 // A line ran: its number goes from the line to AL, for the eye to follow.
 function lessonFly(line) {
-  let from = lessonNumbers()[line - 1], al = LESSON_PLACES.al();
+  let from = lessonNumberAt(line), al = LESSON_PLACES.al();
   if (!from || !lessonShown(al) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let a = from.getBoundingClientRect(), b = lessonBox(al), chip = document.createElement('div');
   if (lessonHides(from, a) || lessonHides(al, b)) return;

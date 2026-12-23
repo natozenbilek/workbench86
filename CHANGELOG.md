@@ -24,14 +24,15 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
   adds two numbers and goes back, in the second changes a number and assembles
   it, and in the third a program that never ends shows Run, Pause, the speed
   and Reset. In the fourth the student makes a mistake on purpose, sees where
-  the page shows it, and puts it right, and the fifth reads what a Step did and
-  the place of the next instruction. A drawing shows the browser and the board,
-  another a text and its machine code, a third the place of each line, and an
-  arrow the way back of a `JMP`. A number flies from its line to AL when the
-  line runs, and the text is shown beside the copy in the processor. The
-  finished lessons are marked in the list of the lessons, and the welcome
-  screen opens the next. In English and Turkish, from the welcome screen, and
-  from Lessons in the ⋮ menu and the command palette.
+  the page shows it, and puts it right, the fifth reads what a Step did and the
+  place of the next instruction, and the sixth goes into a `CALL`, out of it
+  and over it with the list beside Step. A drawing shows the browser and the
+  board, another a text and its machine code, a third the place of each line,
+  and an arrow where a `JMP`, a `CALL` or a `RET` goes. A number flies from its
+  line to AL when the line runs, and the text is shown beside the copy in the
+  processor. The finished lessons are marked in the list of the lessons, and
+  the welcome screen opens the next. In English and Turkish, from the welcome
+  screen, and from Lessons in the ⋮ menu and the command palette.
 - In Safari, Run at 500 Hz ran about 250 instructions a second and at 100 Hz
   about 83, because Safari fires a page's timers less often. Both keep their
   speed now.
