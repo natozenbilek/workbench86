@@ -410,7 +410,7 @@ Two workbench86 tabs share the files:
 - A breakpoint set or cleared in one tab shows at once in the other, on the same file. For one file, the change made last wins. A file that moves aside with `-2` takes a copy of its breakpoints, and the file under the first name keeps them too.
 - The Watch list is each tab's own, and a reload brings back the list changed last.
 
-An older build (the dated copies of v4.1 and before) opens these files too. It shows a file in a folder under its whole path, `lab3/odev1.asm`, in its flat list. It can open, change, rename and delete the file. It does not show empty folders and leaves them as they are, and its zip writes `lab3_odev1.asm`. A tab of an older build, open next to this one, may change a file that this build moved. It then writes the old name again: the change is kept under that name, next to the moved file, with a note. Reload or close the older tab.
+An older build, such as the dated copy next to this page, opens these files too. It shows a file in a folder under its whole path, `lab3/odev1.asm`, in its flat list. It can open, change, rename and delete the file. It does not show empty folders and leaves them as they are, and its zip writes `lab3_odev1.asm`. A tab of an older build, open next to this one, may change a file that this build moved. It then writes the old name again: the change is kept under that name, next to the moved file, with a note. Reload or close the older tab.
 
 ### My files in a folder (Chrome and Edge)
 
@@ -511,7 +511,7 @@ workbench86 builds a full IDE around the same way of working, without changing i
 
 ## How to use page
 
-![The first slide of the How to use page. The page header has a link back to workbench86, the slide counter 1 / 57, links to the README and the hardware guide, a Present button, the TR and EN language switch and the theme button. The slide shows the title, the line 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board', the version number and a screenshot of the app.](screenshots/howto.png)
+![The first slide of the How to use page. The page header has a link back to workbench86, the slide counter 1 / 57, links to the README and the hardware guide, a Present button, the TR and EN language switch and the theme button. The slide shows the title, the line 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board', the date of the version and a screenshot of the app.](screenshots/howto.png)
 
 A step by step guide is at [howto/](https://natozenbilek.github.io/workbench86/howto/). It opens from How to use, the first item of the header's ⋮ menu. It has 57 slides, each in Turkish and English: working in the simulator, serial basics (RS-232, TX and RX, 9600 8N2), uploading to the board (PAT RESET, a fresh `PAT:`, `C` and `G` with the 0080 segment), board mode and the error codes.
 
@@ -996,7 +996,7 @@ There are sixteen suites:
    - Back out, also past the 500 steps Back keeps and the 1,000 open CALLs kept, from a `CALL` that a Step over went into, after a Run that began in another procedure, also one that returned before the Run went past those 1,000, and after a Run that went through a `CALL` that returned;
    - the regions: their marks, the words after them and the errors, Step at a region and in one after a breakpoint, one on its first line too, Back and Fwd in a region, a routine and an interrupt handler marked, an interrupt due at a region, the limit, and what `changes` lists against what the region changed, also with an interrupt taken in it, past the 1,000 open CALLs kept too, locals below SP, also with a prefix, but not data below an SP moved with `MOV` or after an `ADD SP` that wraps past FFFF, ES loaded and put back, and a `HALT` in the region or in a procedure it calls.
 
-They run 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 95 and 102 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
+They run 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 99 and 102 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
 
 Of the code under `app/`, the tests cover only these parts:
 
@@ -1042,6 +1042,6 @@ The full list is in [docs/KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## About this version
 
-This manual describes v6. A note above the editor says that v6 is new and links to the previous version, v4.1, at its dated copy next to this page. That copy opens the same files. The note's × closes the note in that browser until the next version.
+This manual describes the version of 23 December 2026. A note above the editor gives that date and links to an earlier version, that of 14 November 2026, at its copy next to this page. That copy opens the same files. The note's × closes the note in that browser until the next version.
 
 workbench86 is a single page application of plain JavaScript and CSS files, which the browser loads as they are. It runs from any static host, and most of it runs from `file://`. The page makes no request to another host: its two web fonts, Atkinson Hyperlegible Next and JetBrains Mono, are in `fonts/`, which the How to use page shares.

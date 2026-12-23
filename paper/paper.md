@@ -26,7 +26,7 @@ bibliography: paper.bib
 
 workbench86 is an open-source development environment for the DIGIAC 2000 microprocessor training system with its 80286 CPU card, the board used in the Microprocessors Lab of the Department of Computer Engineering at Hacettepe University. It runs in the browser. Students write 8086 real-mode assembly, assemble it, run it in a simulator whose debugger steps backwards as well as forwards, watch the trainer's I/O ports and peripherals react, and upload the assembled bytes to the physical board over WebSerial. The byte stream that the simulator executes is the byte stream that the upload sends, so the simulator is where a program is made correct before it goes to hardware.
 
-The tool is a single page application with no build step, no backend and no framework: about 10.5 thousand lines of JavaScript in 47 files, released under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). A headless test harness checks the engine against hand-computed 8086 results and flags, keeps a regression test for every fixed defect, and assembles and runs the whole example corpus.
+The tool is a single page application with no build step, no backend and no framework: about 18.5 thousand lines of JavaScript in 63 files, released under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). A headless test harness checks the engine against hand-computed 8086 results and flags, keeps a regression test for every fixed defect, and assembles and runs the whole example corpus.
 
 # Statement of need
 
@@ -44,9 +44,9 @@ Other instruction sets have educational simulators that make the machine visible
 
 # Use in teaching
 
-The first author built the first versions in spring 2026 while taking the course, testing them on the lab's boards, and released version 1 publicly in August 2026. In the fall 2026 semester the 89 students of the Microprocessors Lab use workbench86 in the weekly lab sessions, which the first author runs as a volunteer course assistant.
+The first author built the first versions in spring 2026 while taking the course, testing them on the lab's boards, and released the tool publicly in August 2026. In the fall 2026 semester the 89 students of the Microprocessors Lab use workbench86 in the weekly lab sessions, which the first author runs as a volunteer course assistant.
 
-Use in the lab shaped the tool. In the first lab week of October, students connected their own laptops to the boards and uploads stopped after the monitor's prompt: a segment prefix added during board testing in April had been lost when the code was split into modules, and version 2 restored it. In the second week many groups could not open the serial port at all; the cause was clone USB-to-serial adapters with the Prolific PL2303 chip, which the current Windows driver rejects. The page now recognises this adapter and explains which driver to install. Other reports led to the error codes and the lab guide, to locking the simulator panel while a board is connected because students took it for the board's state, and to keeping files across page reloads. Each release documents the classroom observation behind a change in its changelog.
+Use in the lab shaped the tool. In the first lab week of October, students connected their own laptops to the boards and uploads stopped after the monitor's prompt: a segment prefix added during board testing in April had been lost when the code was split into modules, and the release of 10 October restored it. In the second week many groups could not open the serial port at all; the cause was clone USB-to-serial adapters with the Prolific PL2303 chip, which the current Windows driver rejects. The page now recognises this adapter and explains which driver to install. Other reports led to the error codes and the lab guide, to locking the simulator panel while a board is connected because students took it for the board's state, and to keeping files across page reloads. Each release documents the classroom observation behind a change in its changelog.
 
 # Acknowledgements
 

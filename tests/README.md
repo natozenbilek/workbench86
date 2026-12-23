@@ -254,6 +254,13 @@ size it claims, the page gets its turn every 50 ms, and a note says why the
 rest was not read; `zipRead`, `zipData` and `zipAdd` run without their
 awaits, on entries and a clock the suite makes up.
 
+It also reads the files a release shows itself in. The day it went live
+(`WB_DATE`, `app/serial/core.js`) must stand in the changelog, the READMEs, the
+manuals, the How to use page and the note above the editor, no version number may
+be seen in them, and every `?v=` must be the number of the release. `index.html`
+must preload its scripts, in the order it runs them, above its Content Security
+Policy.
+
 `paths.test.js` checks the paths of My files' folders (`app/files/paths.js`,
 which `run.sh` loads with the core files because it uses no DOM). A file is
 keyed by its path: the folder, the name and the extension must come from the

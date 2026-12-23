@@ -23,24 +23,24 @@ let prolificWarned = false;   // W03 already shown on this page: it is said once
 let termShownConnected = false;   // the connection state the terminal last followed (setTerminalShown286)
 
 // A release changes the version everywhere at once: the ?v= of every <link> and
-// <script> tag of index.html and of the preload lines at its top (tests/html.test.js
-// checks that they match), the ?v= of howto/index.html with the version on its first
-// card and in its speaker notes, the version drawn in howto/img/d-version-check.*.svg,
-// WB_PREVIOUS below, the version the READMEs and the manuals say they describe (with
-// the previous version the manuals name), and the heading of the Unreleased entries
-// of CHANGELOG.md, with the day it goes live. A fix between two releases keeps the
-// version: only the files it changes get ?v=N.1, and CHANGELOG.md gives it a heading
-// of its own. tests/run.sh fails while a version heading has no
-// whole date.
-const WB_VERSION = 'v6';
-// The version before this one and its dated copy, next to this page: the note above the
+// <script> tag of index.html, of the preload lines at its top and of howto/index.html,
+// and WB_VERSION. That number is for the browser's cache and for the note below alone:
+// what a reader sees is the day the release goes live, WB_DATE, which is also on the
+// first card and in the speaker notes of howto/index.html, in
+// howto/img/d-version-check.*.svg, in the READMEs and the manuals, and in the heading
+// of CHANGELOG.md in place of Unreleased. tests/html.test.js checks that all of them
+// agree and that no number is shown. A fix between two releases keeps both: only the
+// files it changes get ?v=N.1, and CHANGELOG.md gives it a heading of its own.
+const WB_VERSION = 'v7';
+const WB_DATE = '2026-12-23';
+// An earlier version (date, the day it went live) and its copy next to this page: the note
 // editor links to it, so that work that goes wrong here can go on there, with the same
 // files (they are kept in the browser, for every build of this site). The dated copy is
 // named for the day of the deploy; tests/run.sh fails while it is not filled in.
 // When the next version goes live, this one is kept in a dated folder of its own,
 // next to the others: in that copy the path gets ../ in front (../2026-12-10/), so
 // that its link leads one folder up, and the note says the copy is kept as it was.
-const WB_PREVIOUS = { name: 'v4.1', path: '2026-12-10/' };
+const WB_PREVIOUS = { date: '2026-11-14', path: '2026-12-10/' };
 const SERIAL_BAUD = 9600;
 const SERIAL_STOP_BITS = 2;
 const SERIAL_OPEN_OPTS = { baudRate: SERIAL_BAUD, dataBits: 8, stopBits: SERIAL_STOP_BITS, parity: 'none' };
@@ -654,7 +654,7 @@ function termCaretBack([line, lineH, pad]) {
 
 // One line in front of the copied log, so a report from the lab says where it stopped.
 function serialReportHeader() {
-  return 'workbench86 ' + WB_VERSION + ' | ' + (navigator.userAgent || 'unknown browser')
+  return 'workbench86 ' + WB_DATE + ' | ' + (navigator.userAgent || 'unknown browser')
     + ' | last code: ' + (lastSerialCode || 'none')
     + (lastUploadInfo ? ' | last upload: ' + lastUploadInfo : '') + '\n\n';
 }
@@ -698,6 +698,10 @@ if (!('serial' in navigator)) {
 
 // New version note
 // Shown until it is closed in this browser for this version (workbench86_version_note).
+function versionDay(d) {   // 2026-12-23 as 23 December 2026
+  let [y, m, n] = d.split('-').map(Number);
+  return n + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + y;
+}
 function versionNoteShow() {
   let seen = null;
   try { seen = localStorage.getItem('workbench86_version_note'); } catch (_) {}
@@ -707,8 +711,8 @@ function versionNoteShow() {
   // it is opened at: a folder named for a day can hold any copy.
   let a = document.createElement('a'), dated = WB_PREVIOUS.path.indexOf('../') === 0;
   a.href = WB_PREVIOUS.path;
-  a.textContent = 'the previous version, ' + WB_PREVIOUS.name + ',';
-  msg.textContent = 'This is ' + WB_VERSION + (dated ? ', kept here as it was' : ', a new version') + '. If something goes wrong in it, ';
+  a.textContent = 'the version of ' + versionDay(WB_PREVIOUS.date);
+  msg.textContent = 'This is ' + (dated ? 'the version of ' + versionDay(WB_DATE) + ', kept here as it was' : 'a new version, of ' + versionDay(WB_DATE)) + '. If something goes wrong in it, ';
   msg.appendChild(a);
   msg.appendChild(document.createTextNode(' is still there, with your files.'));
   note.hidden = false;

@@ -410,7 +410,7 @@ Dosyaları tarayıcıdan çıkarmak için indirin: açık dosya için Download y
 - Bir sekmede konan ya da kaldırılan breakpoint, aynı dosyada öbür sekmede de hemen görünür. Bir dosya için en son yapılan değişiklik geçerlidir. `-2` eklenerek yeni bir ada geçen dosya breakpoint'lerin bir kopyasını alır, ilk addaki dosya da onları korur.
 - Watch listesi her sekmenin kendisinindir; sayfa yenilenince en son değişen liste geri gelir.
 
-Eski bir sürüm (v4.1 ve önceki tarihli kopyalar) de bu dosyaları açar. Klasördeki bir dosyayı düz listesinde tam yoluyla, `lab3/odev1.asm` olarak gösterir. Dosyayı açabilir, değiştirebilir, yeniden adlandırabilir ve silebilir. Boş klasörleri göstermez, onlara dokunmaz da; onun zip'i dosyayı `lab3_odev1.asm` olarak yazar. Bu sürümün yanında açık duran eski sürüm sekmesi, bu sürümün taşıdığı bir dosyayı değiştirebilir. O zaman eski adı yeniden yazar: değişiklik o adla, taşınan dosyanın yanında kalır, bir not da bunu söyler. Eski sekmeyi yenileyin ya da kapatın.
+Eski bir sürüm de (örneğin bu sayfanın yanındaki tarihli kopya) bu dosyaları açar. Klasördeki bir dosyayı düz listesinde tam yoluyla, `lab3/odev1.asm` olarak gösterir. Dosyayı açabilir, değiştirebilir, yeniden adlandırabilir ve silebilir. Boş klasörleri göstermez, onlara dokunmaz da; onun zip'i dosyayı `lab3_odev1.asm` olarak yazar. Bu sürümün yanında açık duran eski sürüm sekmesi, bu sürümün taşıdığı bir dosyayı değiştirebilir. O zaman eski adı yeniden yazar: değişiklik o adla, taşınan dosyanın yanında kalır, bir not da bunu söyler. Eski sekmeyi yenileyin ya da kapatın.
 
 ### My files bir klasörde (Chrome ve Edge)
 
@@ -511,7 +511,7 @@ workbench86 bu iş akışını değiştirmiyor, etrafına tam bir IDE kuruyor. N
 
 ## How to use sayfası
 
-![How to use sayfasının ilk slaytı. Sayfanın üst çubuğunda workbench86'ya dönüş bağlantısı, 1 / 57 slayt sayacı, README ve Hardware guide bağlantıları, Present düğmesi, TR ile EN arasında dil seçimi ve tema düğmesi var. Slaytta başlık, 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board' satırı, sürüm numarası ve uygulamanın bir ekran görüntüsü duruyor.](screenshots/howto.png)
+![How to use sayfasının ilk slaytı. Sayfanın üst çubuğunda workbench86'ya dönüş bağlantısı, 1 / 57 slayt sayacı, README ve Hardware guide bağlantıları, Present düğmesi, TR ile EN arasında dil seçimi ve tema düğmesi var. Slaytta başlık, 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board' satırı, sürümün tarihi ve uygulamanın bir ekran görüntüsü duruyor.](screenshots/howto.png)
 
 Adım adım bir anlatım [howto/](https://natozenbilek.github.io/workbench86/howto/) sayfasında. Uygulamada üst çubuktaki ⋮ menüsünün ilk maddesi olan How to use bu sayfayı açar. Sayfada hem Türkçesi hem İngilizcesi olan 57 slayt var: simülatörde çalışma, seri iletişimin temelleri (RS-232, TX ve RX, 9600 8N2), karta yükleme (PAT RESET, yeni bir `PAT:`, 0080 segmentiyle `C` ve `G`), kart modu ve hata kodları.
 
@@ -996,7 +996,7 @@ On altı suite var:
    - Back out: Back'in tuttuğu 500 adımın ve tutulan 1.000 açık CALL'un ötesinde de; bir Step over'ın girdiği bir `CALL`'dan ve başka bir yordamda başlamış bir Run'dan sonra da, o yordam Run o 1.000'i aşmadan dönmüş olsa bile; dönmüş bir `CALL`'dan geçen bir Run'dan sonra da;
    - bölgeler: işaretleri, ardlarından gelen kelimeler ve hataları, bir bölgede ve bir breakpoint'ten sonra içinde Step, ilk satırındaki bir breakpoint'te de, içinde Back ve Fwd, işaretli bir yordam ve interrupt handler'ı, bölgeye gelince bekleyen bir interrupt, sınır ve `changes`'in saydığıyla bölgenin değiştirdiği. Bu son karşılaştırma içinde alınan bir interrupt'la da, tutulan 1.000 açık CALL'un ötesinde de, önekli olanlar da dahil SP'nin altındaki yerel değişkenlerle de denetleniyor; `MOV` ile indirilen ya da FFFF'ten taşan bir `ADD SP`'den sonraki SP'nin altındaki veri karşılaştırılmıyor. Yüklenip geri konan ES ve bölgede ya da çağırdığı bir yordamda bir `HALT` de denetleniyor.
 
-Bu suite'ler sırasıyla 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 95 ve 102 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](../tests/README.md) dosyasında.
+Bu suite'ler sırasıyla 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 99 ve 102 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](../tests/README.md) dosyasında.
 
 `app/` altındaki koddan testler yalnız şu parçaları kapsıyor:
 
@@ -1042,6 +1042,6 @@ Tam liste [docs/KNOWN_ISSUES.md](KNOWN_ISSUES.md) dosyasında.
 
 ## Bu sürüm hakkında
 
-Bu kılavuz v6'yı anlatıyor. Editörün üstündeki bir not v6'nın yeni olduğunu söyler ve önceki sürüme, v4.1'in bu sayfanın yanındaki tarihli kopyasına bağlantı verir. O kopya aynı dosyaları açar. Notun × düğmesi notu o tarayıcıda bir sonraki sürüme kadar kapatır.
+Bu kılavuz 23 Aralık 2026 sürümünü anlatıyor. Editörün üstündeki bir not bu tarihi söyler ve daha eski bir sürüme, 14 Kasım 2026 sürümünün bu sayfanın yanındaki kopyasına bağlantı verir. O kopya aynı dosyaları açar. Notun × düğmesi notu o tarayıcıda bir sonraki sürüme kadar kapatır.
 
 workbench86 tek sayfalık bir uygulama: tarayıcının olduğu gibi yüklediği düz JavaScript ve CSS dosyaları. Herhangi bir statik sunucudan çalışır; büyük kısmı `file://` üzerinden de çalışır. Sayfa başka bir sunucuya istek göndermez: iki web fontu, Atkinson Hyperlegible Next ve JetBrains Mono, `fonts/` klasöründe; How to use sayfası da aynı klasörü kullanıyor.

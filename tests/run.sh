@@ -7,8 +7,8 @@
 # The engine files are concatenated with tests/stubs.js and executed outside a
 # browser. node is used when it is available, otherwise osascript falls back to
 # JavaScriptCore, which is present on any macOS install. Exits non zero if a
-# suite reports a failure, or while a version heading of CHANGELOG.md has no
-# whole date, such as YYYY-MM-DD or 2026-12-DD (WB_VERSION, app/serial/core.js).
+# suite reports a failure, or while a heading of CHANGELOG.md is not the whole
+# date of a release (WB_DATE, app/serial/core.js).
 
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -53,12 +53,11 @@ for suite in "$@"; do
   esac
 done
 
-# A version is deployed with the day it goes live in its heading: every
-# "## vN" heading ends in a whole date, as "## v4.1 (2026-12-10)", and no
-# heading holds a date still to fill in, such as (YYYY-MM-DD) or (2026-12-dd).
-if grep -n '^#' CHANGELOG.md | grep -E '^[0-9]+:## v|[(-](YYYY|yyyy|MM|mm|DD|dd)[)-]' |
-   grep -vE '^[0-9]+:## v[0-9][0-9.]* \([0-9]{4}-[0-9]{2}-[0-9]{2}\)$'; then
-  echo 'CHANGELOG.md: give these headings the day the version goes live, as (2026-12-10).'
+# A release is named for the day it goes live: every "## " heading is that day,
+# as "## 2026-12-10", with words after a comma where a day has two. Unreleased
+# stands for the next one, and "Before" for the builds of before the first.
+if grep -n '^## ' CHANGELOG.md | grep -vE '^[0-9]+:## (Unreleased|Before )?([0-9]{4}-[0-9]{2}-[0-9]{2}(, .+)?)?$'; then
+  echo 'CHANGELOG.md: give these headings the day the release goes live, as ## 2026-12-10.'
   STATUS=1
 fi
 # The note above the editor links to the dated copy of the version before this one.

@@ -409,7 +409,7 @@ check('the next Assemble takes the note away, and the second live region says no
 // beside the error banner's (nor beside the new version note's), the second
 // live region is polite, and the page
 // around the editor is not a main landmark around the editor's own
-// (app/ui/keyboard-nav.js), as it was in v4.
+// (app/ui/keyboard-nav.js), as it was in the 2026-11-14 release.
 var HTML = readFile(TEST_ROOT + '/index.html'), names = HTML.match(/class="error-banner-close"[^>]*aria-label="[^"]*"/g).map(function (b) { return /aria-label="([^"]*)"/.exec(b)[1]; });
 check('index.html: three close buttons with three names, the second live region, no main landmark around the editor\'s',
   [names, /<div class="sr-only" id="importSay" aria-live="polite"><\/div>/.test(HTML), (HTML.match(/role="main"/g) || []).length, /onclick="importNoteClose\(\)" aria-label="Dismiss the import note"/.test(HTML)],

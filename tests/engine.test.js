@@ -230,7 +230,7 @@ document.activeElement = null;
 check('a key in a text box or the speed list, or with a menu open, is not queued', keyQueue, [0x72]);
 keyQueue = [];
 
-// Shift counts, three-operand IMUL and BYTE PTR (v5)
+// Shift counts, three-operand IMUL and BYTE PTR
 
 // SHL AL,4 assembled as SHL AL,1 (D0 E0): every count other than CL became 1.
 // A count other than 1 is now the 80186 form C0/C1, which the board's 80286 runs.
@@ -321,7 +321,7 @@ assemble('MOV AX,0FFFFH\nPUSH AX\nPUSH CS\nMOV AX,OFFSET BACK\nPUSH AX\nIRET\nBA
 check('IRET FFFFH gives 0FD7H and returns', [FLAGS, IP, SP], [0x0FD7, labels.BACK + 1, 0xFFF0]);   // past the HLT at BACK
 
 // The expression reader (core/assembler/expr.js) reads numbers, the names a
-// program defines and the assembler's operators, and runs nothing. v4 ran an
+// program defines and the assembler's operators, and runs nothing. The 2026-11-14 release ran an
 // expression as JavaScript, so a shared .asm file could call a function of the
 // page on Assemble, read the page into its bytes, or keep the tab busy with
 // BigInt arithmetic. PWN stands in for a page function, PAGE_STATE and
@@ -351,12 +351,12 @@ check('a BigInt is an error', ['10n', '10n*3n', '(1n<<500000000n)*(1n<<500000000
 check('numbers keep their values',
   ['0x1F', '1e3', '0FFH', '1Fh', '1010B', "'a' ^ 20H", 'X*2+1', '(X+1)/2', '$+2'].map(exprResult),
   [31, 1000, 255, 31, 10, 0x41, 11, 3, 0x102]);
-// In v4, X EQU ++Math set Math to NaN, and every later expression lost its
+// In the 2026-11-14 release, X EQU ++Math set Math to NaN, and every later expression lost its
 // value until the page was reloaded.
 var mathBefore = Math;
 assemble('X EQU ++Math\nHLT');
 check('X EQU ++Math leaves Math and later lines alone', [Math === mathBefore, exprResult('$+1')], [true, 0x101]);
-// A chain that starts from a quote or a bracket needs no name: in v4,
+// A chain that starts from a quote or a bracket needs no name: in the 2026-11-14 release,
 // ''['constructor']['constructor'] was Function. These lines must be errors,
 // call nothing and add no property to Object or Array.
 function protoKeys() {

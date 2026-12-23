@@ -12,7 +12,7 @@ please open an issue with a minimal reproduction.
 
 ## Not yet seen on a board
 
-The upload path changed in v2. It was checked with scripts that run it against a
+The upload path changed in October 2026. It was checked with scripts that run it against a
 model of the PAT monitor (they are not part of the repository), not on a real
 board. The upload last seen working on a board, in April
 2026, sent only `C 0080:0100` and `G 0080:0100`. Still to be
@@ -37,7 +37,7 @@ confirmed with a board:
   simulator plays the same fixed tone for every key.
 - `Warning W03` with a real Prolific converter on Windows. It was checked only with
   stubbed serial ports.
-- The 80186 forms the assembler produces since v5: shifts and rotates by a number
+- The 80186 forms the assembler produces since December 2026: shifts and rotates by a number
   (`C0`, `C1`) and `IMUL` with a constant (`69`, `6B`). The 80286 has them, and the
   simulator follows Intel's description, including the 5-bit shift count; the
   bytes were checked against NASM, not yet run on a board.
@@ -143,7 +143,7 @@ confirmed with a board:
   move in one change (two lines pasted in the other order) keeps it. Knowing
   which line was meant would need the caret's place in every change.
 - Without storage (site data blocked, some private windows), or after storage
-  fails, the page works as v2 did and a reload loses everything; a line above
+  fails, the page works without them and a reload loses everything; a line above
   the editor says so once. A tab that could not restore every saved file does
   not save until it is reloaded. Storage that has not answered after 3 seconds
   holds the page up that long; the saved files then come back when it answers.
@@ -194,7 +194,7 @@ confirmed with a board:
   Explorer's right-click menu, and a path typed in the New or Rename box makes
   one too. The right-click menu opens from the keyboard as well (the
   ContextMenu key or Shift+F10).
-- An older build (the dated copies of v4.1 and before) shows a file of a folder
+- An older build (such as the dated copy next to the page) shows a file of a folder
   by its whole path, `lab3/odev1.asm`, in a flat list, does not show empty
   folders and zips the file as `lab3_odev1.asm`. With a bound folder it reads
   only the top level and drops the other files from its list, not from the
@@ -435,7 +435,7 @@ monitor's own code) is in the manual's
   assembler error (`INCLUDE takes PATCALLS.INC only: its names are built in`),
   and so is one with a label before it (`INCLUDE goes on a line of its own, with
   no label`). `INCLUDE:`, `INCLUDE EQU 5` and `INCLUDE DB 5` define a name
-  `INCLUDE`, as in v4. Cmd+click or Ctrl+click on `INCLUDE PATCALLS.INC` opens
+  `INCLUDE`. Cmd+click or Ctrl+click on `INCLUDE PATCALLS.INC` opens
   PATCALLS.INC (built-in), workbench86's own list of those constants, not the
   course's file; on another `INCLUDE` it says that only PATCALLS.INC can be
   included.

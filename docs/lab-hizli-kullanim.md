@@ -328,7 +328,7 @@ Sayfa algılayabildiği her hatada kısa bir kod yazar: terminalde `[Error U01] 
 alttaki durum çubuğunda `Error U01: ...`. Uyarılar `Warning W01` diye geçer. Harf olduğu
 için kartın kendi `ERROR 30` satırıyla karışmaz. Bir sorun olduğunda GitHub'da bir issue
 açın (https://github.com/natozenbilek/workbench86/issues): hata kodunu yazın, terminaldeki
-**Copy** ile aldığınız kaydı da ekleyin. Copy kaydın başına sürümü, tarayıcıyı, son kodu ve
+**Copy** ile aldığınız kaydı da ekleyin. Copy kaydın başına sürümün tarihini, tarayıcıyı, son kodu ve
 son yüklemeyi de ekler. Terminal kapalıysa bir kod gelince kendiliğinden açılır. U05 ve A02
 açmaz: U05, Disconnect'e sizin basmanızdan sonra gelir; A02 terminal yerine Problems
 sekmesini açar. Durum çubuğunun solundaki terminal düğmesi de terminali açıp kapatır.

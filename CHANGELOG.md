@@ -1,21 +1,67 @@
 # Changelog
 
 All notable changes to workbench86 are documented in this file.
-The format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
-the project adheres to incremental versioning (v1, v2, ... vN) rather than
-semantic versioning, because each version corresponds to a single deployed
-build of the static asset.
+The format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+A release is named for the day it went live and has no number, because each one
+is a single deployed build of the static asset.
 
-The version follows the public commits: v1 is the first commit ("workbench86: the
-bench for the DIGIAC 2000 lab trainer, in a browser", 2026-08-14), v2, v3 and v4 are
-the next three public commits (2026-10-10, 2026-10-17 and 2026-11-14), v5 and v6
-those of 2026-12-10 and 2026-12-17. The version is in the `?v=N` query strings of
-`index.html`, in the first line of the terminal's Copy log and on the first slide of
-the How to use page. Until 14 November 2026 v2, v3 and v4 were numbered v17, v18 and
-v19, because the count included the builds made before the code went public. Those
-earlier builds are called build 1 to build 16 below and are not in the public history.
+The day is in the note above the editor, in the first line of the terminal's Copy
+log and on the first slide of the How to use page. The `?v=N` query strings of
+`index.html` only tell the browser to fetch the files again. The releases are the
+public commits of the same days, but for the first, committed on 2026-08-14.
+2026-12-10 has two entries: the security fix of the 2026-11-14 release, which is
+the copy kept in the folder `2026-12-10/`, and the release of that day. The builds before 2026-08-13 are not in the public history. Until
+2026-12-23 the releases had numbers too, which the older entries used.
 
-## v6 (2026-12-17)
+## 2026-12-23
+
+### Assembler
+- `JMP` and `CALL` go through a register or memory: `JMP BX`, `CALL [BX]`,
+  `CALL TABLE[BX]`, with a segment override too. The processor model ran these
+  instructions already; the assembler refused them with "Unknown label". A bare
+  label is still the place itself: `JMP TABLE` goes to `TABLE`, `JMP [TABLE]` to
+  the address the word there holds.
+- `TEST` takes a register with memory, either one first (`TEST AL,[BX]`), and
+  `XCHG` a register with memory (`XCHG AL,[BX]`).
+- `JMP SHORT L` is the two-byte jump, and an error where `L` is out of its reach.
+  `XLATB`, `JPE` and `JPO` are taken as `XLAT`, `JP` and `JNP`.
+- `LOCK` goes before an instruction (`LOCK INC BYTE PTR [200H]`,
+  `LOCK XCHG AL,[SEM]`), and the simulator runs it as the instruction without it.
+  Before, `LOCK` was read as a label and left out, without a word. Before a jump or
+  a call it is an error.
+- A segment override before an instruction (`ES: MOV AL,[BX]`) is an error that
+  shows how to write it, `MOV AL,ES:[BX]`. Before, `ES` was read as a label and the
+  instruction used DS. For `LODSB`, `XLAT` and the others with no operand to put it
+  in, the error gives the `DB` line to write above. So `CS`, `DS`, `ES` and `SS` can
+  no longer be the name of a label, a `DB` or an `EQU`.
+- A label without a colon goes before every instruction: `L1 ADC AX,BX` said
+  "Unknown instruction: L1", and so did the lines with `SBB`, `LAHF`, `XLAT`, `JNA`
+  and fifteen more.
+- Every other line that assembled before gives the same bytes: 453,024 generated
+  lines were compared with the 2026-12-17 release, and the only differences are
+  those of `LOCK` and of the segment registers above. The new forms were compared
+  with NASM.
+
+### Stepping
+- Back and Fwd bring back the keys waiting for `GETIN`, so a program stepped again
+  reads the same ones; a key pressed while the program is paused stays in the queue.
+  They also bring back the I/O log whole, where it came back with its last 50 lines
+  of 200.
+- Back and Fwd sound the `TONE` of the step they come to, at its own pitch, where it
+  was the piezo's 1 kHz.
+
+### Look and layout
+- The versions have no number any more. The note above the editor, the Copy log and
+  the How to use page give the day the version went live.
+- `SHORT` is coloured, completed words and tooltips cover the new forms, and so do
+  the guide and both manuals.
+- Two figures of the How to use page that no slide used are gone.
+
+### Paper
+- `paper/paper.md`: emu8086 steps back too, which the paper had denied, and Saturn is
+  cited beside it.
+
+## 2026-12-17
 
 ### Stepping
 The ideas in this section are Cyrus Omar's (University of Michigan, the
@@ -123,9 +169,9 @@ programs in workbench86. Thank you.
   `>`, `[`, `<`, a quote, an arrow (`->`, `=>`, `→`, `⇒`), a dash or minus
   sign, or the full-width form of any mark, and one in full-width digits.
   Letters alone after `start` are a word, so `; start add` is a comment again,
-  where it started the program at 0ADD; four hex letters are a start, as
-  Export writes one (`; start FADE`). A count with a colon after it, as a
-  label has, is a comment (`; start 1: outer loop`, which v5 refused).
+  where it started the program at 0ADD; four hex letters are a start, as Export
+  writes one (`; start FADE`). A count with a colon after it, as a label has,
+  is a comment (`; start 1: outer loop`, which the 2026-12-10 release refused).
 - The message for a start line of another form names `// start` too, and says
   that a comment should not begin with `start` and a number
   (`; start 8086 code` is refused, since it reads as a start line).
@@ -226,18 +272,18 @@ programs in workbench86. Thank you.
   release, the note above the editor there says that the version is kept as
   it was, and its link goes one folder up, to the copy of the version before
   it, not into a folder inside its own (`WB_PREVIOUS`, `app/serial/core.js`).
-- v5 was slow to load. Its Content Security Policy is a `<meta>` in
-  `index.html`, and once a page has one, Chrome no longer fetches the page's
-  scripts ahead: the 59 scripts came one after another, a round trip each. On
-  a connection where a request takes 300 ms, the page was ready after about 18
-  seconds; v4.1, which has no policy, after 1.5. `index.html` now names the
-  same scripts in `<link rel="preload">` lines above the policy, so they are
-  fetched at once. The policy is the same. A new check in
-  `tests/html.test.js` (now 95 checks) fails when the preload lines and the
-  `<script>` tags do not name the same files in the same order, or when a
-  preload line comes after the policy.
+- The 2026-12-10 release was slow to load. Its Content Security Policy is a
+  `<meta>` in `index.html`, and once a page has one, Chrome no longer fetches
+  the page's scripts ahead: the 59 scripts came one after another, a round trip
+  each. On a connection where a request takes 300 ms, the page was ready after
+  about 18 seconds; the 2026-12-10 security fix, which has no policy, after
+  1.5. `index.html` now names the same scripts in `<link rel="preload">` lines
+  above the policy, so they are fetched at once. The policy is the same. A new
+  check in `tests/html.test.js` (now 95 checks) fails when the preload lines
+  and the `<script>` tags do not name the same files in the same order, or when
+  a preload line comes after the policy.
 
-## v5 (2026-12-10)
+## 2026-12-10
 
 ### License
 - workbench86 moves from the MIT License to the GNU Affero General Public
@@ -254,18 +300,19 @@ A security review of this version found the problems below. Each was tried
 with the review's own example before and after the fix. `SECURITY.md` says how
 to report a problem privately.
 
-- Opening a .c, .cpp, .py, .java or .go file could run a script in the page, and
-  again after every reload, because the highlighters wrote the text between the
-  coloured words into the page as HTML. v4 had it too, until v4.1. The C, asm
-  and other highlighters now write all of a line as text, and the escape covers
-  `"` and `'` too. A file with six such tricks raised six alerts before and none
-  now; on more than 115,000 lines the highlighted text is the source, character
-  for character.
+- Opening a .c, .cpp, .py, .java or .go file could run a script in the page,
+  and again after every reload, because the highlighters wrote the text between
+  the coloured words into the page as HTML. The 2026-11-14 release had it too,
+  until the 2026-12-10 security fix. The C, asm and other highlighters now
+  write all of a line as text, and the escape covers `"` and `'` too. A file
+  with six such tricks raised six alerts before and none now; on more than
+  115,000 lines the highlighted text is the source, character for character.
 - In an .asm file `<!--` and `-->` could hide lines from the editor while they
-  were still assembled and uploaded. v4 had it too, until v4.1. Every line now
-  shows.
+  were still assembled and uploaded. The 2026-11-14 release had it too, until
+  the 2026-12-10 security fix. Every line now shows.
 - A `<` or `&` in memory was written into the Memory card's ASCII column as
-  HTML. v4 had it too, until v4.1. It is text now.
+  HTML. The 2026-11-14 release had it too, until the 2026-12-10 security fix.
+  It is text now.
 - Two Markdown documents of a few lines could lock the page: a table with a
   wide header and many short rows (4.8 s, now 22 ms: the tables of a document
   add at most 10,000 empty cells to short rows), and a list whose lines hold
@@ -285,12 +332,13 @@ to report a problem privately.
   lines take as long as without the two spaces, 0.2 to 0.3 s, with the same
   HTML.
 - A zip whose entries all point at one damaged file kept the page busy for
-  seconds (4,000 entries) to minutes (65,535). v4 had it too, until v4.1. No
-  local header is read twice (a second entry that points at the same one is
-  listed as unreadable), at most 1,000 entries and 300 MB (packed or unpacked,
-  whichever is more) are checked, and the page gets its turn every 50 ms: 6 ms
-  and 31 ms. An entry whose size does not fit in the zip is listed as unreadable
-  and does not count. When the rest of a zip is not read, a note says so:
+  seconds (4,000 entries) to minutes (65,535). The 2026-11-14 release had it
+  too, until the 2026-12-10 security fix. No local header is read twice (a
+  second entry that points at the same one is listed as unreadable), at most
+  1,000 entries and 300 MB (packed or unpacked, whichever is more) are checked,
+  and the page gets its turn every 50 ms: 6 ms and 31 ms. An entry whose size
+  does not fit in the zip is listed as unreadable and does not count. When the
+  rest of a zip is not read, a note says so:
   `at most 1000 of its files and 300 MB are read`. A normal zip loads with the
   same messages as before.
 - A zip whose entry names hold a long run of dots or spaces froze the page:
@@ -300,28 +348,27 @@ to report a problem privately.
   20 ms.
 - A file of yours named as an example (`Fibonacci` or `PA01: Subtract byte`,
   which Open kept as they were) or as a sample (`fibonacci.asm`, a sample's
-  download opened again) was taken for it, as in the live v4: clicking it, or
-  a reload with its tab open, showed the example's text, and one key typed
-  then wrote that text over yours. Under its name your file now comes first;
-  the example's row says so instead of opening, and its menu, its buttons and
-  F2 do not act on your file. Open gives such a file `-2`, as a copy of the
-  example gets. A tab opened under the name of one of your files while they
-  were still loading (a slow start) is that file's once they are back: it
-  shows your text, and Download and Duplicate from your row give it; it kept
-  the example's text under your name, and edits made in it before go to a
-  copy. The keyboard focus on the example's row stays there when the tree is
+  download opened again) was taken for it, as in the 2026-11-14 release, live
+  then: clicking it, or a reload with its tab open, showed the example's text,
+  and one key typed then wrote that text over yours. Under its name your file
+  now comes first; the example's row says so instead of opening, and its menu,
+  its buttons and F2 do not act on your file. Open gives such a file `-2`, as a
+  copy of the example gets. A tab opened under the name of one of your files
+  while they were still loading (a slow start) is that file's once they are
+  back: it shows your text, and Download and Duplicate from your row give it;
+  it kept the example's text under your name, and edits made in it before go to
+  a copy. The keyboard focus on the example's row stays there when the tree is
   drawn again; it went to your row of that name, where Delete deleted your
-  file. The example row's refusal goes at the next click or key; it stayed
-  red. Opened again with the same text, such a file is its `-2` again; it made
-  `-3`.
+  file. The example row's refusal goes at the next click or key; it stayed red.
+  Opened again with the same text, such a file is its `-2` again; it made `-3`.
 - File names from Open and from a zip, and the zip's own name in its messages,
   lose the marks that turn text around (U+202A–U+202E, U+2066–U+2069, U+200E,
   U+200F, U+061C): `odev4`, U+202E and `msa.c` showed as `odev4c.asm`. The
   files of a bound folder keep the names they have on the disk.
 - Open refuses a file over 1 MB, as a zip and a bound folder already did.
-- The assembler has three new errors: `More than 4000 characters on one line` (a
-  comment after `;` is not counted; v4.1 has this one too),
-  `This DB line makes more than 64 KB of data` (or DW), and
+- The assembler has three new errors: `More than 4000 characters on one line`
+  (a comment after `;` is not counted; the 2026-12-10 security fix has this one
+  too), `This DB line makes more than 64 KB of data` (or DW), and
   `The DB and DW lines make more than 64 KB of data in all`. `DUP` is found
   without the pattern that took seconds on a long run of spaces, and a memory
   operand is read without the one that took 4 s on 255 long lines of a file
@@ -359,11 +406,12 @@ to report a problem privately.
 - The fonts are in `fonts/` (SIL Open Font License 1.1, see `fonts/FONTS.md`)
   instead of coming from Google Fonts, so opening the page sends no request to
   another host.
-- Not in this build yet, though v4.1 has it (its last point, below): a file
-  saved under the name of an example or a sample before, or by a tab of v4,
-  keeps that name when the page loads, so that opening that example or sample
-  and typing a key puts its text in place of the file's own. A file opened with
-  Open gets a name of its own, as in v4.1.
+- Not in this build yet, though the 2026-12-10 security fix has it (its last
+  point, below): a file saved under the name of an example or a sample before,
+  or by a tab of the 2026-11-14 release, keeps that name when the page loads,
+  so that opening that example or sample and typing a key puts its text in
+  place of the file's own. A file opened with Open gets a name of its own, as
+  in the 2026-12-10 security fix.
 
 ### Grader
 - `node grader/grade.js <test.json> <submissions>` grades students' `.asm`
@@ -454,9 +502,10 @@ to report a problem privately.
 The assembler no longer turns a line it cannot read into wrong bytes. Each line
 below now assembles to what it says, or it is an error that says what to write.
 A program that assembled before gives the same bytes unless those bytes did not
-do what the line says: 41,146 generated lines were assembled with the v4 code and
-with this code, and every difference was sorted by its cause into the cases
-below. The 52 example programs give the same bytes as before.
+do what the line says: 41,146 generated lines were assembled with the code of
+the 2026-11-14 release and with this code, and every difference was sorted by
+its cause into the cases below. The 52 example programs give the same bytes as
+before.
 
 - Shifts and rotates by a number: `SHL AL,4` assembled as `SHL AL,1` (`D0 E0`),
   and so did the transpiler's `x = x << 4`. A count other than 1 now assembles to
@@ -533,13 +582,13 @@ below. The 52 example programs give the same bytes as before.
   instruction: INCLUDE"; each is now "INCLUDE takes PATCALLS.INC only: its
   names are built in", and Cmd+click on it says "Only PATCALLS.INC can be
   included" instead of opening PATCALLS.INC (built-in). No program found on
-  this computer has such a line. A name `INCLUDE` is still a name, as in v4:
-  `INCLUDE: NOP`, `INCLUDE EQU 5`, `INCLUDE DB 5` and `INCLUDE DW 5` assemble,
-  and Cmd+click on such a line goes to the name. `START: INCLUDE PATCALLS.INC`
-  says "INCLUDE goes on a line of its own, with no label" (it was "Unknown
-  instruction: INCLUDE"). Each of the 358 distinct `.asm` texts found on this
-  computer that v4 assembles gives the same bytes now; 188 of them have an
-  `INCLUDE` line.
+  this computer has such a line. A name `INCLUDE` is still a name, as in the
+  2026-11-14 release: `INCLUDE: NOP`, `INCLUDE EQU 5`, `INCLUDE DB 5` and
+  `INCLUDE DW 5` assemble, and Cmd+click on such a line goes to the name.
+  `START: INCLUDE PATCALLS.INC` says "INCLUDE goes on a line of its own, with
+  no label" (it was "Unknown instruction: INCLUDE"). Each of the 358 distinct
+  `.asm` texts found on this computer that the 2026-11-14 release assembles
+  gives the same bytes now; 188 of them have an `INCLUDE` line.
 - After Assemble the status bar says `Assembled 1 instruction.` for one (it
   said "1 instructions").
 - Kept on purpose, as the README says: a label may still be defined twice (a
@@ -548,65 +597,67 @@ below. The 52 example programs give the same bytes as before.
 - The expression reader is `core/assembler/expr.js` and the operand reader
   `core/assembler/operands.js`; `index.html` loads both.
 - A line whose bytes would go past FFFF, the end of segment 0080, is an error,
-  the first such line only (`ORG 0FFFEH` then `MOV AX,1234H`). In v4 those
-  bytes went to 1080:0000 and on, which the program never reaches, as IP wraps
-  within its segment, and Export showed them as a row 0000. No example program
-  comes near FFFF. An `ORG` past FFFF is an error too (`ORG 10000H` put the
-  program at 0000 in v4); `ORG -1` is still FFFFH, as values wrap. None of the
-  373 programs found on this computer has either.
+  the first such line only (`ORG 0FFFEH` then `MOV AX,1234H`). In the
+  2026-11-14 release those bytes went to 1080:0000 and on, which the program
+  never reaches, as IP wraps within its segment, and Export showed them as a
+  row 0000. No example program comes near FFFF. An `ORG` past FFFF is an error
+  too (`ORG 10000H` put the program at 0000 in the 2026-11-14 release);
+  `ORG -1` is still FFFFH, as values wrap. None of the 373 programs found on
+  this computer has either.
 
 ### Transpiler
 - A value that does not fit in a variable, which is one byte, is left out and
   counted: a number outside -128 to 255, a hex number above `0xFF` and a
   character above U+00FF, with a cast too. So is an octal number such as `010`,
   which C, Java and Go read as 8, and `x = x << n` with n above 31 (the 80286
-  takes a shift count modulo 32). In v4 `x = 300` went to the assembler, which
-  kept `2CH` without a word, `010` became `0AH`, and `x << 300` became
-  `SHL BL,300`, which does not assemble.
+  takes a shift count modulo 32). In the 2026-11-14 release `x = 300` went to
+  the assembler, which kept `2CH` without a word, `010` became `0AH`, and
+  `x << 300` became `SHL BL,300`, which does not assemble.
 - A hex number such as `0x01` appears in the generated assembly as `01H`, where
   it was `001H`. The bytes are the same.
 - Translate to ASM translates a line only when the assembly does what the line
   does. The rest become `;` comments, and the status bar counts them:
-  `Translated → x.asm & assembled. 2 lines were not translated (lines 4 and 5):
-  they are ; comments in x.asm.` In v4 it said `Translated → x.asm & assembled`
-  alone. It also wrote `a = a * 3` as `MOV BL,a * 3`, which the assembler read
-  with `a` as 0AH, ran the body of an `if` or of a loop with a condition once,
-  with no condition, and turned `for (int i = 0; i < 3; i++)` into `MOV DL,0; i
-  < 3; i++)`. Now a value is a number, a character or a variable; an `if`, an
-  `else`, a `switch` and a loop with a condition are left out with each line of
-  their body (in braces, without braces, or by Python's indent); `outport` takes
-  `PORT1` and `PORT2`, where any other name went to `UPORT2`, and `port_init`
-  takes them with `OUTPUT`; a seventh variable, which shared BL with the first,
-  is left out with the lines that use it. A rotate of a name that is no
-  variable, which left no trace, is such a comment too. The sample `counter.cpp`
-  now gets the loop its `for (uint8_t i = 0; ; i++)` asks for (it was `MOV BL,0;
-  ; i++)` and no loop). Of the 1,941 distinct C, C++, Python, Java and Go texts
-  with a `main` (as it is read now, below) found on this computer, 579 of them
-  in virtual environments, each now gives a program that assembles; v4's
-  translation of 702 did. In each, every line of `main` that has code is
-  translated or counted. 462 give the same text as in v4. The others differ in
-  lines now left out and counted, or no longer read (outside `main`, in a
-  comment), and some also in where a loop ends and in the register a variable
-  gets after one left out.
+  `Translated → x.asm & assembled. 2 lines were not translated (lines 4 and 5): they are ; comments in x.asm.`
+  In the 2026-11-14 release it said `Translated → x.asm & assembled` alone. It
+  also wrote `a = a * 3` as `MOV BL,a * 3`, which the assembler read with `a`
+  as 0AH, ran the body of an `if` or of a loop with a condition once, with no
+  condition, and turned `for (int i = 0; i < 3; i++)` into
+  `MOV DL,0; i < 3; i++)`. Now a value is a number, a character or a variable;
+  an `if`, an `else`, a `switch` and a loop with a condition are left out with
+  each line of their body (in braces, without braces, or by Python's indent);
+  `outport` takes `PORT1` and `PORT2`, where any other name went to `UPORT2`,
+  and `port_init` takes them with `OUTPUT`; a seventh variable, which shared BL
+  with the first, is left out with the lines that use it. A rotate of a name
+  that is no variable, which left no trace, is such a comment too. The sample
+  `counter.cpp` now gets the loop its `for (uint8_t i = 0; ; i++)` asks for (it
+  was `MOV BL,0; ; i++)` and no loop). Of the 1,941 distinct C, C++, Python,
+  Java and Go texts with a `main` (as it is read now, below) found on this
+  computer, 579 of them in virtual environments, each now gives a program that
+  assembles; the 2026-11-14 release's translation of 702 did. In each, every
+  line of `main` that has code is translated or counted. 462 give the same text
+  as in the 2026-11-14 release. The others differ in lines now left out and
+  counted, or no longer read (outside `main`, in a comment), and some also in
+  where a loop ends and in the register a variable gets after one left out.
 - Translate to ASM reads `main` alone: from its `{` to the `}` that closes it,
   also with the `{` on the next line, or in Python the lines indented more than
-  `def main():`. In v4 it started at any line with `main(` in it, a prototype, a
-  call, a string or a comment too, and never stopped: the functions after `main`
-  were translated into it, and in Python the code after it. It reads the
-  language of the file's name: `//` is a comment in C, C++, Java and Go, and a
-  floor division in Python (`x = x // 2` lost its `// 2` and became `MOV BL,x`;
-  it is left out and counted). A comment over lines is not read, where v4
-  translated the code in it and dropped whole any line that started with `/*` or
-  `*`, so `/* c */ x++` and `*p = 5` went without a word. A part under `#if 0`
-  is not read, its `#else` is; a part under `#ifdef`, `#ifndef` or `#if` with a
-  condition is left out and counted. Comments and a docstring are not counted.
-  An `import` in `main` is left out and counted; v4 dropped it without a word.
-  Braces opened inside a line, as in an initializer over lines, count to the `}`
-  that closes them, and a `def main():` or `main() {` inside a string over lines
-  is not `main`; a brace inside such a string opens and closes nothing. On the
-  files found on this computer, 881 texts v4 took for a `main` have none (721 of
-  them in virtual environments): it was in a string, a comment, a docstring, a
-  call such as `cli.main()` or a method's name.
+  `def main():`. In the 2026-11-14 release it started at any line with `main(`
+  in it, a prototype, a call, a string or a comment too, and never stopped: the
+  functions after `main` were translated into it, and in Python the code after
+  it. It reads the language of the file's name: `//` is a comment in C, C++,
+  Java and Go, and a floor division in Python (`x = x // 2` lost its `// 2` and
+  became `MOV BL,x`; it is left out and counted). A comment over lines is not
+  read, where the 2026-11-14 release translated the code in it and dropped
+  whole any line that started with `/*` or `*`, so `/* c */ x++` and `*p = 5`
+  went without a word. A part under `#if 0` is not read, its `#else` is; a part
+  under `#ifdef`, `#ifndef` or `#if` with a condition is left out and counted.
+  Comments and a docstring are not counted. An `import` in `main` is left out
+  and counted; the 2026-11-14 release dropped it without a word. Braces opened
+  inside a line, as in an initializer over lines, count to the `}` that closes
+  them, and a `def main():` or `main() {` inside a string over lines is not
+  `main`; a brace inside such a string opens and closes nothing. On the files
+  found on this computer, 881 texts the 2026-11-14 release took for a `main`
+  have none (721 of them in virtual environments): it was in a string, a
+  comment, a docstring, a call such as `cli.main()` or a method's name.
 - The status bar says Translate's count in each form it can hold:
   `Translated → x.asm: 2 lines not translated (3, 7).`, then without the
   lines, then `2 lines not translated.` and `2 not translated.`; its tooltip
@@ -626,10 +677,10 @@ below. The 52 example programs give the same bytes as before.
   fresh page: Firefox put the box back after a reload, and Chrome after Back
   from How to use, but the simulator kept its own 20 Hz. The browser no longer
   puts the box back, so it always shows the speed in use. Found in the
-  cross-browser run; v4 has it too. The Memory card's address box had the
-  same fault: after Back it showed a typed `0080:2000` over the dump of
-  `0080:0100`. The other boxes the browser puts back are drafts the page
-  reads only when used (Watch, the serial terminal, the hex box), or are
+  cross-browser run; the 2026-11-14 release has it too. The Memory card's
+  address box had the same fault: after Back it showed a typed `0080:2000` over
+  the dump of `0080:0100`. The other boxes the browser puts back are drafts the
+  page reads only when used (Watch, the serial terminal, the hex box), or are
   filled again when shown (the Ports tab).
 - Runs `C0`/`C1` (a shift or rotate by a count byte) and `69`/`6B` (`IMUL` with a
   constant), the 80186 forms the assembler now produces. Like the 80286, it uses
@@ -790,60 +841,61 @@ below. The 52 example programs give the same bytes as before.
   One set there earlier can still be removed.
 - `F9` in the editor, and Toggle Breakpoint on This Line in the command
   palette, set or clear a breakpoint on the caret's line, and the status bar
-  then says the line and how many the file has: `Breakpoint on line 12 set (5
-  in all).` When the bar is too narrow for that, as at 1280 px, it says `Set
-  on line 12 (5 in all).`; its tooltip has the long form and the list,
-  `Breakpoints: lines 3, 5, 7, 9, 12.` The status bar is a live region
-  (`role="status"`), so a screen reader reads the long form and the list, and
-  a stop at a breakpoint, out. Before, the list was in the bar and was cut at
-  1280 px with 3 breakpoints. In v4 only a click on a line number set one, and
-  nothing was read out. With no file open, `F9` says `Open a file first.` in
-  red in the status bar.
-- The Watch list comes back after a reload (`workbench86_watch`, its 16 rows
-  of up to 100 characters each). When the storage is full or blocked, the rows
+  then says the line and how many the file has:
+  `Breakpoint on line 12 set (5 in all).` When the bar is too narrow for that,
+  as at 1280 px, it says `Set on line 12 (5 in all).`; its tooltip has the long
+  form and the list, `Breakpoints: lines 3, 5, 7, 9, 12.` The status bar is a
+  live region (`role="status"`), so a screen reader reads the long form and the
+  list, and a stop at a breakpoint, out. Before, the list was in the bar and
+  was cut at 1280 px with 3 breakpoints. In the 2026-11-14 release only a click
+  on a line number set one, and nothing was read out. With no file open, `F9`
+  says `Open a file first.` in red in the status bar.
+- The Watch list comes back after a reload (`workbench86_watch`, its 16 rows of
+  up to 100 characters each). When the storage is full or blocked, the rows
   last while the page is open, and the line above the editor that names the
   breakpoints names them too; when the site's storage is blocked from the
   start, the files' line names both. It is one list, as the card is; two
-  workbench86 tabs keep their own while open, and a reload brings back the
-  list changed last. Nothing is written before a row is added. A 17th row is
-  refused with a word in red in the status bar, where v4 said nothing; the
-  banner above the editor keeps the assembler's errors, and each
+  workbench86 tabs keep their own while open, and a reload brings back the list
+  changed last. Nothing is written before a row is added. A 17th row is refused
+  with a word in red in the status bar, where the 2026-11-14 release said
+  nothing; the banner above the editor keeps the assembler's errors, and each
   remove button is named for a screen reader (`Remove AX from Watch`; it was
   `×`).
 - Breakpoints follow the text, as the rows of Problems do (`linesFollow` in
   `app/editor/analysis.js`). A line added or deleted above a breakpoint moves
   it, one on an edited line stays, one on a deleted line goes, and where
   several lines were replaced at once the first old line goes to the first new
-  one, and so on while there are new ones; a line moved within one change,
-  such as two lines pasted in the other order, takes its breakpoint along.
-  That holds for typing, a paste, Undo and Redo, Replace All, Open over a file
-  of My files, Translate to ASM again, and a change from the bound folder or
-  from another workbench86 tab, and the moved lines are saved.
-  In v4 a breakpoint kept its line number, so a line added above it put it on
+  one, and so on while there are new ones; a line moved within one change, such
+  as two lines pasted in the other order, takes its breakpoint along. That
+  holds for typing, a paste, Undo and Redo, Replace All, Open over a file of My
+  files, Translate to ASM again, and a change from the bound folder or from
+  another workbench86 tab, and the moved lines are saved. In the 2026-11-14
+  release a breakpoint kept its line number, so a line added above it put it on
   another line, and a Run stopped at the instruction that had that number.
 - When the assembled file has changed since Assemble, the lines of the program
   move with each change by the same steps as the breakpoints (`bpAsm` in
   `app/main/editor.js`), so a Run stops at the instruction of the line a
-  breakpoint is drawn on, also after a line was moved, cut and pasted or copied,
-  or deleted and brought back by Undo or Redo; one on a line added since stops
-  nowhere until the next Assemble. A line that a step finds new is the line it
-  was the last time the text was the same (of the last 32 texts), or else the
-  assembled line of the same text that the program has lost between the same two
-  lines. The tab that assembled takes the steps of another workbench86 tab with
-  its saved text (`bpLinkOut`, `bpLinkIn`), so there too Run stops where the
-  gutter shows, also when a line was edited and a copy of its old text put below
-  it in one save. The line of IP (its bar and bold number), the rows of the
-  bytes column and `Breakpoint: line n` show where that instruction's line is
-  now (`lineNow`), and there is no bar when the edit took the line away. One
-  diff from the text back to the assembled one, instead of the same steps, keeps
-  other lines after a move or a copy than the line numbers do: in 43 of 300
-  random rounds of edits a Run then stopped at other lines than the ones drawn.
-  With Undo and Redo in the random edits, in one tab and in two, a Run stops at
-  each line drawn, and only there, in 200 rounds of each in the suite and 2,000
-  with a script outside it; before, a line deleted and brought back by Undo
-  while the file had another change was a line added since. An edit after the
-  stop renumbers the status, or says the line was deleted. In v4 they showed the
-  line's old number, a line that might hold other text by then.
+  breakpoint is drawn on, also after a line was moved, cut and pasted or
+  copied, or deleted and brought back by Undo or Redo; one on a line added
+  since stops nowhere until the next Assemble. A line that a step finds new is
+  the line it was the last time the text was the same (of the last 32 texts),
+  or else the assembled line of the same text that the program has lost between
+  the same two lines. The tab that assembled takes the steps of another
+  workbench86 tab with its saved text (`bpLinkOut`, `bpLinkIn`), so there too
+  Run stops where the gutter shows, also when a line was edited and a copy of
+  its old text put below it in one save. The line of IP (its bar and bold
+  number), the rows of the bytes column and `Breakpoint: line n` show where
+  that instruction's line is now (`lineNow`), and there is no bar when the edit
+  took the line away. One diff from the text back to the assembled one, instead
+  of the same steps, keeps other lines after a move or a copy than the line
+  numbers do: in 43 of 300 random rounds of edits a Run then stopped at other
+  lines than the ones drawn. With Undo and Redo in the random edits, in one tab
+  and in two, a Run stops at each line drawn, and only there, in 200 rounds of
+  each in the suite and 2,000 with a script outside it; before, a line deleted
+  and brought back by Undo while the file had another change was a line added
+  since. An edit after the stop renumbers the status, or says the line was
+  deleted. In the 2026-11-14 release they showed the line's old number, a line
+  that might hold other text by then.
 - A file made under a name that still has breakpoints stored (New, Open, a
   zip) starts with none (`bpFresh`), and so does a file renamed onto such a
   name. They are left by a file deleted where they were not dropped, such as
@@ -882,84 +934,87 @@ below. The 52 example programs give the same bytes as before.
 - A new example, `demos/array-sum.asm`, adds the ten bytes of an array; with
   the Memory card on the program's data it lists ARRAY and SUM by name.
 - Import reads Intel HEX and binary files. Besides the form Export writes, it
-  takes Intel HEX records (data, extended address and start address), pasted
-  or from a `.hex` or `.txt` file, and a `.bin` file as its bytes from 0100. A
+  takes Intel HEX records (data, extended address and start address), pasted or
+  from a `.hex` or `.txt` file, and a `.bin` file as its bytes from 0100. A
   record with a wrong length or checksum, or an address outside segment 0080,
   is named by its line, in the dialog or, for Open, in the status bar, and
-  nothing is loaded; before, in v4, the digits of a `:` line were loaded as
-  bytes from 0000. Comment
-  lines (`;` or `//`) are skipped in both forms. Open takes `.hex` and `.bin`
-  files too and loads them into memory as Import does; they do not go to My
-  files.
-- An imported program starts where the text says (Export's `; start` line or
-  an Intel HEX start address), or at 0100 when bytes were loaded there, or
-  else at the lowest address a row or record starts at. The note above the
-  editor says where, and so does the status bar, first
-  (`Start 0300: imported 18 bytes from prog.hex.`). In v4 it always started at
-  0100: an Import of PA01's Export (`ORG 0300H`) ran the empty memory at 0100.
+  nothing is loaded; before, in the 2026-11-14 release, the digits of a `:`
+  line were loaded as bytes from 0000. Comment lines (`;` or `//`) are skipped
+  in both forms. Open takes `.hex` and `.bin` files too and loads them into
+  memory as Import does; they do not go to My files.
+- An imported program starts where the text says (Export's `; start` line or an
+  Intel HEX start address), or at 0100 when bytes were loaded there, or else at
+  the lowest address a row or record starts at. The note above the editor says
+  where, and so does the status bar, first
+  (`Start 0300: imported 18 bytes from prog.hex.`). In the 2026-11-14 release
+  it always started at 0100: an Import of PA01's Export (`ORG 0300H`) ran the
+  empty memory at 0100.
 - Export writes the program's code and data, from its lowest address to its
   highest, and a line `; start 0300` that Import reads back, so Export and
   Import give the same memory and start on all 53 example programs. A row of
-  zeros is left out, as in v4, but not the row the program starts in. In v4
-  the dump stopped at the row 8 bytes past the start of the last instruction,
-  so the end of Hello serial's text and PA27's BUFFER at `ORG 2000H` were
-  lost, and its last row could pass FFFF and show memory of the next segment
-  as row 0000. A program of data alone is exported too (v4 said "No program
-  assembled."). A dump without the start line, as v4 wrote it, starts at 0100
+  zeros is left out, as in the 2026-11-14 release, but not the row the program
+  starts in. In the 2026-11-14 release the dump stopped at the row 8 bytes past
+  the start of the last instruction, so the end of Hello serial's text and
+  PA27's BUFFER at `ORG 2000H` were lost, and its last row could pass FFFF and
+  show memory of the next segment as row 0000. A program of data alone is
+  exported too (the 2026-11-14 release said "No program assembled."). A dump
+  without the start line, as the 2026-11-14 release wrote it, starts at 0100
   when a byte is there, else at its lowest row. The line above the dump says
-  whether it is the assembled program or an imported one (v4 said "Assembled
-  hex dump:").
-- Import refuses, with the line, a text it cannot read as it is meant. In v4
-  every line was read: the hex digit pairs after a colon went to the number
-  its leading hex digits made (`0100H:` to 0100, `01 00:` to 0001), or to 0000
-  when there was none (`O100:`, `: B8`), a line with no colon gave its digit
-  pairs from 0000, and a row past FFFF went on in the next segment, without a
-  word. Now refused in Export's form: a row with a wrong byte
-  (`0100: B8 34 1`, of which v4 loaded B8 34); bytes after an address of
-  another form (`10000:`, `0100H:`, `O100:`, `01 00:`) or after none; an
-  address with no colon after it, or another mark in its place
-  (`0100 B8 34 12`, `0100; B8 34 12`, `0100. B8 34 12`: on a Turkish Q
-  keyboard the colon is Shift and the full stop; also a full-width colon,
-  `：`); bytes alone (`B8 34 12`); a row past FFFF; and a start line of another
-  form. A comment line that begins with `start` is a start line when its next
-  word, after a mark (`:` `=` `#` `$` `(` `-` `：`) or `at`, `from`, `address`
-  or `is`, reads as an address (hex digits, at least one of them a digit, also
+  whether it is the assembled program or an imported one (the 2026-11-14
+  release said "Assembled hex dump:").
+- Import refuses, with the line, a text it cannot read as it is meant. In the
+  2026-11-14 release every line was read: the hex digit pairs after a colon
+  went to the number its leading hex digits made (`0100H:` to 0100, `01 00:` to
+  0001), or to 0000 when there was none (`O100:`, `: B8`), a line with no colon
+  gave its digit pairs from 0000, and a row past FFFF went on in the next
+  segment, without a word. Now refused in Export's form: a row with a wrong
+  byte (`0100: B8 34 1`, of which the 2026-11-14 release loaded B8 34); bytes
+  after an address of another form (`10000:`, `0100H:`, `O100:`, `01 00:`) or
+  after none; an address with no colon after it, or another mark in its place
+  (`0100 B8 34 12`, `0100; B8 34 12`, `0100. B8 34 12`: on a Turkish Q keyboard
+  the colon is Shift and the full stop; also a full-width colon, `：`); bytes
+  alone (`B8 34 12`); a row past FFFF; and a start line of another form. A
+  comment line that begins with `start` is a start line when its next word,
+  after a mark (`:` `=` `#` `$` `(` `-` `：`) or `at`, `from`, `address` or
+  `is`, reads as an address (hex digits, at least one of them a digit, also
   with O, l or I typed for 0 or 1, `0x` before or `h` after), as in
   `; start 0300H`, `; start: 0300`, `;start0300`, `; start O300` and
   `; start at 0300`; another word, or a count followed by words
   (`; start of the table`, `; start 2nd loop`, `; start 2 loops`), leaves it a
   comment, and `// start 0300` is read as `; start 0300`. In Intel HEX, which
-  v4 did not read: a wrong length or checksum, an end record with data, two
-  start addresses that differ, and a record past FFFF in a file of offsets. A
-  text whose first line starts with a colon but is not a record (`:notes`) is
-  read as Export's form, as v4 read it; one with no row is read as Intel HEX,
-  so a wrong first record is named by its line. An invisible character, such
-  as a zero-width space copied from a PDF or a chat, is read as a space (v4
-  passed over it between bytes). A place given twice is counted once; v4
+  the 2026-11-14 release did not read: a wrong length or checksum, an end
+  record with data, two start addresses that differ, and a record past FFFF in
+  a file of offsets. A text whose first line starts with a colon but is not a
+  record (`:notes`) is read as Export's form, as the 2026-11-14 release read
+  it; one with no row is read as Intel HEX, so a wrong first record is named by
+  its line. An invisible character, such as a zero-width space copied from a
+  PDF or a chat, is read as a space (the 2026-11-14 release passed over it
+  between bytes). A place given twice is counted once; the 2026-11-14 release
   counted a row given twice twice.
-- After an Import, a note above the editor says how many bytes came, from
-  which file and where the program starts, and that the editor's text and its
+- After an Import, a note above the editor says how many bytes came, from which
+  file and where the program starts, and that the editor's text and its
   breakpoints do not apply to them. The status bar says the Import and its
   start, the start first, so that a phone shows it, and a screen reader hears
   the rest of the note, and its later changes, from a second live region that
-  is not seen. In v4 only the status bar said it ("Imported 18 bytes."). After
-  an Assemble, Reset, a click on an example or Upload and Run, the note says
-  that the imported program is no longer in memory and what is in its place;
-  when the editor's text does not assemble, the imported program stays, and so
-  does the note. `F9` while a program is imported says that the breakpoint
-  applies after Assemble or Reset. After an Import the note is scrolled into
-  view, also on a phone scrolled down to Step and Run, and its close button is
-  named "Dismiss the import note", not "Dismiss" as the error banner's was.
+  is not seen. In the 2026-11-14 release only the status bar said it ("Imported
+  18 bytes."). After an Assemble, Reset, a click on an example or Upload and
+  Run, the note says that the imported program is no longer in memory and what
+  is in its place; when the editor's text does not assemble, the imported
+  program stays, and so does the note. `F9` while a program is imported says
+  that the breakpoint applies after Assemble or Reset. After an Import the note
+  is scrolled into view, also on a phone scrolled down to Step and Run, and its
+  close button is named "Dismiss the import note", not "Dismiss" as the error
+  banner's was.
 - Open takes a `.hex` or `.bin` whose name ends in an invisible mark as a
   program's bytes too. Open file here… in a folder of My files does not offer
   `.hex` and `.bin`, and refuses one with a message. A `.bin` from Browse is
-  read as bytes and leaves the text typed in Import's box; v4 read it as text,
-  put that in the box and loaded its hex digit pairs. A file the browser
-  cannot read (no permission to read it, a drive taken out) is named in the
-  dialog or the status bar; v4 said nothing. A long file name in the dialog's
-  message wraps, so the reason stays in view at 375 px. A Step that reaches
-  `HLT` says `HALT. 1 instr.`, as a Run does (v4 said "1 instructions
-  executed.").
+  read as bytes and leaves the text typed in Import's box; the 2026-11-14
+  release read it as text, put that in the box and loaded its hex digit pairs.
+  A file the browser cannot read (no permission to read it, a drive taken out)
+  is named in the dialog or the status bar; the 2026-11-14 release said
+  nothing. A long file name in the dialog's message wraps, so the reason stays
+  in view at 375 px. A Step that reaches `HLT` says `HALT. 1 instr.`, as a Run
+  does (the 2026-11-14 release said "1 instructions executed.").
 
 ### Markdown files
 - A `.md` file opens as a read-only document: headings, lists, tables, code
@@ -1168,17 +1223,17 @@ below. The 52 example programs give the same bytes as before.
   bound folder did not come back.
 - The notes above the editor show at most five lines; more scroll, the newest
   in view, and the oldest go after 20. A note told again moves to the end.
-- Older builds (v4 and before) keep working on the same storage: they show a
-  file of a folder under its whole path, flat, and can open, change, rename and
-  delete it; they do not read the `dirs` record and leave it as it is; their
-  zip writes `lab3_odev1.asm`. Checked by opening the same profile in this
-  build, the dated v4 copy and this build again, with both open at once, and
-  with 200 random steps over the two. A tab of an older build that has a file
-  open whose folder this build joined to its twin (`lab1/odev.asm` into
-  `Lab1`) writes the old name again with its next change; that change is kept
-  under the old name, next to the moved file, with one note. Before, each
-  save added a copy (`Lab1/odev-2.asm`, `-3`, `-4` ...). See
-  `docs/KNOWN_ISSUES.md`.
+- Older builds (the 2026-11-14 release and before) keep working on the same
+  storage: they show a file of a folder under its whole path, flat, and can
+  open, change, rename and delete it; they do not read the `dirs` record and
+  leave it as it is; their zip writes `lab3_odev1.asm`. Checked by opening the
+  same profile in this build, the dated copy of the 2026-11-14 release and this
+  build again, with both open at once, and with 200 random steps over the two.
+  A tab of an older build that has a file open whose folder this build joined
+  to its twin (`lab1/odev.asm` into `Lab1`) writes the old name again with its
+  next change; that change is kept under the old name, next to the moved file,
+  with one note. Before, each save added a copy (`Lab1/odev-2.asm`, `-3`, `-4`
+  ...). See `docs/KNOWN_ISSUES.md`.
 - Download all as zip keeps the folders: `My files/lab3/odev1.asm`, each part
   made safe as Load files from a zip gives it back (an older build's `aux.asm`
   is `aux_.asm`, `x.` is `x.asm`, `.hidden` is `hidden.asm`), and an empty
@@ -1404,23 +1459,22 @@ below. The 52 example programs give the same bytes as before.
   that start the same way, so `AD` still completes to `ADD`, `PUS` to `PUSH`
   and `LOOPN` to `LOOPNE`, as before.
 - When more than one word fits, `Alt+Down` and `Alt+Up` (`Option` on a Mac)
-  show the next and the previous one, so every word the completion knows can
-  be reached: `AD` then `Alt+Down` gives `ADC`. The completion shows one word
-  for a prefix, and none for a whole word such as `PUSH` or `JNA`; without the
-  two keys `PUSHA`, `LOOPZ` and the `JN` forms above could not be reached.
-  With only one word that fits, the two keys leave it shown. At
-  the start of a statement only the directives that can start one are offered
-  (`ORG`, `DB`, `DW`, `END`, `INCLUDE`); in v4 `O` offered `OFFSET`. The "?"
-  sheet and the guide list the two keys, and the "?" sheet gains `Ctrl+Y`,
-  `Ctrl+Shift+Z`, `Enter` and `Shift+Enter` in the find box, and `←` `→` on
-  the Explorer's folders. The sheet now words its rows as the guide does:
-  `Option` on a Mac, Translate to ASM on `Ctrl+Enter`, and the Explorer for
-  `Alt+1`.
+  show the next and the previous one, so every word the completion knows can be
+  reached: `AD` then `Alt+Down` gives `ADC`. The completion shows one word for
+  a prefix, and none for a whole word such as `PUSH` or `JNA`; without the two
+  keys `PUSHA`, `LOOPZ` and the `JN` forms above could not be reached. With
+  only one word that fits, the two keys leave it shown. At the start of a
+  statement only the directives that can start one are offered (`ORG`, `DB`,
+  `DW`, `END`, `INCLUDE`); in the 2026-11-14 release `O` offered `OFFSET`. The
+  "?" sheet and the guide list the two keys, and the "?" sheet gains `Ctrl+Y`,
+  `Ctrl+Shift+Z`, `Enter` and `Shift+Enter` in the find box, and `←` `→` on the
+  Explorer's folders. The sheet now words its rows as the guide does: `Option`
+  on a Mac, Translate to ASM on `Ctrl+Enter`, and the Explorer for `Alt+1`.
 - In the operands the completion offers registers first, then labels and `EQU`
-  names, then the `PATCALLS.INC` names; in v4 `MOV A` offered the constant
-  `ADECTO` first, before `AH`, `AL` and `AX`. Where a port goes, after `OUT` and
-  after `IN AL,`, the board's ports come first, then `DX`: `OUT U` offers
-  `UCRREG1` before `USER`, and `OUT D` offers `DX`.
+  names, then the `PATCALLS.INC` names; in the 2026-11-14 release `MOV A`
+  offered the constant `ADECTO` first, before `AH`, `AL` and `AX`. Where a port
+  goes, after `OUT` and after `IN AL,`, the board's ports come first, then
+  `DX`: `OUT U` offers `UCRREG1` before `USER`, and `OUT D` offers `DX`.
 - On a line indented with a tab, the tooltip under the pointer named the word
   7 characters on: the column on screen was taken for the character. The
   pointer's column now goes through the editor's tab stops, read from its CSS
@@ -1516,14 +1570,14 @@ below. The 52 example programs give the same bytes as before.
   in 2 blocks that PA29 sends, the waits of an upload (2, 3 and 8 seconds,
   200 ms between blocks) and the speed menu.
 - The app's page (index.html) has one main landmark, the editor, beside the
-  files (navigation) and the debug panel (complementary). In v4 the page
-  around all three was a main landmark too, so a screen reader listed two, one
-  inside the other.
+  files (navigation) and the debug panel (complementary). In the 2026-11-14
+  release the page around all three was a main landmark too, so a screen reader
+  listed two, one inside the other.
 
 ### Look and layout
-- A note above the editor says that this is v5, a new version, and links to
-  the previous one, v4.1, at its dated copy, which opens the same files. Closed
-  with its ×, it stays closed in that browser until the next version.
+- A note above the editor says that this is a new version and links to the
+  previous one at its dated copy, which opens the same files. Closed with its
+  ×, it stays closed in that browser until the next version.
 - One type system for the app and the How to use page: Atkinson Hyperlegible
   Next for text and JetBrains Mono for code, the fonts the How to use page
   already had, from one `fonts/` folder of 108 KB (the two held 404 KB). IBM Plex
@@ -1990,20 +2044,21 @@ frame.
   assembled", which the second Assemble used to replace.
 
 ### Tests
-- A fifteenth suite, `tests/html.test.js` (94 checks), from the v4.1 fix: the
-  highlighters of the six file types, lines over 4,000 characters and a line the
-  check while typing marks show as text; the escape covers quotes; the coloured
-  layer keeps U+0000; the Memory card's ASCII column shows memory as text; a
-  file or a watch named like `constructor` finds nothing among the examples or
-  the labels; a Markdown document past its share of pattern work shows the rest
-  as plain text, and 250 lines that end in two spaces after a long run of spaces
-  render in under 5 s and as fast as without the two spaces (at most four times
-  as long, and 0.2 s); and a zip is read once for each place in it and at most
-  1,000 entries and 300 MB of it (an entry costs its packed size when that is
-  more), with a turn for the page every 50 ms and a note that says why the rest
-  was not read. `tests/engine.test.js` checks that an expression calls, assigns
-  and reads nothing of the page, also through a chain built from quotes and
-  brackets, and that a BigInt is an error.
+- A fifteenth suite, `tests/html.test.js` (94 checks), from the 2026-12-10
+  security fix: the highlighters of the six file types, lines over 4,000
+  characters and a line the check while typing marks show as text; the escape
+  covers quotes; the coloured layer keeps U+0000; the Memory card's ASCII
+  column shows memory as text; a file or a watch named like `constructor` finds
+  nothing among the examples or the labels; a Markdown document past its share
+  of pattern work shows the rest as plain text, and 250 lines that end in two
+  spaces after a long run of spaces render in under 5 s and as fast as without
+  the two spaces (at most four times as long, and 0.2 s); and a zip is read
+  once for each place in it and at most 1,000 entries and 300 MB of it (an
+  entry costs its packed size when that is more), with a turn for the page
+  every 50 ms and a note that says why the rest was not read.
+  `tests/engine.test.js` checks that an expression calls, assigns and reads
+  nothing of the page, also through a chain built from quotes and brackets, and
+  that a BigInt is an error.
 - A fourteenth suite, `tests/import.test.js` (98 checks): Export, Import and
   Open's `.hex` and `.bin` (`app/main/editor.js`) on a page made of plain
   objects, with Step (`app/main/sim.js`), `F9` and "Open file here…"
@@ -2124,15 +2179,15 @@ frame.
   and pins the `BYTE PTR`, binary, `DUP` and undefined-name fixes, and the
   encoder and ADC reset.
 
-## v4.1 (2026-12-10)
+## 2026-12-10, security fix
 
-A security fix for v4, deployed between two releases. Where the same fault
-also changed how a line showed, that is fixed too, and so are faults of the
-same kind found while the fix was checked: text and zips that kept the page
-busy, and a file name that could cost a file its text. The version stays v4:
-the Copy log and the How to use page still say v4. In `index.html` the eleven
-files the fix changes load as `?v=4.1`, so that a browser that kept the old
-files fetches them again.
+A security fix for the 2026-11-14 release, deployed between two releases. Where
+the same fault also changed how a line showed, that is fixed too, and so are
+faults of the same kind found while the fix was checked: text and zips that
+kept the page busy, and a file name that could cost a file its text. The
+version in the Copy log and on the How to use page did not change. In
+`index.html` the eleven files the fix changes load as `?v=4.1`, so that a
+browser that kept the old files fetches them again.
 
 - Opening a .c, .cpp, .py, .java or .go file could run a script in the page,
   and again after every reload, because the highlighters wrote the text
@@ -2234,60 +2289,61 @@ files fetches them again.
   .py, .java or .go file took 0.4 s at every key, and on Translate to ASM 20
   `outport(` lines with long runs of spaces took 2 s and a file of 8,000
   variables 6 s (of 8,000 loops, 1 s). The patterns behind them now read the
-  text in one way only, as in v5, and the first `while` line and the
-  registers in use are no longer looked up again for every loop and every
-  variable: 3 ms, 9 ms, 0.35 s and 0.2 s, the last two with the assembling of
-  the 8,000 lines written. They colour and translate as before, but for one
-  change: Translate to ASM no longer takes the end of a name for a name, so
-  `xa = a + 1` is no longer `a = a + 1` (`INC` of the register of `a`), nor
-  are `xa = a - 1`, `xa = a << 2` and a rotate of `a`. Of 40,000 random
-  programs made of the statements it knows, 356 translate otherwise, each for
-  this alone: such a line is now translated as `xa = a + 2` always was,
-  `MOV DL,a + 1`, which Assemble takes without a message as `MOV DL,0AH`
-  (the hex number `a`). Translate to ASM does not support a variable in such
-  an expression, in v4 as in v4.1; v5 leaves such a line out, as a `;`
-  comment, and counts it in its message. 59,207 C, C++, Python, Java and Go
-  files from other projects translate as before, but for 5 with a line over
-  1,000 characters, and the 22 million lines of up to 4,000 characters in
-  them and in 1,054 `.asm` and `.inc` files are coloured as before.
+  text in one way only, as in the 2026-12-10 release, and the first `while`
+  line and the registers in use are no longer looked up again for every loop
+  and every variable: 3 ms, 9 ms, 0.35 s and 0.2 s, the last two with the
+  assembling of the 8,000 lines written. They colour and translate as before,
+  but for one change: Translate to ASM no longer takes the end of a name for a
+  name, so `xa = a + 1` is no longer `a = a + 1` (`INC` of the register of
+  `a`), nor are `xa = a - 1`, `xa = a << 2` and a rotate of `a`. Of 40,000
+  random programs made of the statements it knows, 356 translate otherwise,
+  each for this alone: such a line is now translated as `xa = a + 2` always
+  was, `MOV DL,a + 1`, which Assemble takes without a message as `MOV DL,0AH`
+  (the hex number `a`). Translate to ASM does not support a variable in such an
+  expression, in the 2026-11-14 release as in this one; the 2026-12-10 release
+  leaves such a line out, as a `;` comment, and counts it in its message.
+  59,207 C, C++, Python, Java and Go files from other projects translate as
+  before, but for 5 with a line over 1,000 characters, and the 22 million lines
+  of up to 4,000 characters in them and in 1,054 `.asm` and `.inc` files are
+  coloured as before.
 - On Assemble, a line of more than 4,000 characters, the comment after `;` not
-  counted, is now an error, `More than 4000 characters on one line`, as in
-  v5, and a label on it is not defined. One line of 1 MB holding a memory
-  operand of many `+` and `-` parts, `[BX+-+-…1]`, took 11 s in Chrome; the
-  error now comes in 63 ms. Known issue, fixed in v5: each part of such an
-  operand is still worked out on its own, so many lines under the limit
-  still take long. A file of 255 lines of 3,999 characters (1 MB), each
-  `MOV AX,[BX-----…-1]`, keeps the page busy for 35 s in Chrome on
-  Assemble, and for 111 s when a label in it moves on every pass, so that
-  the assembler makes all eight passes; v4 took 30 s and 98 s. v5 reads
-  expressions another way and assembles the same two files in 0.17 s and
-  0.33 s.
-- A zip whose entries all point at one damaged file kept the page busy, as
-  each entry was unpacked and checked again: in Chrome, 2.4 s for one of 28 KB
-  with 500 entries for one damaged 1 MB file, and 20 s with 4,000. As in v5,
-  no local header is read twice (a second entry that points at the same one
-  is listed as unreadable), at most 1,000 entries and 300 MB (packed or
-  unpacked, whichever is more) are checked, a compressed file is unpacked no
-  further than the size it claims, and the page gets its turn every 50 ms:
-  7 ms, 12 ms, and 76 ms with 65,535 entries. An entry whose size does not
-  fit in the zip is listed as unreadable and does not count. When the rest
-  of a zip is not read, a note says so: `at most 1000 of its files and
-  300 MB are read`. 945 zips found on disk load the same 9,888 files with
-  the same messages as before.
+  counted, is now an error, `More than 4000 characters on one line`, as in the
+  2026-12-10 release, and a label on it is not defined. One line of 1 MB
+  holding a memory operand of many `+` and `-` parts, `[BX+-+-…1]`, took 11 s
+  in Chrome; the error now comes in 63 ms. Known issue, fixed in the 2026-12-10
+  release: each part of such an operand is still worked out on its own, so many
+  lines under the limit still take long. A file of 255 lines of 3,999
+  characters (1 MB), each `MOV AX,[BX-----…-1]`, keeps the page busy for 35 s
+  in Chrome on Assemble, and for 111 s when a label in it moves on every pass,
+  so that the assembler makes all eight passes; the 2026-11-14 release took 30
+  s and 98 s. The 2026-12-10 release reads expressions another way and
+  assembles the same two files in 0.17 s and 0.33 s.
+- A zip whose entries all point at one damaged file kept the page busy, as each
+  entry was unpacked and checked again: in Chrome, 2.4 s for one of 28 KB with
+  500 entries for one damaged 1 MB file, and 20 s with 4,000. As in the
+  2026-12-10 release, no local header is read twice (a second entry that points
+  at the same one is listed as unreadable), at most 1,000 entries and 300 MB
+  (packed or unpacked, whichever is more) are checked, a compressed file is
+  unpacked no further than the size it claims, and the page gets its turn every
+  50 ms: 7 ms, 12 ms, and 76 ms with 65,535 entries. An entry whose size does
+  not fit in the zip is listed as unreadable and does not count. When the rest
+  of a zip is not read, a note says so:
+  `at most 1000 of its files and 300 MB are read`. 945 zips found on disk load
+  the same 9,888 files with the same messages as before.
 - A file opened with Open under the name of an example (`Fibonacci`, which has
   no extension) or of a built-in sample (`fibonacci.asm`) shared its name with
   it. Opening that example or sample and typing a key put its text in place of
-  the file's own, also in the copy kept in the browser; and once the file's
-  tab was closed, Copy content gave the example. Such a file now gets the name
-  an edited copy of that example gets, free of your own files too, as a file
-  from a zip already did: `fibonacci-2.asm`, or `fibonacci-3.asm` when you
-  have edited the example. The status bar says so. A file saved like this
-  before gets its new name when the page loads, with a note above the
-  editor. A tab of v4 still open next to one of v4.1 can save such a file
-  again: the v4.1 tab leaves it out, with a note, and gives it its name at
-  its next load.
+  the file's own, also in the copy kept in the browser; and once the file's tab
+  was closed, Copy content gave the example. Such a file now gets the name an
+  edited copy of that example gets, free of your own files too, as a file from
+  a zip already did: `fibonacci-2.asm`, or `fibonacci-3.asm` when you have
+  edited the example. The status bar says so. A file saved like this before
+  gets its new name when the page loads, with a note above the editor. A tab of
+  the 2026-11-14 release still open next to one of this fix can save such a
+  file again: the newer tab leaves it out, with a note, and gives it its name
+  at its next load.
 
-## v4 (2026-11-14)
+## 2026-11-14
 
 ### Upload and the serial link
 - Error U01 also says what to do when the board itself is stuck: if PAT RESET
@@ -2296,15 +2352,13 @@ files fetches them again.
   on another board.
 
 ### Version numbers
-- The version now follows the public commits. The builds that were v17, v18
-  and v19 are v1, v2 and v3, the builds before the first public commit are
-  build 1 to build 16, and this release is v4. The note at the top of this
-  file keeps the old numbers. The `?v=N` query strings, the first line of the
-  Copy log, the How to use page and the README carry v4.
+- The version now follows the public commits: the count leaves out the builds
+  made before the code went public. The `?v=N` query strings, the first line of
+  the Copy log, the How to use page and the README carry it.
 - The screenshot of the How to use page in the README still shows the old
   number; it will be retaken.
 
-## v3 (2026-10-17)
+## 2026-10-17
 
 Your files now stay in the browser, and My files can be a folder on your
 computer. The new file code was checked in headless Chrome against the whole
@@ -2312,8 +2366,8 @@ page: saving and restoring, copy on edit, two tabs editing the same files,
 blocked, slow and failing storage, writes cut off by a reload, the zip round
 trip, and the folder binding, with the browser's private file system standing
 in for a folder picked from the disk. W03 was checked with stubbed serial
-ports, not with a Prolific adapter on Windows. The upload path of v2 is still
-to be seen on a board (`docs/KNOWN_ISSUES.md`).
+ports, not with a Prolific adapter on Windows. The upload path of the
+2026-10-10 release is still to be seen on a board (`docs/KNOWN_ISSUES.md`).
 
 ### Files
 - My files, the `generated` folder, the open tabs, the active tab with its
@@ -2335,11 +2389,11 @@ to be seen on a board (`docs/KNOWN_ISSUES.md`).
   The edit, the cursor and undo stay, the example does not change, and the
   status bar names the copy. An assembler error stays in its banner.
 - When the browser gives the page no storage (site data blocked, some private
-  windows), or storage fails later (a full disk), the page works as v2 did:
-  edits to an example stay in its tab, and closing an edited example asks
-  first. A line above the editor says once that files cannot be kept in this
-  browser. If the saved files cannot all be restored, that tab does not save,
-  so it cannot delete them.
+  windows), or storage fails later (a full disk), the page works as the
+  2026-10-10 release did: edits to an example stay in its tab, and closing an
+  edited example asks first. A line above the editor says once that files
+  cannot be kept in this browser. If the saved files cannot all be restored,
+  that tab does not save, so it cannot delete them.
 - A database that has not opened after 3 seconds is waited for: the page starts
   without the saved files and says so, and when the database answers they come
   back into My files next to the files made meanwhile, and saving starts. A
@@ -2460,7 +2514,7 @@ to be seen on a board (`docs/KNOWN_ISSUES.md`).
 - `CONTRIBUTING.md`: names of what the page stores in the browser, and working
   without storage.
 
-## v2 (2026-10-10)
+## 2026-10-10
 
 Board verification of the new upload path is still pending. The upload and
 serial changes below were checked with the offline harness, which runs this
@@ -2484,9 +2538,10 @@ port, not on a real board.
   Upload and Run, and the terminal's G button, now send `C 0080:hhhh` and
   `G 0080:hhhh`. The prefix was added on 2026-04-09 while testing on a real
   board, after the monitor's segment was seen at FFFF following some resets. It
-  was lost in the module split of 2026-04-11 and was missing from build 14 to v1.
-  In the offline harness the bytes sent for an ORG 0100H program are again
-  identical to that build's; for another ORG only the address digits differ.
+  was lost in the module split of 2026-04-11 and was missing until the
+  2026-08-13 build, that one included. In the offline harness the bytes sent
+  for an ORG 0100H program are again identical to that build's; for another ORG
+  only the address digits differ.
 - The terminal's T button sends `T 0080:` and the ORG of the last upload instead
   of always `T 0100`. G and T use the ORG of the last upload, not that of
   whichever program is open.
@@ -2598,11 +2653,11 @@ port, not on a real board.
   ports on EXIT, so LEDs go off when a program exits.
 - Dashes in UI text, log lines, comments, example headers and docs were replaced
   with colons, commas or parentheses. Ranges read `0 to 255`.
-- Correction to build 15: see the note under build 15 below.
+- Correction to the 2026-05-27 build: see the note under it below.
 - Documentation pass of 2026-10-16. Apart from Error C07 above, the app's
-  behaviour did not change and the build is still v2:
-  - `README.md` and `README.tr.md` brought up to date with v2, with new
-    screenshots.
+  behaviour did not change and the release is the same:
+  - `README.md` and `README.tr.md` brought up to date with the release, with
+    new screenshots.
   - `docs/KNOWN_ISSUES.md`: lines the assembler accepts but encodes wrongly
     (shift and rotate counts other than 1 or `CL`, two- and three-operand
     `IMUL`, extra operands, `DUP`, binary literals, operator keywords,
@@ -2632,9 +2687,10 @@ port, not on a real board.
     107FFH, 10800H), the retired name PAT-286, the example count, C++ in the
     transpiler box, and the order of the interrupt and timer steps.
   - This file: the How to use page, the welcome screen, the note on versions
-    and commits at the top, and notes on build 15, build 16 and v1.
+    and commits at the top, and notes on the 2026-05-27, 2026-06-03 and
+    2026-08-13 builds.
 
-## v1 (2026-08-13)
+## 2026-08-13
 
 ### Added
 - The headless engine harness now ships in the repository as `tests/`, with a
@@ -2652,9 +2708,9 @@ port, not on a real board.
   PAT RESET button belong to the trainer, not to this tool, and keep their
   names.
 - Bumped the cache-busting query string on every `<link>` and `<script>` in
-  `index.html` from `?v=14` to `?v=17`. It had not been touched since build 14, so
-  returning visitors kept being served the cached build 14 files after the build 15 and
-  build 16 deploys.
+  `index.html` from `?v=14` to `?v=17`. It had not been touched since before
+  the 2026-05-27 build, so returning visitors kept being served the older
+  cached files after the 2026-05-27 and 2026-06-03 deploys.
 - Renamed `examples/pratikler/` to `examples/assignments/` (28 programs), with
   the matching paths and category values in `examples/manifest.json` and the
   references in `app/files/tree.js` and `app/main/editor.js`.
@@ -2707,16 +2763,17 @@ User interface:
   open, with no severity scores and no metrics.
 - `CONTRIBUTING.md` updated for the new name and the current source layout.
 
-## Build 16 (2026-06-03)
+## 2026-06-03
 
 ### Changed
 - Renamed the project from "PAT-286 Workbench" to **RealMode Workbench**. The
   former name reused the trainer's local lab designation ("PAT"); the new name
   describes the tool itself, a browser-based 8086 real-mode workbench.
 
-  Correction recorded in v1: this entry originally stated that the live
-  deployment moved to the site root (`https://natozenbilek.github.io/`). That
-  move never happened. The deployment has stayed in its subdirectory,
+  Correction recorded in the 2026-08-13 release: this entry originally stated
+  that the live deployment moved to the site root
+  (`https://natozenbilek.github.io/`). That move never happened. The deployment
+  has stayed in its subdirectory,
   `https://natozenbilek.github.io/workbench86/`, and the in-page "natozenbilek"
   link still points one level up to the site root.
 
@@ -2738,13 +2795,13 @@ User interface:
 - The appendix under `docs/paper/` cleaned for layout: zero overfull boxes,
   no undefined references; 42 pages. Both PDFs recompiled.
 
-  Note recorded in v2: the paper and the appendix are kept outside the public
-  repository, which has no `docs/paper/`.
+  Note recorded in the 2026-10-10 release: the paper and the appendix are kept
+  outside the public repository, which has no `docs/paper/`.
 - `README.md` updated for the new name and a note that the debug panel is live
   only in the simulator (it does not mirror a program running on the physical
   board after **Upload and Run**).
 
-## Build 15 (2026-05-27)
+## 2026-05-27
 
 ### Removed
 - `app/peripherals.js` (167 LOC). The SVG "applications module" panel was
@@ -2777,49 +2834,50 @@ User interface:
 - The appendix under `docs/paper/` (12 + 7 = 19 sections).
 - `docs/paper/*.pdf` (compiled PDFs of both).
 
-  Note recorded in v2: the paper, the appendix and their PDFs are kept outside
-  the public repository, which has no `docs/paper/`.
+  Note recorded in the 2026-10-10 release: the paper, the appendix and their
+  PDFs are kept outside the public repository, which has no `docs/paper/`.
 - `docs/figures/fig1_architecture.svg`,
   `docs/figures/fig2_memory_map.svg`,
   `docs/figures/fig3_exec_pipeline.svg`.
-- `docs/ANALYSIS.md` (internal audit report; removed again in v1).
+- `docs/ANALYSIS.md` (internal audit report; removed again in the 2026-08-13
+  release).
 - `LICENSE` (MIT).
 - `CHANGELOG.md` (this file).
 - `CONTRIBUTING.md` (contribution guidelines).
 
 ### Verified
-- All distributed example programs (`examples/{pratikler,demos,hardware,scripts}/*.asm`,
-  the first of these folders renamed to `assignments` in v1)
-  re-assembled and re-executed on the build 15 tree without modification.
+- All distributed example programs
+  (`examples/{pratikler,demos,hardware,scripts}/*.asm`, the first of these
+  folders renamed to `assignments` in the 2026-08-13 release) re-assembled and
+  re-executed on the 2026-05-27 tree without modification.
 - Hardware bridge re-validated against the reference PAT-286 board over
   the 9600 8N2 serial line (both `uploadHexAndRun` and `uploadViaC`
   paths).
 
-  Correction recorded in v2: there is no record of this board check. The
-  build 15 tree carried the build 14 serial code, and `uploadHexAndRun` has no caller
-  in the page, so the HEX path cannot have been exercised from the user
-  interface. Do not rely on this entry.
+  Correction recorded in the 2026-10-10 release: there is no record of this
+  board check. The 2026-05-27 tree carried the serial code of the build before
+  it, and `uploadHexAndRun` has no caller in the page, so the HEX path cannot
+  have been exercised from the user interface. Do not rely on this entry.
 - Browser matrix: Chrome 121, Edge 121, Firefox 124 (sim only),
   Safari 17.4 (sim only).
 
-## Earlier builds (1 to 14)
+## Before 2026-05-27
 
 Incremental development versions reflected in the `?v=N` query strings
 appended to script and stylesheet `<link>` tags in `index.html`. Each
 version corresponds to a deploy of the static directory. Highlights:
 
-- **Build 14**: feature freeze ahead of the audit; rich debugger panel with
-  ten collapsible cards; tab-aware editor; command palette; WebSerial
-  bridge with two upload paths; transpiler accepting C / C++ / Python /
-  Java / Go subsets.
-- **Builds 10 to 13**: incremental UI polish (resize handles, keyboard
-  navigation, ARIA roles, breakpoints in line gutter, execution-trace
-  ring, snapshot-backed time travel with 500-entry history).
-- **Builds 6 to 9**: assembler hardening (fixed-point convergence for forward
-  jumps, segment-override prefix detection, full ALU immediate group,
-  DAA/DAS/AAA/AAS/AAM/AAD); peripheral simulation (DC motor with
-  encoder, piezo via WebAudio, ultrasonic pair, potentiometer ADC,
-  optical link, programmable timer with IRQ2).
-- **Builds 1 to 5**: initial assembler-and-simulator skeleton; MUART port range
-  `0x80` to `0x9E`; INT 28H PAT monitor calls; ROM-monitor-compatible
-  upload path over serial.
+- Last, a feature freeze ahead of the audit; rich debugger panel with ten
+  collapsible cards; tab-aware editor; command palette; WebSerial bridge with
+  two upload paths; transpiler accepting C / C++ / Python / Java / Go subsets.
+- Before that, incremental UI polish (resize handles, keyboard navigation, ARIA
+  roles, breakpoints in line gutter, execution-trace ring, snapshot-backed time
+  travel with 500-entry history).
+- Before that, assembler hardening (fixed-point convergence for forward jumps,
+  segment-override prefix detection, full ALU immediate group,
+  DAA/DAS/AAA/AAS/AAM/AAD); peripheral simulation (DC motor with encoder, piezo
+  via WebAudio, ultrasonic pair, potentiometer ADC, optical link, programmable
+  timer with IRQ2).
+- First, the initial assembler-and-simulator skeleton; MUART port range `0x80`
+  to `0x9E`; INT 28H PAT monitor calls; ROM-monitor-compatible upload path over
+  serial.

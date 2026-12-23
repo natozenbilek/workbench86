@@ -426,7 +426,7 @@ check('the status bar counts one instruction as one (before: "Assembled 1 instru
 // LOCK, a prefix before an instruction.
 function lineOf(l) { var r = assembleSource('ORG 100H\n' + l + '\nHLT'); return r.ok ? hexBytes(r.output[0].bytes) : r.errors[0].msg; }
 function hexBytes(b) { return b.map(function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(' '); }
-check('LOCK puts F0 before the instruction, its segment override and REP included (before: "Unknown instruction: LOCK", and in v6 a label, with the instruction left without it)',
+check('LOCK puts F0 before the instruction, its segment override and REP included (before: "Unknown instruction: LOCK", and in the 2026-12-17 release a label, with the instruction left without it)',
   ['LOCK INC BYTE PTR [200H]', 'lock add [200H],al', 'LOCK ADD ES:[BX],AX', 'LOCK REP MOVSB', 'L1: LOCK INC BX', 'L1 LOCK NOT WORD PTR [SI]'].map(lineOf),
   ['f0 fe 06 00 02', 'f0 00 06 00 02', 'f0 26 01 07', 'f0 f3 a4', 'f0 43', 'f0 f7 14']);
 check('$ after LOCK is the address of the line, and the lines after it come in their place',

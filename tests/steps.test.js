@@ -411,7 +411,7 @@ check('the marks: one region may not begin inside another, and each needs its ot
   [asmErrs('NOP\n;@step\nNOP\n;@step\nNOP\n;@end\n;@end'), asmErrs(';@end\nNOP'), asmErrs(';@step\nNOP'), asmErrs('NOP\n;@step\n; a note\nX DB 1\n;@end')],
   [['4 ;@step inside the region that begins at line 2: regions may not be nested or overlap, so end that one with ;@end first', '7 ;@end with no ;@step above it'],
    ['1 ;@end with no ;@step above it'], ['1 This ;@step has no ;@end below it'], ['2 The region from line 2 to line 5 has no instruction']]);
-check('the marks: what may follow them; ;@step with words other than changes is an ordinary comment, ;@end with other words ends an open region and is an ordinary comment elsewhere (before: errors, also for a program of v5), and a ; with a blank beside it begins a comment',
+check('the marks: what may follow them; ;@step with words other than changes is an ordinary comment, ;@end with other words ends an open region and is an ordinary comment elsewhere (before: errors, also for a program of the 2026-12-10 release), and a ; with a blank beside it begins a comment',
   [asmErrs(';@step\nNOP\n;@end PLAY'), asmErrs(';@step PLAY\nNOP\n;@end'), asmErrs(';@step changes\nNOP\n;@end'), asmErrs(';@step changes QX\nNOP\n;@end'),
    asmErrs(';@step changes nothing AX\nNOP\n;@end'), asmErrs(';@step changes DS:5..3\nNOP\n;@end'), asmErrs(';@step changes DS:NOPE\nNOP\n;@end'), asmErrs(';@stepping\nNOP\n;@step-by-step\n; @END'),
    asmErrs('NOP ;@end of setup\nNOP ;@step by step\nHLT'), asmErrs(';@step\nNOP\n;@end PLAY\nNOP\n;@end'), asmErrs(';@step changes AX;BX\nNOP\n;@end'),

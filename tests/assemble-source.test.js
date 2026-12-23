@@ -231,9 +231,9 @@ function errorsOf(src) { return assembleSource(src).errors; }
  ['DB 300', 'Value 300 does not fit in a byte']].forEach(function (c) {
   check('message: ' + c[0], errorsOf(c[0] + '\nHLT'), [{ ln: 1, msg: c[1] }]);
 });
-// INCLUDE as a name, as v4 took it (kod-3 #5): a label, an EQU, a DB or a DW
+// INCLUDE as a name, as the 2026-11-14 release took it (kod-3 #5): a label, an EQU, a DB or a DW
 // of that name. Before, each was "INCLUDE takes PATCALLS.INC only".
-check('INCLUDE: NOP, INCLUDE EQU 5, INCLUDE DB 5 and INCLUDE DW 5 assemble, as in v4',
+check('INCLUDE: NOP, INCLUDE EQU 5, INCLUDE DB 5 and INCLUDE DW 5 assemble, as in the 2026-11-14 release',
   ['INCLUDE: NOP\nJMP INCLUDE', 'INCLUDE EQU 5\nMOV AL,INCLUDE', 'INCLUDE DB 5\nMOV AL,[INCLUDE]', 'INCLUDE DW 5\nNOP', 'include: nop'].map(function (s) { var r = assembleSource('ORG 100H\n' + s); return r.ok ? r.symbols.has('INCLUDE') : r.errors; }),
   [true, true, true, true, true]);
 var longLine = 'X: DB ' + new Array(2101).join('1,') + '1';

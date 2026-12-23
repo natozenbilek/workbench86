@@ -9,7 +9,7 @@
 // the page busy, and a zip's note must say why the rest of it was not read:
 // the Markdown reader, app/render/markdown.js, comes with the engine
 // (tests/run.sh). index.html must fetch its scripts ahead of its Content
-// Security Policy.
+// Security Policy. The day of the release is shown everywhere, its number nowhere.
 //
 // Run whole: app/highlighter/constants.js, app/highlighter/render.js,
 // app/panels/display.js and app/examples.js. They touch no DOM when they load,
@@ -72,7 +72,7 @@ function shownText(html, allowed) {
 
 // The highlighters
 
-// In v4 the text between the coloured words went into the page as HTML, so
+// In the 2026-11-14 release the text between the coloured words went into the page as HTML, so
 // opening a .c, .cpp, .py, .java or .go file could run a script, and in an
 // .asm file <!-- and --> could hide lines that were still assembled.
 var HL_TAGS = /<span class="hl-[a-z]+( hl-occ)?">|<\/span>/g;
@@ -143,7 +143,7 @@ ed.value = '';
 
 // The memory view's ASCII column
 
-// In v4 every byte from 20H to 7EH went into the column as it was, so a
+// In the 2026-11-14 release every byte from 20H to 7EH went into the column as it was, so a
 // program's data, or a hex file loaded into memory, was written into the page
 // as HTML.
 var asciiCol = { innerHTML: '' };
@@ -309,5 +309,49 @@ var cspAt = INDEX.indexOf('<meta http-equiv="Content-Security-Policy"');
 check('index.html preloads its scripts, the same files in the same order, before the Content Security Policy',
   [preloads.length, preloads.join(' ') === scriptTags.join(' '), cspAt > 0 && INDEX.lastIndexOf('rel="preload"') < cspAt],
   [scriptTags.length, true, true]);
+
+// A release shows the day it went live, WB_DATE in app/serial/core.js, and never
+// its number, which is for the browser's cache (?v=) and the note above the editor.
+var SERIAL_SRC = readFile(TEST_ROOT + '/app/serial/core.js') || '';
+var relDate = (SERIAL_SRC.match(/^const WB_DATE = '(\d{4}-\d\d-\d\d)';$/m) || [])[1] || 'no WB_DATE';
+var relNumber = (SERIAL_SRC.match(/^const WB_VERSION = 'v(\d+)';$/m) || [])[1] || 'no WB_VERSION';
+function relDay(months) { var d = relDate.split('-'); return Number(d[2]) + ' ' + months.split(' ')[d[1] - 1] + ' ' + d[0]; }
+var dayEn = relDay('January February March April May June July August September October November December');
+var dayTr = relDay('Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık');
+check('the files that show the release show its day', [
+  ['CHANGELOG.md', '\n## ' + relDate + '\n'], ['README.md', dayEn], ['README.tr.md', dayTr],
+  ['docs/manual.md', 'describes the version of ' + dayEn], ['docs/manual.tr.md', dayTr],
+  ['howto/index.html', '<p class="hero-ver"><code>' + relDate + '</code></p>'], ['howto/index.html', 'workbench86 ' + relDate],
+  ['howto/img/d-version-check.en.svg', '>workbench86 ' + relDate + ' | ...<'], ['howto/img/d-version-check.tr.svg', '>workbench86 ' + relDate + ' | ...<']
+].filter(function (f) { return (readFile(TEST_ROOT + '/' + f[0]) || '').indexOf(f[1]) < 0; }), []);
+check('no file a reader opens shows a version number (a folder named v1. is an example, ?v= is for the cache)',
+  ['README.md', 'README.tr.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'index.html', 'howto/index.html', 'docs/manual.md', 'docs/manual.tr.md',
+    'docs/KNOWN_ISSUES.md', 'docs/hardware-guide.md', 'docs/lab-hizli-kullanim.md', 'paper/paper.md', 'howto/img/d-version-check.en.svg',
+    'howto/img/d-version-check.tr.svg'].reduce(function (seen, f) {
+    var text = readFile(TEST_ROOT + '/' + f);
+    if (!text) return seen.concat(f + ': not read');
+    return seen.concat((text.replace(/`v1\.`/g, '').match(/(^|[^\w?=.\/-])v\d+(\.\d+)?(?![\w-])/gm) || []).map(function (m) { return f + ': ' + m; }));
+  }, []), []);
+check('every ?v= of the page and of How to use is the number of the release, or a fix of it',
+  ['index.html', 'howto/index.html'].map(function (f) {
+    var all = (readFile(TEST_ROOT + '/' + f) || '').match(/\?v=[\d.]+/g) || [];
+    return all.length > 0 && all.every(function (q) { return q === '?v=' + relNumber || q.indexOf('?v=' + relNumber + '.') === 0; });
+  }), [true, true]);
+var noteText = '';
+try {
+  noteText = [["path: '", "path: '"], ["path: '", "path: '../"]].map(function (r) {
+    var note = { hidden: true }, msg = { textContent: '', appendChild: function (n) { this.textContent += n.textContent; } };
+    new Function('localStorage', 'document', SERIAL_SRC.match(/^const WB_VERSION = .*$/m)[0] + SERIAL_SRC.match(/^const WB_DATE = .*$/m)[0] +
+      SERIAL_SRC.match(/^const WB_PREVIOUS = .*$/m)[0].replace(r[0], r[1]) + '\n' +
+      pageFunction('app/serial/core.js', 'versionDay') + pageFunction('app/serial/core.js', 'versionNoteShow') + 'versionNoteShow();')(
+      { getItem: function () { return null; } },
+      { getElementById: function (id) { return id === 'versionNote' ? note : msg; }, createElement: function () { return {}; },
+        createTextNode: function (t) { return { textContent: t }; } });
+    return [note.hidden, msg.textContent];
+  });
+} catch (e) { noteText = 'the note threw: ' + e; }
+check('the note above the editor gives the day of this version and of the earlier one, here and in a dated copy', noteText, [
+  [false, 'This is a new version, of ' + dayEn + '. If something goes wrong in it, the version of 14 November 2026 is still there, with your files.'],
+  [false, 'This is the version of ' + dayEn + ', kept here as it was. If something goes wrong in it, the version of 14 November 2026 is still there, with your files.']]);
 
 report('html');
