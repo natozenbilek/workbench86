@@ -16,11 +16,13 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
 ## Unreleased
 
 ### Page
-- First lesson: a lesson on the page itself, with the real buttons. A strip under
-  the header says one thing and a ring marks where; when there is something to
-  do, the strip says what happened once it is done. In thirteen steps, each with
-  one new thing at most, the student runs a program of two lines, goes back,
-  changes a number, assembles and runs it again. In English and Turkish, from the
+- First lesson: a lesson on the page itself, with the real buttons. A balloon
+  says one thing beside a ring that marks where, and the rest of the page is
+  dimmed; when there is something to do, the balloon says what happened once it
+  is done. In fifteen steps, each with one new thing at most, the student runs a
+  program that adds two numbers, goes back, changes a number, assembles and runs
+  it again. A number flies from its line to AL when the line runs, and the text
+  is shown beside the copy in the processor. In English and Turkish, from the
   welcome screen, the ⋮ menu and the command palette.
 
 ## 2026-12-23

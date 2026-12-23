@@ -542,8 +542,8 @@ again, another file in front. A step must be done only by its own work, and
 otherwise name the button that brings the student back. The values the sentences
 name (AL is 05, 08, 09) must be the ones the engine gives. Every sentence must be
 there in both languages, with the same words marked, and every place and element
-the strip uses must exist. It reads `lessonState` from `app/lessons/ui.js`; the
-strip and the ring themselves need a browser.
+the balloon uses must exist. It reads `lessonState` from `app/lessons/ui.js`; the
+balloon and the ring themselves need a browser.
 
 `steps.test.js` checks the steps of the history: `app/main/calls.js`,
 `app/main/loops.js`, `app/main/regions.js`, `app/main/sim.js` and

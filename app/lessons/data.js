@@ -1,7 +1,7 @@
 // Lessons: what each step says, points at and waits for
 //
-// A lesson runs on the page itself (app/lessons/ui.js): a strip under the header
-// says one thing, a ring marks where, and the student does it with the real button.
+// A lesson runs on the page itself (app/lessons/ui.js): a balloon says one thing,
+// a ring marks where, and the student does it with the real button.
 //
 // Two rules, checked by tests/lessons.test.js:
 //   one step gives one new thing: teaches names it, null for a step that gives none;
@@ -9,13 +9,14 @@
 //
 // A step:
 //   say    what to do or to know; **word** is a name on the screen
-//   sees   a label of the page the step names only to say where a thing is
 //   at     what the ring marks (a place of LESSON_PLACES, ui.js), null for nothing
 //   ic     how many lines have run when the step starts and when it is done; the same
 //          twice for a step that is only read, null where it does not matter
 //   text   the number on line 2 of the program, prog the one in the processor:
 //          before the student's change, and after it
+//   pair   the balloon shows line 2 of the text beside line 2 of the processor's copy
 //   then   what to look at now that it is done, and look, the place the ring marks
+//   sees   a label of the page the step names only to say where a thing is
 // Text is [English, Turkish]. The words on the page are English in both.
 const LESSONS = [{
   id: 'first',
@@ -25,79 +26,95 @@ const LESSONS = [{
   program: '        MOV     AL,5\n        ADD     AL,3\n',
   steps: [
     {
-      teaches: 'order', kind: 'open', at: 'line1', text: 3, prog: 3, ic: [0, 0], look: 'line1',
-      say: ['The program of this lesson has two lines. Press Open it, on this strip.',
-        'Bu dersin programı iki satır. Bu şeritteki Aç düğmesine basın.'],
-      then: ['The two lines run one at a time, from top to bottom.',
-        'İki satır yukarıdan aşağıya, teker teker çalışır.'],
+      teaches: 'order', kind: 'open', at: 'program', text: 3, prog: 3, ic: [0, 0], look: 'program',
+      say: ['This program adds 5 and 3. Press Open it here.',
+        'Bu program 5 ile 3\'ü toplar. Buradaki Aç düğmesine basın.'],
+      then: ['The program has two lines. Each line is one small job, done from top to bottom.',
+        'Programın iki satırı var. Her satır küçük bir iş; işler yukarıdan aşağıya yapılır.'],
+    },
+    {
+      teaches: 'processor', at: 'cpu', text: 3, prog: 3, ic: [0, 0],
+      say: ['The processor does the jobs. It keeps its numbers in these boxes.',
+        'İşleri işlemci yapar. Sayıları bu kutularda tutar.'],
     },
     {
       teaches: 'AL', sees: 'AX', at: 'al', text: 3, prog: 3, ic: [0, 0],
-      say: ['**AL** is a small box in the processor that holds one number. It is in the ring, under AX.',
-        '**AL**, işlemcinin içinde tek sayı tutan küçük bir kutu. Halkanın içinde, AX\'in altında.'],
-    },
-    {
-      teaches: 'digits', at: 'al', text: 3, prog: 3, ic: [0, 0],
-      say: ['AL is 00 now, which is 0. The page always writes AL with two digits.',
-        'AL şimdi 00, yani 0. Sayfa AL\'yi hep iki haneyle yazar.'],
-    },
-    {
-      teaches: 'bar', at: 'line1', text: 3, prog: 3, ic: [0, 0],
-      say: ['The blue bar at the start of line 1 shows the line that runs next.',
-        '1. satırın başındaki mavi çubuk, sıradaki satırı gösterir.'],
+      say: ['This program uses one box: **AL**, the marked half of AX. There is 0 in it now.',
+        'Bu program tek kutu kullanır: AX\'in işaretli yarısı olan **AL**. Şimdi içinde 0 var.'],
     },
     {
       teaches: 'MOV', at: 'line1', text: 3, prog: 3, ic: [0, 0],
-      say: ['**MOV AL,5** puts 5 in AL. It has not run yet.',
-        '**MOV AL,5** satırı AL\'ye 5 koyar. Henüz çalışmadı.'],
+      say: ['The first job is **MOV AL,5**: put 5 in AL. It is not done yet.',
+        'İlk iş **MOV AL,5**: AL\'ye 5 koy. Henüz yapılmadı.'],
     },
     {
       teaches: 'Step', at: 'step', text: 3, prog: 3, ic: [0, 1], look: 'al',
-      say: ['Press **Step**. It runs one line.',
-        '**Step**\'e basın. Step tek satır çalıştırır.'],
-      then: ['The line ran: AL is 05.', 'Satır çalıştı: AL 05 oldu.'],
+      say: ['Press **Step**. The processor does one job.',
+        '**Step**\'e basın. İşlemci tek bir işi yapar.'],
+      then: ['The first job is done: 5 is in AL now.',
+        'İlk iş yapıldı: AL\'de artık 5 var.'],
+    },
+    {
+      teaches: 'digits', at: 'al', text: 3, prog: 3, ic: [1, 1],
+      say: ['It says 05, and that is 5. AL is always shown with two digits.',
+        'Burada 05 yazıyor, yani 5. AL hep iki haneyle gösterilir.'],
+    },
+    {
+      teaches: 'bar', at: 'line2', text: 3, prog: 3, ic: [1, 1],
+      say: ['The blue bar went down to the second line. It always shows the next job.',
+        'Mavi çubuk ikinci satıra indi. Hep sıradaki işi gösterir.'],
     },
     {
       teaches: 'ADD', at: 'line2', text: 3, prog: 3, ic: [1, 1],
-      say: ['The blue bar is on line 2 now. **ADD AL,3** adds 3 to the number in AL.',
-        'Mavi çubuk 2. satıra indi. **ADD AL,3** satırı AL\'deki sayıya 3 ekler.'],
+      say: ['The second job is **ADD AL,3**: add 3 to the number in AL.',
+        'İkinci iş **ADD AL,3**: AL\'deki sayıya 3 ekle.'],
     },
     {
       teaches: 'end', at: 'step', text: 3, prog: 3, ic: [1, 2], look: 'al',
-      say: ['Press **Step** again.', 'Yeniden **Step**\'e basın.'],
-      then: ['5 + 3: AL is 08. That was the last line, so the blue bar is gone.',
-        '5 + 3: AL 08 oldu. Son satır da çalıştı, bu yüzden mavi çubuk kalktı.'],
+      say: ['Press **Step** again.',
+        'Yeniden **Step**\'e basın.'],
+      then: ['5 + 3 is 8, and AL says 08. The program is over, so the blue bar is gone.',
+        '5 + 3 = 8, AL\'de de 08 yazıyor. Program bitti, bu yüzden mavi çubuk kalktı.'],
     },
     {
       teaches: 'Back', at: 'back', text: 3, prog: 3, ic: [2, 1], look: 'al',
       say: ['Press **← Back**. It undoes the last Step.',
-        '**← Back**\'e basın. Back son Step\'i geri alır.'],
-      then: ['AL is 05 again.', 'AL yeniden 05 oldu.'],
+        '**← Back**\'e basın. Son Step\'i geri alır.'],
+      then: ['The 3 is taken out again: AL is back to 05.',
+        'Eklenen 3 geri alındı: AL yeniden 05.'],
     },
     {
-      teaches: 'loaded', at: null, text: 3, prog: 3, ic: [1, 1],
-      say: ['When you opened the program, the page loaded it into the processor too.',
-        'Programı açtığınızda sayfa onu işlemciye de yükledi.'],
+      teaches: 'copy', pair: true, at: 'program', text: 3, prog: 3, ic: [1, 1],
+      say: ['The processor does not look at this text. It runs its own copy, made when you opened the program.',
+        'İşlemci buradaki metne bakmaz, kendindeki kopyayı çalıştırır. Kopya, programı açtığınızda oluştu.'],
     },
     {
-      teaches: 'change', kind: 'edit', at: 'line2', text: 4, prog: 3, ic: null, look: 'line2',
-      say: ['Now change the program: on line 2, write 4 in place of 3.',
-        'Şimdi programı değiştirin: 2. satırda 3 yerine 4 yazın.'],
-      stray: ['Line 2 must be ADD AL,4.', '2. satır ADD AL,4 olmalı.'],
-      then: ['The text has 4 now. The program in the processor still has 3.',
-        'Metinde artık 4 var. İşlemcideki programda hala 3 var.'],
+      teaches: 'change', kind: 'edit', pair: true, at: 'line2', text: 4, prog: 3, ic: null, look: 'line2',
+      say: ['Let the program add 4: on line 2, write 4 in place of 3.',
+        'Program 4 eklesin: 2. satırda 3 yerine 4 yazın.'],
+      stray: ['Line 2 must be ADD AL,4.',
+        '2. satır ADD AL,4 olmalı.'],
+      then: ['Only your text changed. The copy in the processor still has 3.',
+        'Yalnız metniniz değişti. İşlemcideki kopyada 3 duruyor.'],
     },
     {
-      teaches: 'Assemble', kind: 'load', at: 'assemble', text: 4, prog: 4, ic: [0, 0], look: 'al',
-      say: ['Press **Assemble**. It loads the program in your text into the processor.',
-        '**Assemble**\'a basın. Assemble metninizdeki programı işlemciye yükler.'],
-      then: ['The program is back at its start: the blue bar is on line 1 and AL is 00.',
-        'Program başa döndü: mavi çubuk 1. satırda, AL 00.'],
+      teaches: 'Assemble', kind: 'load', pair: true, at: 'assemble', text: 4, prog: 4, ic: [0, 0], look: 'line1',
+      say: ['Press **Assemble**. It updates the copy in the processor from your text.',
+        '**Assemble**\'a basın. İşlemcideki kopyayı metninize göre yeniler.'],
+      then: ['Both have 4 now. Assemble also takes the program back to its start: AL is 00.',
+        'Artık ikisinde de 4 var. Assemble programı başa da alır: AL yeniden 00.'],
     },
     {
       teaches: null, at: 'step', text: 4, prog: 4, ic: [0, 2], look: 'al',
-      say: ['Press **Step** two times.', 'İki kez **Step**\'e basın.'],
-      then: ['5 + 4: AL is 09. Your change works.', '5 + 4: AL 09 oldu. Değişikliğiniz çalıştı.'],
+      say: ['Press **Step** two times to see the new answer.',
+        'Yeni sonucu görmek için iki kez **Step**\'e basın.'],
+      then: ['5 + 4 is 9, and AL says 09. Your change works.',
+        '5 + 4 = 9, AL\'de de 09 yazıyor. Değişikliğiniz çalıştı.'],
+    },
+    {
+      teaches: null, kind: 'last', at: 'file', text: 4, prog: 4, ic: null,
+      say: ['You always work like this: write, press Assemble, then Step and see what changes. Your program is in My files.',
+        'Hep böyle çalışılır: yazın, Assemble\'a basın, Step ile ne değiştiğine bakın. Programınız My files\'ta.'],
     },
   ],
 }];
@@ -117,6 +134,7 @@ function lessonNumber(text) {
 function lessonNow(lesson, at, done, s) {
   let steps = lesson.steps, step = steps[at], read = !step.then;
   let ready = s.onFile && s.text === step.text && s.prog === step.prog && !s.running;
+  if (step.kind === 'last') return { at, done: true, away: false, fix: null };   // the goodbye: true whatever the student does now
   if (step.kind === 'open') return { at, done: done || (ready && s.ic === 0), away: false, fix: null };
   if (!s.onFile) return { at, done: done && !read, away: true, fix: null };
   if (done && !read) return { at, done, away: false, fix: null };

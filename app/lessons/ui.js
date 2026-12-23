@@ -1,13 +1,14 @@
-// Lessons UI: the strip under the header and the ring around the next control
+// Lessons UI: the ring around the next control and the balloon beside it
 //
-// The strip (#lesson, index.html) is part of the page's column, so it covers
-// nothing. It changes nothing in the simulator: it looks at the page's state ten
-// times a second while a lesson is open, and says the next thing when the student
-// has done this one. Texts and rules: app/lessons/data.js.
+// The balloon (#lesson, index.html) stands beside the ring, clear of the program
+// and of AL; on a narrow screen it is a strip under the header. The rest of the
+// page is dimmed. Nothing here changes the simulator: it looks at the page's state
+// ten times a second while a lesson is open, and says the next thing when the
+// student has done this one. Texts and rules: app/lessons/data.js.
 
 const LESSON_LANG_KEY = 'workbench86_howto_lang';   // the How to use page's own key: one choice for both
 let lesson286 = null;   // { lesson, at, done, away }
-let lessonTimer286 = 0, lessonDrawn286 = '', lessonSeen286 = '';
+let lessonTimer286 = 0, lessonDrawn286 = '', lessonSeen286 = '', lessonIc286 = null;
 
 function lessonLang() {
   try { return localStorage.getItem(LESSON_LANG_KEY) === 'tr' ? 'tr' : 'en'; } catch (_) { return lessonLang.kept || 'en'; }
@@ -19,6 +20,7 @@ function lessonLangToggle() {
 }
 const LESSON_WORDS = {
   next: ['Next', 'Sonraki'], open: ['Open it', 'Aç'], end: ['End the lesson', 'Dersi bitir'], close: ['Close the lesson', 'Dersi kapat'],
+  mine: ['Your text', 'Metniniz'], theirs: ['In the processor', 'İşlemcide'],
   away: ['The lesson goes on in its own program. Open it to continue.', 'Ders kendi programında sürüyor. Devam etmek için onu açın.'],
   locked: ['A board is connected, so the simulator is paused. Press **Disconnect** or **Simulate anyway** to go on with the lesson.',
     'Kart bağlı olduğu için simülatör duruyor. Derse devam etmek için **Disconnect** ya da **Simulate anyway**\'e basın.'],
@@ -51,39 +53,52 @@ const LESSON_PLACES = {
   back: () => document.getElementById('stepBackBtn'),
   run: () => document.getElementById('runBtn'),
   assemble: () => document.getElementById('asmBtn'),
+  cpu: () => document.querySelector('#rgGP'),
   al: () => document.querySelector('#rgGP .rv-split'),   // the AX card is the first: AH:AL
+  program: () => lns,   // its two lines
   line1: () => lns.querySelector('[data-line="1"]'),
   line2: () => lns.querySelector('[data-line="2"]'),
+  file: () => document.querySelector('#fbTree .fb-file.active'),
 };
 // The element to mark, or the header's button that shows its hidden panel.
 function lessonPlace(name) {
   if (!name) return { el: null };
   let el = LESSON_PLACES[name]();
   if (lessonShown(el)) return { el };
-  let hidden = !name.startsWith('line') && document.querySelector('.mn').classList.contains('rp-hidden');
+  let hidden = !/^(program|line|file)/.test(name) && document.querySelector('.mn').classList.contains('rp-hidden');
   return hidden ? { el: document.getElementById('debugBtn'), hidden } : { el: null };
 }
-// Where it is on the screen: of AL the second number of AH:AL, of a line its whole width.
+// The numbers of the program as the editor shows them, one on each line.
+const lessonNumbers = () => [...document.querySelectorAll('#edHL .hl-n')];
+// Where it is on the screen: of AL the second number of AH:AL, of a line its text.
 function lessonBox(el) {
+  if (el === lns) {
+    let [a, b] = ['line1', 'line2'].map(n => lessonBox(LESSON_PLACES[n]() || lns.lastElementChild));
+    return { left: a.left, right: Math.max(a.right, b.right), top: a.top, bottom: b.bottom };
+  }
   let r = el.getBoundingClientRect(), right = r.right, left = r.left;
   if (el.classList.contains('rv-split')) {
     let half = document.createRange();
     half.setStart(el.firstChild, 3); half.setEnd(el.firstChild, 5);
     r = half.getBoundingClientRect(); left = r.left - 2; right = r.right + 2;
-  } else if (el.parentElement === lns) right = document.querySelector('.ed-wrap').getBoundingClientRect().right;
+  } else if (el.parentElement === lns) {
+    let ends = lessonNumbers().map(n => n.getBoundingClientRect()).filter(n => n.bottom > r.top + 4 && n.top < r.bottom - 4).map(n => n.right);
+    right = ends.length ? Math.max(...ends) + 6 : document.querySelector('.ed-wrap').getBoundingClientRect().right;
+  }
   return { left, right, top: r.top, bottom: r.bottom };
 }
 
 function lessonStart(id) {
   let l = LESSONS.find(x => x.id === id) || LESSONS[0];
   lesson286 = { lesson: l, at: 0, done: false, away: false };
-  // Its program is an example like the others, in the Explorer from here on.
+  // Its program is an example like the others, so the first edit copies it to My
+  // files. The Explorer lists the examples of Object.keys(EX_META): not this one,
+  // or the student would see two files of one name.
   if (EX[l.key] === undefined) {
     EX[l.key] = l.program;
-    EX_META[l.key] = { file: l.file, category: 'demos' };
-    buildExDropdown();
+    Object.defineProperty(EX_META, l.key, { value: { file: l.file, category: 'demos' } });
   }
-  lessonDrawn286 = lessonSeen286 = '';
+  lessonDrawn286 = lessonSeen286 = ''; lessonIc286 = null;
   document.getElementById('lesson').hidden = false;
   if (!lessonTimer286) lessonTimer286 = setInterval(lessonLook, 100);
   lessonLook();
@@ -93,7 +108,7 @@ function lessonClose() {
   clearInterval(lessonTimer286);
   lessonTimer286 = 0; lesson286 = null;
   document.getElementById('lesson').hidden = true;
-  document.getElementById('lessonRing').hidden = true;
+  document.getElementById('lessonRing').hidden = document.getElementById('lessonDim').hidden = true;
   let to = [document.querySelector('#edWelcome:not([hidden]) .ew-action'), ed].find(lessonShown);
   if (to) to.focus({ preventScroll: true });
 }
@@ -108,7 +123,7 @@ function lessonOpen() {
   if (tab) { tab.content = l.program; tab.dirty = false; if (activeTabKey === l.key) ed.value = l.program; }
   loadExByKey(l.key);
 }
-// The strip's button: open the program, Next, or the end.
+// The balloon's button: open the program, Next, or the end.
 function lessonGo() {
   let L = lesson286;
   if (L.away || !L.done) lessonOpen();
@@ -138,7 +153,8 @@ function lessonLook() {
   let place = L.away || locked || open ? { el: null } : lessonPlace(told ? step.look : fix ? fix[0] : step.at);
   if (place.hidden) text += ' ' + LESSON_WORDS.hidden[tr];
   let btn = locked ? '' : L.away || open ? LESSON_WORDS.open[tr] : L.done ? LESSON_WORDS[last ? 'end' : 'next'][tr] : '';
-  let sig = [L.at, L.done, tr, text, btn].join('|');
+  let pair = step.pair && !L.away && !locked && s.prog === s.prog;   // not when another program is in the processor
+  let sig = [L.at, L.done, tr, text, btn, pair, s.text, s.prog].join('|');
   if (sig !== lessonDrawn286) {
     lessonDrawn286 = sig;
     let box = document.getElementById('lesson'), go = document.getElementById('lessonGo');
@@ -147,24 +163,35 @@ function lessonLook() {
     document.getElementById('lessonTitle').textContent = L.lesson.title[tr];
     document.getElementById('lessonAt').textContent = (L.at + 1) + ' / ' + L.lesson.steps.length;
     lessonText(document.getElementById('lessonSay'), text);
+    let two = document.getElementById('lessonPair');
+    two.hidden = !pair;
+    two.classList.toggle('differ', s.text !== s.prog);
+    [LESSON_WORDS.mine[tr], 'ADD AL,' + (s.text === s.text ? s.text : '?'), LESSON_WORDS.theirs[tr], 'ADD AL,' + s.prog].forEach((t, i) => { two.children[i].textContent = t; });
     if (!btn && document.activeElement === go) box.focus();
     go.hidden = !btn; go.textContent = btn;
+    document.getElementById('lessonLangBtn').hidden = L.at > 0;   // chosen once, on the first step, and remembered
     document.getElementById('lessonLangBtn').textContent = tr ? 'EN' : 'TR';
     document.getElementById('lessonLangBtn').setAttribute('aria-label', tr ? 'Read the lesson in English' : 'Dersi Türkçe oku');
     document.getElementById('lessonX').setAttribute('aria-label', LESSON_WORDS.close[tr]);
   }
-  lessonRing(place.el, [L.at, told, now.fix, !!place.hidden].join());
+  let box = lessonRing(place.el, [L.at, told, now.fix, !!place.hidden].join());
+  let lit = lessonLit(box);
+  lessonDim(box && step.kind !== 'last' ? lit : null);
+  lessonBalloon(box, lit, !!place.el && !!place.el.closest('#lns, .lp'));
+  if (s.onFile && !s.running && s.text === s.prog && lessonIc286 !== null && s.ic === lessonIc286 + 1) lessonFly(s.ic);
+  lessonIc286 = s.onFile ? s.ic : null;
 }
 
 // The ring lies over the page and takes no click. It is drawn from where the
 // element is now, as a Step draws the registers and the line numbers anew.
+// Returns where it is, null when it is not shown.
 function lessonRing(el, key) {
   let ring = document.getElementById('lessonRing');
-  if (!el || document.querySelector('.exp-ov:not([hidden]), .guide-ov:not([hidden]), .cmd-palette:not([hidden])')) { ring.hidden = true; return; }
+  if (!el || document.querySelector('.exp-ov:not([hidden]), .guide-ov:not([hidden]), .cmd-palette:not([hidden])')) { ring.hidden = true; return null; }
   if (key !== lessonSeen286) {   // a new place: into view once, then the student scrolls freely
     lessonSeen286 = key;
     if (el.parentElement === lns) scrollToLine(+el.dataset.line);
-    let r = el.getBoundingClientRect(), top = document.getElementById('lesson').getBoundingClientRect().bottom;
+    let r = lessonBox(el), top = lessonNarrow() ? document.getElementById('lesson').getBoundingClientRect().bottom : 0;
     if (r.top < top || r.bottom > innerHeight || lessonHides(el, r)) el.scrollIntoView({ block: 'center' });
   }
   let b = lessonBox(el);
@@ -173,6 +200,69 @@ function lessonRing(el, key) {
   ring.style.top = b.top - 2 + 'px';
   ring.style.width = b.right - b.left + 4 + 'px';
   ring.style.height = b.bottom - b.top + 4 + 'px';
+  return ring.hidden ? null : b;
+}
+// What stays bright and what the balloon does not cover: the ring's place, the
+// program's two lines and the card of AL.
+function lessonLit(box) {
+  let boxes = ['line1', 'line2'].map(n => LESSON_PLACES[n]()).filter(e => lessonShown(e)).map(e => [e, lessonBox(e)]);
+  let al = LESSON_PLACES.al(), card = al && al.closest('.rc');
+  if (lessonShown(card)) boxes.push([card, card.getBoundingClientRect()]);
+  return boxes.filter(([e, b]) => !lessonHides(e, b)).map(x => x[1]).concat(box || []);
+}
+// The rest of the page under a thin layer of its own background, which takes no click.
+function lessonDim(lit) {
+  let dim = document.getElementById('lessonDim');
+  dim.hidden = !lit;
+  if (!lit) return;
+  // Each bright box once: where two overlap, evenodd would dim them again.
+  let area = b => (b.right - b.left) * (b.bottom - b.top);
+  let holes = lit.filter((a, i) => !lit.some((b, j) => j !== i && b.left <= a.left && b.right >= a.right && b.top <= a.top && b.bottom >= a.bottom &&
+    (area(b) > area(a) || j < i)));
+  let path = 'path(evenodd, "M0 0H' + innerWidth + 'V' + innerHeight + 'H0Z' + holes.map(b =>
+    'M' + Math.round(b.left - 3) + ' ' + Math.round(b.top) + 'H' + Math.round(b.right + 3) + 'V' + Math.round(b.bottom) + 'H' + Math.round(b.left - 3) + 'Z').join('') + '")';
+  if (dim.lessonPath !== path) dim.style.clipPath = dim.lessonPath = path;
+}
+const lessonNarrow = () => matchMedia('(max-width: 768px)').matches;
+// The balloon beside the ring: the first side with room where it covers nothing
+// bright. With no ring it stands at the top of the editor. beside: a line or a
+// file, whose sides are free, so right comes first; a button has a row of buttons.
+function lessonBalloon(box, lit, beside) {
+  let el = document.getElementById('lesson'), side = '', x = '', y = '', arrow = 0;
+  if (!lessonNarrow()) {
+    let w = el.offsetWidth, h = el.offsetHeight, gap = 14, mid = box && (box.left + box.right) / 2;
+    let fit = (v, size, room) => Math.max(8, Math.min(v, room - size - 8));
+    let page = document.querySelector('.ed-wrap').getBoundingClientRect();
+    x = fit((page.left + page.right - w) / 2, w, innerWidth); y = 56;
+    if (box) {
+      let along = fit(mid - w / 2, w, innerWidth), up = fit(box.top - 16, h, innerHeight);
+      let at = { below: [along, box.bottom + gap], right: [box.right + gap, up], left: [box.left - gap - w, up], above: [along, box.top - gap - h] };
+      let free = ([l, t]) => l >= 8 && t >= 8 && l + w <= innerWidth - 8 && t + h <= innerHeight - 8 &&
+        !lit.some(b => l < b.right && l + w > b.left && t < b.bottom && t + h > b.top);
+      side = (beside ? ['right', 'below', 'above', 'left'] : ['below', 'left', 'above', 'right']).find(k => free(at[k])) || '';
+      if (side) [x, y] = at[side];
+      else { x = innerWidth - w - 8; y = innerHeight - h - 8; }
+      arrow = side === 'below' || side === 'above' ? mid - x : (box.top + box.bottom) / 2 - y;
+    }
+    x = Math.round(x) + 'px'; y = Math.round(y) + 'px';
+  }
+  if (el.style.left !== x) el.style.left = x;
+  if (el.style.top !== y) el.style.top = y;
+  if (el.dataset.side !== side) el.dataset.side = side;
+  el.style.setProperty('--lesson-arrow', Math.round(arrow) + 'px');
+}
+// A line ran: its number goes from the line to AL, for the eye to follow.
+function lessonFly(line) {
+  let from = lessonNumbers()[line - 1], al = LESSON_PLACES.al();
+  if (!from || !lessonShown(al) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let a = from.getBoundingClientRect(), b = lessonBox(al), chip = document.createElement('div');
+  if (lessonHides(from, a) || lessonHides(al, b)) return;
+  chip.className = 'lesson-fly'; chip.textContent = from.textContent; chip.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(chip);
+  let go = (x, y, o) => ({ transform: `translate(${x}px, ${y}px)`, opacity: o });
+  let to = [b.right - chip.offsetWidth + 6, (b.top + b.bottom - chip.offsetHeight) / 2];
+  let run = chip.animate([go(a.left - 6, a.top - 2, 1), { ...go(...to, 1), offset: .85 }, go(...to, 0)], { duration: 900, easing: 'ease-in-out' });
+  run.onfinish = run.oncancel = () => chip.remove();
 }
 // Whether the element is scrolled out of a box that holds it.
 function lessonHides(el, r) {
@@ -185,7 +275,7 @@ function lessonHides(el, r) {
   return y < 0 || y > innerHeight;
 }
 
-// A key pressed on the strip is not for the board (core/io/state.js queues the
+// A key pressed on the balloon is not for the board (core/io/state.js queues the
 // keys pressed outside the editor); shortcuts and function keys go through.
 ['keydown', 'keypress'].forEach(t => document.getElementById('lesson').addEventListener(t, function (e) {
   if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Enter' || e.key.length === 1)) e.stopPropagation();

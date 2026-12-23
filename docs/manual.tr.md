@@ -10,7 +10,7 @@ Chrome ya da Edge kullanın. Editör ve simülatör her tarayıcıda çalışır
 
 ## Kısa bir ilk program
 
-En kısa başlangıç sayfanın kendisinde: karşılama ekranında ya da üst çubuktaki ⋮ menüsünde First lesson'a basın. Ders iki satırlık bir programı on üç küçük adımda işler: programı satır satır çalıştırır, geri gelir, bir sayıyı değiştirir ve yeniden çalıştırırsınız. Nasıl işlediği [İlk ders](#ilk-ders) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
+En kısa başlangıç sayfanın kendisinde: karşılama ekranında ya da üst çubuktaki ⋮ menüsünde First lesson'a basın. Ders iki satırlık bir programı on beş küçük adımda işler: programı satır satır çalıştırır, geri gelir, bir sayıyı değiştirir ve yeniden çalıştırırsınız. Nasıl işlediği [İlk ders](#ilk-ders) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
 
 Sayfada üç sütun var. Solda Explorer durur: dosyalarınız ve örnekler. Ortada editör durur. Sağda Debug paneli durur: çalıştırma düğmeleri panelin üstündedir, register'lar ve bellek onların altındadır.
 
@@ -513,12 +513,12 @@ workbench86 bu iş akışını değiştirmiyor, etrafına tam bir IDE kuruyor. N
 
 ## İlk ders
 
-Ders sayfanın kendisinde, gerçek düğmelerle yürür. Üst çubuğun altındaki şerit tek bir şey söyler, sarı bir halka da yerini gösterir: bir düğme, programın bir satırı ya da AL'deki sayı. Yapılacak bir iş varsa, yaptığınızda şerit yeşile döner ve ne olduğunu söyler. Sonraki düğmesi sıradaki adıma geçirir. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
+Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı ya da AL'deki sayı. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
 
 - Karşılama ekranından, üst çubuktaki ⋮ menüsünden ve command palette'ten açılır. × dersi istediğiniz an kapatır; ders her zaman 1. adımdan başlar.
-- Şeritteki TR ve EN dersin dilini değiştirir. How to use sayfası da aynı seçimi kullanır.
-- Ders sizin yerinize hiçbir şeye basmaz. Programı `first-lesson.asm` bir örnektir (dersi ilk başlattığınız andan sayfayı yenileyene kadar demos klasöründe durur); bu yüzden değişikliğiniz, her örnekte olduğu gibi, My files'taki bir kopyaya gider.
-- Run gibi başka bir düğmeye basarsanız şerit sizi hangi düğmenin geri getireceğini söyler. Başka bir dosya açarsanız şerit bekler; Aç düğmesi dersin programını geri getirir. Debug paneli gizliyse halka, onu gösteren üst çubuk düğmesini işaretler.
+- İlk adımdaki TR ya da EN düğmesi dersin dilini değiştirir. How to use sayfası da aynı seçimi kullanır.
+- Ders sizin yerinize hiçbir şeye basmaz. Programı `first-lesson.asm` Explorer'da listelenmeyen bir örnektir; bu yüzden değişikliğiniz, her örnekte olduğu gibi, My files'taki bir kopyaya gider.
+- Run gibi başka bir düğmeye basarsanız balon sizi hangi düğmenin geri getireceğini söyler. Başka bir dosya açarsanız balon bekler; Aç düğmesi dersin programını geri getirir. Debug paneli gizliyse halka, onu gösteren üst çubuk düğmesini işaretler.
 - Kart bağlıyken simülatör durur; ders de siz Disconnect'e ya da Simulate anyway'e basana kadar bekler.
 
 ## How to use sayfası
@@ -881,7 +881,7 @@ workbench86/
 │   │                             bottom.js (Terminal ve Problems sekmeleri)
 │   ├── highlighter/              render.js, constants.js
 │   ├── guide/                    data.js, ui.js
-│   ├── lessons/                  data.js (adımlar), ui.js (şerit ve halka)
+│   ├── lessons/                  data.js (adımlar), ui.js (balon ve halka)
 │   ├── serial/                   core.js, upload.js
 │   ├── ui/                       command-palette.js, search-replace.js,
 │   │                             resize-handles.js, keyboard-nav.js,
