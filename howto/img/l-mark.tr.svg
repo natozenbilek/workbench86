@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 140" width="680" height="140" role="img" aria-labelledby="l-mark-tr-t l-mark-tr-d" lang="tr">
+<title id="l-mark-tr-t">Cevapsız byte</title>
+<desc id="l-mark-tr-d">Terminalde B0 05 [!] 04 03 EB FA. Altında Warning W02.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-text3" x="20" y="14" width="640" height="112" rx="8" stroke-width="3"/>
+<path class="n s-text3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20,44 h640"/>
+<text class="tx f-text2" x="34" y="35" font-size="15" font-weight="700">Terminal</text>
+<text class="tm f-text" x="40" y="78" font-size="22" font-weight="700">B0 05</text>
+<rect class="f-amb-l s-amb" x="116" y="56" width="48" height="30" rx="5" stroke-width="2.5"/>
+<text class="tm f-amb" x="121" y="78" font-size="22" font-weight="700">[!]</text>
+<text class="tm f-text" x="174" y="78" font-size="22" font-weight="700">04 03 EB FA</text>
+<text class="tm f-amb" x="40" y="112" font-size="16" font-weight="700">[Warning W02] 1 byte(s) got no reply from the board.</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 178" width="680" height="178" role="img" aria-labelledby="l-waits-en-t l-waits-en-d" lang="en">
+<title id="l-waits-en-t">A wait at every step</title>
+<desc id="l-waits-en-d">2 seconds for a fresh PAT:, else U01. C command 3 seconds, U02. Each byte 2 seconds, [!]. End of writing 5 seconds, U03. 8 seconds for G, then running.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-blu" x="14" y="20" width="116" height="54" rx="6" stroke-width="2.5"/>
+<text class="tx f-blu m" x="72" y="43" font-size="14.5" font-weight="700">fresh PAT:</text>
+<text class="tx f-text2 m" x="72" y="64" font-size="14" font-weight="700">at most 2 s</text>
+<path class="n s-red" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M72,78 v24 m-6,-7 l6,7 l6,-7"/>
+<rect class="f-bg s-red" x="24" y="108" width="96" height="34" rx="5" stroke-width="2.5"/>
+<text class="tm f-red m" x="72" y="131" font-size="17" font-weight="700">U01</text>
+<path class="n s-text3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M132,47 h12 m-5,-5 l5,5 l-5,5"/>
+<rect class="f-bg s-blu" x="146" y="20" width="116" height="54" rx="6" stroke-width="2.5"/>
+<text class="tx f-blu m" x="204" y="43" font-size="14.5" font-weight="700">C command</text>
+<text class="tx f-text2 m" x="204" y="64" font-size="14" font-weight="700">at most 3 s</text>
+<path class="n s-red" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M204,78 v24 m-6,-7 l6,7 l6,-7"/>
+<rect class="f-bg s-red" x="156" y="108" width="96" height="34" rx="5" stroke-width="2.5"/>
+<text class="tm f-red m" x="204" y="131" font-size="17" font-weight="700">U02</text>
+<path class="n s-text3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M264,47 h12 m-5,-5 l5,5 l-5,5"/>
+<rect class="f-bg s-blu" x="278" y="20" width="116" height="54" rx="6" stroke-width="2.5"/>
+<text class="tx f-blu m" x="336" y="43" font-size="14.5" font-weight="700">each byte</text>
+<text class="tx f-text2 m" x="336" y="64" font-size="14" font-weight="700">at most 2 s</text>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M336,78 v24 m-6,-7 l6,7 l6,-7"/>
+<rect class="f-bg s-amb" x="288" y="108" width="96" height="34" rx="5" stroke-width="2.5"/>
+<text class="tm f-amb m" x="336" y="131" font-size="17" font-weight="700">[!]</text>
+<path class="n s-text3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M396,47 h12 m-5,-5 l5,5 l-5,5"/>
+<rect class="f-bg s-blu" x="410" y="20" width="116" height="54" rx="6" stroke-width="2.5"/>
+<text class="tx f-blu m" x="468" y="43" font-size="14.5" font-weight="700">end of writing</text>
+<text class="tx f-text2 m" x="468" y="64" font-size="14" font-weight="700">at most 5 s</text>
+<path class="n s-red" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M468,78 v24 m-6,-7 l6,7 l6,-7"/>
+<rect class="f-bg s-red" x="420" y="108" width="96" height="34" rx="5" stroke-width="2.5"/>
+<text class="tm f-red m" x="468" y="131" font-size="17" font-weight="700">U03</text>
+<path class="n s-text3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M528,47 h12 m-5,-5 l5,5 l-5,5"/>
+<rect class="f-bg s-blu" x="542" y="20" width="116" height="54" rx="6" stroke-width="2.5"/>
+<text class="tx f-blu m" x="600" y="43" font-size="14.5" font-weight="700">G</text>
+<text class="tx f-text2 m" x="600" y="64" font-size="14" font-weight="700">at most 8 s</text>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M600,78 v24 m-6,-7 l6,7 l6,-7"/>
+<rect class="f-bg s-amb" x="552" y="108" width="96" height="34" rx="5" stroke-width="2.5"/>
+<text class="tm f-amb m" x="600" y="131" font-size="17" font-weight="700">running</text>
+<text class="tx f-text2 m" x="340" y="166" font-size="15" font-weight="700">&#8595; no answer</text>
+</svg>

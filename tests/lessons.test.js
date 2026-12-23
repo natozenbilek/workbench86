@@ -25,7 +25,7 @@ var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pa
   'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
   'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short',
   'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S', 'baud', 'start bit', 'data bit', 'stop bit', 'frame', '8N2',
-  'Device', 'monitor', 'Terminal', 'Upload and Run', 'segment', 'offset'];
+  'Device', 'monitor', 'Terminal', 'Upload and Run', 'segment', 'offset', 'U01'];
 var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
@@ -52,7 +52,7 @@ L.LESSONS.forEach(function (l) {
   check(l.id + ': no step teaches a thing again', twice, []);
   check(l.id + ': no sentence names what no step has taught yet', early, []);
   check(l.id + ': what is taught by its name is named in that step', l.steps.filter(function (s) {
-    return /^[A-Z]/.test(s.teaches || '') && !s.say.every(function (t) { return names(t).indexOf(s.teaches) >= 0; });
+    return /^[A-Z]/.test(s.teaches || '') && !sentences(s).some(function (both) { return both.every(function (t) { return names(t).indexOf(s.teaches) >= 0; }); });
   }).length, 0);
   check(l.id + ': its program uses only the taught names', names(l.program || '').filter(function (w) { return known.concat(labels).indexOf(w) < 0; }), []);
   check(l.id + ': no sentence is over 90 characters, no step says over two', l.steps.filter(function (s) {
@@ -627,5 +627,32 @@ check('k: the lines of the Terminal are those the page writes', [
   up.indexOf("'UPLOAD: ' + total + 'B @ '") > 0, up.indexOf("' (C + ESC exit) ===") > 0, up.indexOf("'TX: C 0080:'") > 0, up.indexOf("'TX: G 0080:'") > 0, up.indexOf("'Uploading ' + sent + '/' + total") > 0,
   core.indexOf('=== SUCCESS ===') > 0, core.indexOf('--- Program is running on the board.') > 0, core.indexOf('=== FAILED: ') > 0, /'BOARD RUNNING'/.test(readFile(TEST_ROOT + '/app/render/core.js'))], [true, true, true, true, true, true, true, true, true]);
 check('k: the commands and the number of bytes in the sentences', [tells(5, 'say', ['C 0080:' + START]), tells(7, 'say', ['G 0080:' + START]), CODES.length], [true, true, 6]);
+
+// The twelfth lesson: the errors of an upload. The codes, the lines and the seconds in
+// its drawings must be those of the page.
+begin(11); sentAt = null;
+check('l: each step in turn, and the ones that send wait for it', lesson.steps.map(function (s, i) {
+  at = i; done = false; var before = look(); sentAt = i; var after = look();
+  return before[1] === (s.kind !== 'send') && after[1] && before[2] === null;
+}).indexOf(false), -1);
+check('l: every step is a drawing, and only what is sent moves', lesson.steps.filter(function (s) {
+  return !s.pic || s.at || ['en', 'tr'].some(function (l) { return (drawn(s.pic, l).indexOf('data-go=') > 0) !== (s.kind === 'send'); });
+}).length, 0);
+var RESULTS = new Function(/const NO_PROMPT_HELP = .*;/.exec(core)[0] + core.slice(core.indexOf('const BOARD_RESULT_MSG'), core.indexOf('function reportBoardResult')) + 'return BOARD_RESULT_MSG;')();
+// How long an upload waits, in the order it sends (upload.js), and G (core.js).
+var WAITS = (up.slice(up.indexOf('async function uploadSegmentsAndRun')).match(/sendAndWait\([^\n]*?, (\d+), gen\)/g) || []).map(function (w) { return +/, (\d+), gen/.exec(w)[1] / 1000; });
+var WAIT_G = +/'G 0080:' \+ addrStr \+ '\\r\\n', PAT_PROMPT, (\d+), gen/.exec(core)[1] / 1000;
+['en', 'tr'].forEach(function (l) {
+  var w = said('l-waits', l);
+  check('l ' + l + ': the waits drawn are the page\'s', w.filter(function (t) { return / \d+ sn?$/.test(t); }).map(function (t) { return +/\d+/.exec(t)[0]; }), [WAITS[0], WAITS[1], WAITS[2], WAITS[3] + WAITS[4], WAIT_G]);
+  check('l ' + l + ': and so are the codes', w.filter(function (t) { return /^U0/.test(t); }), ['no-prompt', 'no-c', 'no-exit'].map(function (r) { return RESULTS[r][0]; }));
+  check('l ' + l + ': the lines of U01 are those of the page', [up.indexOf('[WARN] No PAT: prompt.') > 0 && said('l-u01', l).indexOf('[WARN] No PAT: prompt.') > 0, said('l-u01', l).some(function (t) { return t === '[Error ' + RESULTS['no-prompt'][0] + '] ' + RESULTS['no-prompt'][1].split('. ')[0] + '.'; }), said('l-code', l).slice(-3).filter(function (t) { return RESULTS['no-prompt'][1].indexOf(t.replace(' ...', '').slice(0, 30)) > 0; }).length], [true, true, 2]);
+  check('l ' + l + ': and the line of the fix', core.indexOf(said('l-u01-fix', l).filter(function (t) { return /^\[OK\]/.test(t); })[0]) > 0, true);
+  check('l ' + l + ': the marked byte and its warning', [said('l-mark', l).filter(function (t) { return t === '[!]'; }).length, up.indexOf(" byte(s) got no reply from the board.") > 0 && said('l-mark', l).some(function (t) { return t === '[Warning W02] 1 byte(s) got no reply from the board.'; }), said('l-mark', l).join(' ').replace('[!] ', '').indexOf(CODES.join(' ')) > 0, drawn('l-mark', l).indexOf(' ' + CODES.join(' ').replace('05', '05 [!]') + '.') > 0], [1, true, true, true]);
+  check('l ' + l + ': the program is at 0100, and G goes elsewhere', [said('l-e30', l).slice(0, 7).join(' '), said('l-e30', l).indexOf('TX: G 0080:0500') > 0], [CODES.join(' ') + ' ' + START, true]);
+});
+assemble('ORG 0500H\nMOV AL,5\nORG 0600H\nMOV AL,1');
+check('l: ORG puts the program where the drawings say', asmLines.filter(function (a) { return a.bytes.length; }).map(function (a) { return hex(a.addr, 4); }), ['0500', '0600']);
+check('l: an error of the board has the code it says', [RESULTS.error[0], tells(9, 'say', [RESULTS.error[0]]), readFile(TEST_ROOT + '/docs/hardware-guide.md').indexOf(said('l-e30', 'en').filter(function (t) { return /^ERROR/.test(t); })[0]) > 0], ['B01', true, true]);
 
 report('lessons');

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 160" width="680" height="160" role="img" aria-labelledby="l-code-en-t l-code-en-d" lang="en">
+<title id="l-code-en-t">An error code</title>
+<desc id="l-code-en-d">U01: U says it happened in an upload, 01 which error it is. The sentence beside it says what to do.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-red" x="40" y="30" width="150" height="72" rx="8" stroke-width="3"/>
+<text class="tm f-blu m" x="88" y="82" font-size="46" font-weight="700">U</text>
+<text class="tm f-red m" x="142" y="82" font-size="46" font-weight="700">01</text>
+<path class="n s-blu" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M88,110 v14"/>
+<text class="tx f-blu m" x="70" y="146" font-size="16" font-weight="700">U: upload</text>
+<path class="n s-red" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M142,110 v14"/>
+<text class="tx f-red m" x="166" y="146" font-size="16" font-weight="700">which error</text>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M204,66 h40 m-8,-7 l8,7 l-8,7"/>
+<rect class="f-bg s-grn" x="258" y="30" width="390" height="72" rx="8" stroke-width="3"/>
+<text class="tx f-text" x="276" y="60" font-size="15" font-weight="600">If the last program is still running,</text>
+<text class="tx f-text" x="276" y="84" font-size="15" font-weight="700">press PAT RESET, wait for PAT:, ...</text>
+<text class="tx f-grn m" x="453" y="130" font-size="17" font-weight="700">what to do</text>
+</svg>

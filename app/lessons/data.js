@@ -930,6 +930,84 @@ const LESSONS = [{
         'Her yüklemeden önce PAT RESET\'e basıp PAT: gelmesini siz beklersiniz. Upload and Run\'dan sonra sayfa kendisi bekler.'],
     },
   ],
+}, {
+  id: 'board-errors',
+  title: ['Error U01 and ERROR 30', 'Error U01 ve ERROR 30'],
+  key: null, file: null,
+  drawn: true,   // it goes on where the upload lesson stopped
+  steps: [
+    {
+      teaches: 'U01', kind: 'send', pic: 'l-u01', at: null, btn: ['Upload and Run', 'Upload and Run'], sees: 'RESET',
+      say: ['The program of the last lesson still runs on the board. Do not press PAT RESET this time: press Upload and Run.',
+        'Geçen dersin programı kartta çalışıyor. Bu kez PAT RESET\'e basmadan Upload and Run\'a basın.'],
+      then: ['The board is busy with its loop, so it did not answer. The page gave up the upload and wrote **Error U01**.',
+        'Kart kendi loop\'uyla meşgul, cevap vermedi. Sayfa da yüklemeyi bıraktı ve **Error U01** yazdı.'],
+    },
+    {
+      teaches: 'error codes', pic: 'l-code', at: null,
+      say: ['Every error of the page has a code like this. U is for upload, and the sentence beside the code says what to do.',
+        'Sayfanın yazdığı her hatanın böyle bir kodu var. U yükleme demektir, kodun yanındaki cümle de ne yapacağınızı söyler.'],
+    },
+    {
+      teaches: 'back at PAT', kind: 'send', pic: 'l-u01-fix', at: null, btn: ['PAT RESET', 'PAT RESET'], sees: 'RESET',
+      say: ['The sentence of U01 says: press PAT RESET. Do it now.',
+        'U01\'in cümlesi PAT RESET\'e basın diyor. Şimdi basın.'],
+      then: ['The program stopped, and the page says the board is ready again. Now you can upload.',
+        'Program durdu, sayfa da kartın yeniden hazır olduğunu yazdı. Artık yükleyebilirsiniz.'],
+    },
+    {
+      teaches: 'waits', pic: 'l-waits', at: null,
+      say: ['The page waits for an answer at every step of an upload. If none comes, you see what is below that step.',
+        'Sayfa yüklemenin her adımında cevap bekler. Cevap gelmezse o adımın altındaki yazıyı görürsünüz.'],
+    },
+    {
+      teaches: 'no reply', pic: 'l-mark', at: null,
+      say: ['A byte with no answer does not stop the upload. The page puts **[!]** after it and warns at the end: if the program acts odd, upload again.',
+        'Cevabı gelmeyen bir byte yüklemeyi durdurmaz. Sayfa ardına **[!]** koyar, sonda uyarır: program tuhaf davranırsa yeniden yükleyin.'],
+    },
+    {
+      teaches: 'ORG', pic: 'l-org', at: null,
+      say: ['**ORG** at the top of a program says where it goes, and without one that is 0100. After ORG 0500H it is 0500.',
+        'Programın başındaki **ORG**, nereye yazılacağını söyler. ORG yoksa 0100\'e yazılır, ORG 0500H derseniz 0500\'e.'],
+    },
+    {
+      teaches: 'two pieces', pic: 'l-two-org', at: null, sees: 'komut',
+      say: ['A program may have more than one ORG. Each piece goes with a C of its own, and G goes to the first one in the text.',
+        'Bir programda birden çok ORG olabilir. Her parça kendi C komutuyla gider, G de metinde ilk yazılan parçaya.'],
+    },
+    {
+      teaches: 'ERROR', kind: 'send', pic: 'l-e30', at: null, btn: ['G', 'G'], sees: 'komut',
+      say: ['You can type a command in the Terminal yourself. The program is at 0100, but tell the board to start at 0500: press the G button.',
+        'Terminal\'e komutu elle de yazabilirsiniz. Program 0100\'de, ama karta 0500\'den başla deyin: G düğmesine basın.'],
+      then: ['Your program is not there, only odd bytes. The board met one it does not know and wrote **ERROR 30**.',
+        'Orada programınız yok, rastgele byte\'lar var. Kart tanımadığı birine rastladı ve **ERROR 30** yazdı.'],
+    },
+    {
+      teaches: 'who writes it', pic: 'l-who', at: null,
+      say: ['Error U01 is written by the page, ERROR 30 by the board. When the page sees an error of the board it writes Error B01.',
+        'Error U01\'i sayfa yazar, ERROR 30\'u kart. Sayfa, kartın bir hatasını görünce Error B01 yazar.'],
+    },
+    {
+      teaches: 'the same place', pic: 'l-same-place', at: null,
+      say: ['With ERROR 30, look at the Terminal. The place after C and G must be the one in your ORG, or 0100 without an ORG.',
+        'ERROR 30 görünce Terminal\'e bakın. C ve G\'den sonraki yer, ORG\'unuzdaki yer olmalı, ORG yoksa 0100.'],
+    },
+    {
+      teaches: 'old copy', pic: 'l-reload', at: null,
+      say: ['If your ORG is right and C shows another place, the browser has an old copy of the page. Reload it with **Ctrl+Shift+R**, your files stay.',
+        'ORG\'unuz doğru ama C başka bir yer gösteriyorsa tarayıcı sayfanın eski kopyasını açmıştır. **Ctrl+Shift+R** ile yenileyin, dosyalarınız durur.'],
+    },
+    {
+      teaches: 'past the end', pic: 'l-past-end', at: null,
+      say: ['If all three are the same, look at the end of your program. With no JMP back at the end the processor runs on past it.',
+        'Üçü de aynıysa programınızın sonuna bakın. Sonda geri döndüren bir JMP yoksa işlemci programın ötesine geçer.'],
+    },
+    {
+      teaches: null, kind: 'last', pic: 'l-fixes', at: null, sees: 'RESET',
+      say: ['An error is not the end: read the code, do what it says, press PAT RESET and upload again.',
+        'Hata yolun sonu değildir: kodu okuyun, dediğini yapın, PAT RESET\'e basıp yeniden yükleyin.'],
+    },
+  ],
 }];
 
 // The lesson to open when none is chosen: the first one not finished yet, and the

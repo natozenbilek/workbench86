@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 184" width="680" height="184" role="img" aria-labelledby="l-org-en-t l-org-en-d" lang="en">
+<title id="l-org-en-t">ORG and the C line</title>
+<desc id="l-org-en-d">The text says ORG 0500H. In the terminal the C and G lines say 0080:0500.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-blu-l s-blu" x="24" y="18" width="250" height="110" rx="8" stroke-width="3"/>
+<text class="tm f-amb" x="48" y="56" font-size="20" font-weight="700">ORG  0500H</text>
+<text class="tm f-text" x="48" y="84" font-size="20" font-weight="600">MOV  AL,5</text>
+<text class="tm f-text" x="48" y="112" font-size="20" font-weight="600">...</text>
+<path class="n s-amb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M288,50 H352 m-10,-8 l10,8 l-10,8"/>
+<rect class="f-bg s-text3" x="366" y="18" width="290" height="110" rx="8" stroke-width="3"/>
+<path class="n s-text3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M366,48 h290"/>
+<text class="tx f-text2" x="380" y="39" font-size="15" font-weight="700">Terminal</text>
+<text class="tm f-blu" x="382" y="76" font-size="20" font-weight="700">TX: C 0080:</text>
+<text class="tm f-amb" x="514" y="76" font-size="20" font-weight="700">0500</text>
+<text class="tm f-blu" x="382" y="108" font-size="20" font-weight="700">TX: G 0080:</text>
+<text class="tm f-amb" x="514" y="108" font-size="20" font-weight="700">0500</text>
+<text class="tx f-blu m" x="149" y="152" font-size="17" font-weight="700">your text</text>
+<text class="tx f-text2 m" x="511" y="152" font-size="17" font-weight="700">the page</text>
+<text class="tx f-text2 m" x="149" y="174" font-size="14" font-weight="600">H: goes at the end of the number</text>
+</svg>

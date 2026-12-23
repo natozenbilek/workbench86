@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 164" width="680" height="164" role="img" aria-labelledby="l-fixes-tr-t l-fixes-tr-d" lang="tr">
+<title id="l-fixes-tr-t">Hata ve yapılacak iş</title>
+<desc id="l-fixes-tr-d">Error U01: PAT RESET'e basın. ERROR 30: ORG ile C satırını karşılaştırın. Başka bir kod: yanındaki cümleyi okuyun.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-blu" x="24" y="12" width="190" height="40" rx="6" stroke-width="3"/>
+<text class="tm f-blu m" x="119" y="38" font-size="18" font-weight="700">Error U01</text>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M220,32 h40 m-8,-7 l8,7 l-8,7"/>
+<text class="tx f-text" x="274" y="38" font-size="17.5" font-weight="600">karttaki PAT RESET'e basın</text>
+<rect class="f-bg s-grn" x="24" y="62" width="190" height="40" rx="6" stroke-width="3"/>
+<text class="tm f-grn m" x="119" y="88" font-size="18" font-weight="700">ERROR 30</text>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M220,82 h40 m-8,-7 l8,7 l-8,7"/>
+<text class="tx f-text" x="274" y="88" font-size="17.5" font-weight="600">ORG, C ve G aynı mı? Sonra programın sonu</text>
+<rect class="f-bg s-text3" x="24" y="112" width="190" height="40" rx="6" stroke-width="3"/>
+<text class="tx f-text2 m" x="119" y="138" font-size="18" font-weight="600">başka bir kod</text>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M220,132 h40 m-8,-7 l8,7 l-8,7"/>
+<text class="tx f-text" x="274" y="138" font-size="17.5" font-weight="600">kodun yanındaki cümleyi okuyun</text>
+</svg>

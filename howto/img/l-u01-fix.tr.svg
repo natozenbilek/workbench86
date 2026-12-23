@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 194" width="680" height="194" role="img" aria-labelledby="l-u01-fix-tr-t l-u01-fix-tr-d" lang="tr">
+<title id="l-u01-fix-tr-t">Kart yeniden PAT:'ta</title>
+<desc id="l-u01-fix-tr-d">PAT RESET'e basılınca [FF], PAT: ve Board is back at PAT: geliyor; etiket BOARD oluyor.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-text3" x="20" y="14" width="376" height="136" rx="8" stroke-width="3"/>
+<path class="n s-text3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20,44 h376"/>
+<text class="tx f-text2" x="34" y="35" font-size="15" font-weight="700">Terminal</text>
+<text class="tm f-text3" x="36" y="66" font-size="16" font-weight="600">[Error U01] ...</text>
+<rect class="f-bg s-amb" x="20" y="158" width="186" height="28" rx="5" stroke-width="1.5"/>
+<circle class="f-amb" cx="36" cy="172" r="6"/>
+<text class="tm f-amb" x="50" y="178" font-size="16" font-weight="700">BOARD RUNNING</text>
+<rect class="f-grn-l s-grn" x="436" y="14" width="220" height="136" rx="10" stroke-width="3"/>
+<path class="n s-amb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M512,74 A22,22 0 1 1 490,52 m-7,-7 l7,7 l-7,7"/>
+<circle class="f-bg s-text" cx="600" cy="74" r="22" stroke-width="4"/>
+<circle class="f-text" cx="600" cy="74" r="13"/>
+<text class="tm f-text m" x="600" y="122" font-size="14" font-weight="700">PAT RESET</text>
+<g data-go="0,0" data-at="0" data-dur="200" opacity="0"><circle class="n s-amb" cx="600" cy="74" r="31" stroke-width="5"/></g>
+<g data-go="0,0" data-at="500" data-dur="200" opacity="0"><rect class="f-bg s-grn" x="458" y="42" width="64" height="64" rx="5" stroke-width="2.5"/>
+<text class="tm f-grn m" x="490" y="81" font-size="15" font-weight="700">PAT:</text></g>
+<g data-go="0,0" data-at="1000" data-dur="200" opacity="0"><text class="tm f-text2" x="36" y="90" font-size="16" font-weight="700">[FF]</text></g>
+<g data-go="0,0" data-at="1300" data-dur="200" opacity="0"><text class="tm f-text" x="36" y="114" font-size="18" font-weight="700">PAT:</text></g>
+<g data-go="0,0" data-at="1800" data-dur="200" opacity="0"><text class="tm f-grn" x="36" y="138" font-size="16" font-weight="700">[OK] Board is back at PAT:</text>
+<rect class="f-bg" x="21" y="159" width="184" height="26" rx="0" stroke-width="0"/>
+<circle class="f-grn" cx="36" cy="172" r="6"/><text class="tm f-grn" x="50" y="178" font-size="16" font-weight="700">BOARD</text></g>
+<text class="tx f-grn m" x="546" y="174" font-size="17" font-weight="700">DIGIAC 2000</text>
+</svg>

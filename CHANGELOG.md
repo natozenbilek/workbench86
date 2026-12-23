@@ -29,15 +29,15 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
   over it with the list beside Step, the seventh is about the Explorer, where
   the files are kept, and Download, the eighth and the ninth show in moving
   drawings how bits, and then a letter in its frame, go over the cable to the
-  board, and in the tenth and the eleventh the student connects a board that is
-  drawn and uploads a program to it. A drawing shows the browser and the board,
-  another a text and its machine code, a third the place of each line, and an
-  arrow where a `JMP`, a `CALL` or a `RET` goes. A number flies from its line
-  to AL when the line runs, and the text is shown beside the copy in the
-  processor. Previous brings an earlier step back to read. The finished lessons
-  are marked in the list of the lessons, and the welcome screen opens the next.
-  In English and Turkish, from the welcome screen, and from Lessons in the ⋮
-  menu and the command palette.
+  board, and in the next three the student connects a board that is drawn,
+  uploads a program to it, and meets Error U01 and `ERROR 30`. A drawing shows
+  the browser and the board, another a text and its machine code, a third the
+  place of each line, and an arrow where a `JMP`, a `CALL` or a `RET` goes. A
+  number flies from its line to AL when the line runs, and the text is shown
+  beside the copy in the processor. Previous brings an earlier step back to
+  read. The finished lessons are marked in the list of the lessons, and the
+  welcome screen opens the next. In English and Turkish, from the welcome
+  screen, and from Lessons in the ⋮ menu and the command palette.
 - In Safari, Run at 500 Hz ran about 250 instructions a second and at 100 Hz
   about 83, because Safari fires a page's timers less often. Both keep their
   speed now.
