@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 154" width="680" height="154" role="img" aria-labelledby="l-up3-tr-t l-up3-tr-d" lang="tr">
+<title id="l-up3-tr-t">Üç iş, tek basış</title>
+<desc id="l-up3-tr-d">Üç kutu: assemble eder, karta yazar, çalıştırır. Hata varsa ilk kutuda durur.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-blu-l s-blu" x="24" y="28" width="186" height="72" rx="8" stroke-width="3"/>
+<text class="tm f-blu m" x="42" y="48" font-size="17" font-weight="700">1</text>
+<text class="tx f-text m" x="117" y="74" font-size="17" font-weight="700">assemble eder</text>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M215,64 h25 m-8,-7 l8,7 l-8,7"/>
+<rect class="f-amb-l s-amb" x="246" y="28" width="186" height="72" rx="8" stroke-width="3"/>
+<text class="tm f-amb m" x="264" y="48" font-size="17" font-weight="700">2</text>
+<text class="tx f-text m" x="339" y="74" font-size="17" font-weight="700">karta yazar</text>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M437,64 h25 m-8,-7 l8,7 l-8,7"/>
+<rect class="f-grn-l s-grn" x="468" y="28" width="186" height="72" rx="8" stroke-width="3"/>
+<text class="tm f-grn m" x="486" y="48" font-size="17" font-weight="700">3</text>
+<text class="tx f-text m" x="561" y="74" font-size="17" font-weight="700">çalıştırır</text>
+<path class="n s-red" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M117,104 v16"/>
+<text class="tx f-red m" x="130" y="140" font-size="16" font-weight="700">hata varsa burada durur</text>
+</svg>

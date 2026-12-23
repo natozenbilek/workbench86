@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 186" width="680" height="186" role="img" aria-labelledby="l-segoff-en-t l-segoff-en-d" lang="en">
+<title id="l-segoff-en-t">Segment and offset</title>
+<desc id="l-segoff-en-d">0080:0100. 0080 names where a part of the board begins. The six bytes of the program are in that part, 0100 further on.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<text class="tm f-blu m" x="250" y="44" font-size="34" font-weight="700">0080</text>
+<text class="tm f-text m" x="318" y="43" font-size="34" font-weight="700">:</text>
+<text class="tm f-amb m" x="386" y="44" font-size="34" font-weight="700">0100</text>
+<text class="tx f-blu m" x="250" y="68" font-size="16" font-weight="700">segment</text>
+<text class="tx f-amb m" x="386" y="68" font-size="16" font-weight="700">offset</text>
+<rect class="f-bg s-text3" x="24" y="100" width="632" height="46" rx="6" stroke-width="2"/>
+<rect class="f-blu-l s-blu" x="150" y="100" width="420" height="46" rx="6" stroke-width="3"/>
+<path class="n s-blu" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M250,76 L150,96" stroke-dasharray="5 5"/>
+<path class="n s-amb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M386,76 L346,96" stroke-dasharray="5 5"/>
+<rect class="f-bg s-amb" x="334" y="109" width="28" height="28" rx="4" stroke-width="2"/>
+<text class="tm f-amb m" x="348" y="128" font-size="13" font-weight="700">B0</text>
+<rect class="f-bg s-amb" x="364" y="109" width="28" height="28" rx="4" stroke-width="2"/>
+<text class="tm f-amb m" x="378" y="128" font-size="13" font-weight="700">05</text>
+<rect class="f-bg s-amb" x="394" y="109" width="28" height="28" rx="4" stroke-width="2"/>
+<text class="tm f-amb m" x="408" y="128" font-size="13" font-weight="700">04</text>
+<rect class="f-bg s-amb" x="424" y="109" width="28" height="28" rx="4" stroke-width="2"/>
+<text class="tm f-amb m" x="438" y="128" font-size="13" font-weight="700">03</text>
+<rect class="f-bg s-amb" x="454" y="109" width="28" height="28" rx="4" stroke-width="2"/>
+<text class="tm f-amb m" x="468" y="128" font-size="13" font-weight="700">EB</text>
+<rect class="f-bg s-amb" x="484" y="109" width="28" height="28" rx="4" stroke-width="2"/>
+<text class="tm f-amb m" x="498" y="128" font-size="13" font-weight="700">FA</text>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M152,158 H330 m-9,-6 l9,6 l-9,6"/>
+<text class="tm f-amb m" x="240" y="178" font-size="15" font-weight="700">0100</text>
+<text class="tx f-blu m" x="500" y="168" font-size="16" font-weight="700">a part of the board</text>
+</svg>

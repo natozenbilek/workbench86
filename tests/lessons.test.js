@@ -25,7 +25,7 @@ var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pa
   'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
   'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short',
   'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S', 'baud', 'start bit', 'data bit', 'stop bit', 'frame', '8N2',
-  'Device', 'monitor', 'Terminal'];
+  'Device', 'monitor', 'Terminal', 'Upload and Run', 'segment', 'offset'];
 var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
@@ -71,6 +71,7 @@ L.LESSONS.forEach(function (l) {
     return [s.at, s.also].some(function (p) { return p && UI.indexOf('\n  ' + p + ': ') < 0; }) || (s.then && !l.drawn && UI.indexOf('\n  ' + s.look + ': ') < 0);
   }).length, 0);
 });
+check('a button of the balloon with its own name is named in the sentence before it', L.LESSONS.map(function (l) { return l.steps.filter(function (s) { return s.btn && !s.say.every(function (t, i) { return t.indexOf(s.btn[i]) > 0; }); }).length; }).filter(Boolean), []);
 check('the names check sees an instruction, a register and a word', names('**SUB** takes BX, see memory'), ['SUB', 'BX', 'memory']);
 var ids = (UI.match(/getElementById\('([^']+)'\)/g) || []).map(function (m) { return m.slice(16, -2); });
 check('the page has the elements the lesson uses', [ids.length > 5, ids.filter(function (id) { return (PAGE + PANELS).indexOf('id="' + id + '"') < 0; })], [true, []]);
@@ -583,7 +584,6 @@ check('j: a step shows a drawing or a place of the page, and only what is sent m
   if (!s.pic) return !s.at || s.kind;
   return s.at || ['en', 'tr'].some(function (l) { return (drawn(s.pic, l).indexOf('data-go=') > 0) !== (s.kind === 'send'); });
 }).length, 0);
-check('j: a button of its own is named in the sentence before it', lesson.steps.filter(function (s) { return s.btn && !s.say.every(function (t, i) { return t.indexOf(s.btn[i]) > 0; }); }).length, 0);
 function said(name, l) { return (drawn(name, l).match(/<text[^>]*>[^<]*/g) || []).map(function (t) { return t.replace(/<[^>]*>/, ''); }); }
 ['en', 'tr'].forEach(function (l) {
   check('j ' + l + ': the words of the page in the drawings are the page\'s', [
@@ -596,5 +596,36 @@ function said(name, l) { return (drawn(name, l).match(/<text[^>]*>[^<]*/g) || []
   check('j ' + l + ': after PAT RESET first [FF], then PAT:', (drawn('l-pat', l).match(/data-at="(\d+)"[^>]*><text[^>]*>([^<]*)/g) || []).map(function (t) { return t.replace(/^.*>/, ''); }), ['[FF]', 'PAT:']);
 });
 check('j: the pins in the sentence', lesson.steps[2].say.map(function (t) { return [/2 (is )?RX/, /3 (is )?TX/, /5 (is )?GND/].every(function (r) { return r.test(t); }); }), [true, true]);
+
+// The eleventh lesson: an upload, drawn. The program is that of the fifth lesson, and
+// each line of the Terminal must be one the page writes (app/serial/).
+begin(10); sentAt = null;
+check('k: each step in turn, and the ones that send wait for it', lesson.steps.map(function (s, i) {
+  at = i; done = false; var before = look(); sentAt = i; var after = look();
+  return before[1] === (s.kind !== 'send') && after[1] && before[2] === null;
+}).indexOf(false), -1);
+check('k: a step shows a drawing or a place of the page, and only what is sent moves', lesson.steps.filter(function (s) {
+  if (!s.pic) return !s.at || s.kind;
+  return s.at || ['en', 'tr'].some(function (l) { return (drawn(s.pic, l).indexOf('data-go=') > 0) !== (s.kind === 'send'); });
+}).length, 0);
+load(V);
+var up = readFile(TEST_ROOT + '/app/serial/upload.js'), CODES = asmLines.reduce(function (a, l) { return a.concat(l.bytes.map(function (b) { return hex(b, 2); })); }, []), START = hex(asmLines[0].addr, 4);
+['en', 'tr'].forEach(function (l) {
+  var codes = function (n) { return said(n, l).filter(function (t) { return /^[0-9A-F]{2}$/.test(t); }).join(' '); };
+  check('k ' + l + ': the bytes drawn are those of the program', [codes('l-six'), codes('l-bytes'), codes('l-go'), codes('l-segoff'), said('l-six', l).slice(0, 7).filter(function (t) { return /^[A-Z]{3} /.test(t); }).length], [CODES.join(' '), CODES.join(' '), CODES.join(' '), CODES.join(' '), 3]);
+  check('k ' + l + ': the page counts to the last byte', said('l-bytes', l).filter(function (t) { return /^Uploading/.test(t); }), ['0'].concat(CODES).map(function (c, i) { return 'Uploading ' + i + '/' + CODES.length; }));
+  check('k ' + l + ': the header is the one of this upload', said('l-ask', l).indexOf('=== UPLOAD: ' + CODES.length + 'B @ ' + hex(asmLines[0].addr, 3) + 'H (C + ESC exit) ===') > 0, true);
+  check('k ' + l + ': C and G name the place the program starts at', [said('l-c', l).indexOf('TX: C 0080:' + START) > 0, said('l-go', l).indexOf('TX: G 0080:' + START) > 0, said('l-segoff', l).slice(0, 3).join('')], [true, true, '0080:' + START]);
+  check('k ' + l + ': one byte after another, each with its answer', (function () {
+    var t = (drawn('l-bytes', l).match(/<g data-go="-?\d+,0" data-at="\d+"/g) || []).map(function (g) { return /"(-?\d+),0" data-at="(\d+)"/.exec(g); }).filter(function (m) { return +m[1]; });
+    return t.length === 2 * CODES.length && t.every(function (m, i) { return (+m[1] > 0) === (i % 2 === 0) && (!i || +m[2] > +t[i - 1][2]); });
+  })(), true);
+  var sum = said('l-segadd', l).filter(function (t) { return /^[0-9]$/.test(t); }).join('');
+  check('k ' + l + ': the sum drawn is segment times 16 plus offset', sum, ('0080' + '0' + START + ('0000' + (0x80 * 16 + asmLines[0].addr).toString(16)).slice(-5)));
+});
+check('k: the lines of the Terminal are those the page writes', [
+  up.indexOf("'UPLOAD: ' + total + 'B @ '") > 0, up.indexOf("' (C + ESC exit) ===") > 0, up.indexOf("'TX: C 0080:'") > 0, up.indexOf("'TX: G 0080:'") > 0, up.indexOf("'Uploading ' + sent + '/' + total") > 0,
+  core.indexOf('=== SUCCESS ===') > 0, core.indexOf('--- Program is running on the board.') > 0, core.indexOf('=== FAILED: ') > 0, /'BOARD RUNNING'/.test(readFile(TEST_ROOT + '/app/render/core.js'))], [true, true, true, true, true, true, true, true, true]);
+check('k: the commands and the number of bytes in the sentences', [tells(5, 'say', ['C 0080:' + START]), tells(7, 'say', ['G 0080:' + START]), CODES.length], [true, true, 6]);
 
 report('lessons');

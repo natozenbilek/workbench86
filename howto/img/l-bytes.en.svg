@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 172" width="680" height="172" role="img" aria-labelledby="l-bytes-en-t l-bytes-en-d" lang="en">
+<title id="l-bytes-en-t">The bytes one by one</title>
+<desc id="l-bytes-en-d">The bytes B0 05 04 03 EB FA go to the board one by one; after each the board sends a colon.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<text class="tx f-text3 m" x="340" y="29" font-size="15" font-weight="700">Uploading 0/6</text>
+<path class="n s-blu" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M196,104 H484"/>
+<path class="n s-grn" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M484,124 H196"/>
+<rect class="n s-text3" x="16" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="486" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<text class="tm f-text2 m" x="500" y="140" font-size="11" font-weight="700">0100</text>
+<rect class="n s-text3" x="46" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="516" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="76" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="546" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="106" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="576" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="136" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="606" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="166" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<rect class="n s-text3" x="636" y="92" width="28" height="30" rx="4" stroke-width="1.5"/>
+<text class="tm f-text2 m" x="650" y="140" font-size="11" font-weight="700">0105</text>
+<g data-go="0,0" data-at="0" data-dur="200" opacity="0"><rect class="f-bg s-amb" x="262" y="10" width="156" height="26" rx="5" stroke-width="2"/>
+<text class="tx f-amb m" x="340" y="29" font-size="15" font-weight="700">Uploading 1/6</text></g>
+<g data-go="0,0" data-at="700" data-dur="200" opacity="0"><rect class="f-bg s-amb" x="262" y="10" width="156" height="26" rx="5" stroke-width="2"/>
+<text class="tx f-amb m" x="340" y="29" font-size="15" font-weight="700">Uploading 2/6</text></g>
+<g data-go="0,0" data-at="1400" data-dur="200" opacity="0"><rect class="f-bg s-amb" x="262" y="10" width="156" height="26" rx="5" stroke-width="2"/>
+<text class="tx f-amb m" x="340" y="29" font-size="15" font-weight="700">Uploading 3/6</text></g>
+<g data-go="0,0" data-at="2100" data-dur="200" opacity="0"><rect class="f-bg s-amb" x="262" y="10" width="156" height="26" rx="5" stroke-width="2"/>
+<text class="tx f-amb m" x="340" y="29" font-size="15" font-weight="700">Uploading 4/6</text></g>
+<g data-go="0,0" data-at="2800" data-dur="200" opacity="0"><rect class="f-bg s-amb" x="262" y="10" width="156" height="26" rx="5" stroke-width="2"/>
+<text class="tx f-amb m" x="340" y="29" font-size="15" font-weight="700">Uploading 5/6</text></g>
+<g data-go="0,0" data-at="3500" data-dur="200" opacity="0"><rect class="f-bg s-amb" x="262" y="10" width="156" height="26" rx="5" stroke-width="2"/>
+<text class="tx f-amb m" x="340" y="29" font-size="15" font-weight="700">Uploading 6/6</text></g>
+<g data-go="470,0" data-at="0" data-dur="600"><rect class="f-bg s-amb" x="16" y="92" width="28" height="30" rx="4" stroke-width="2.5"/><text class="tm f-amb m" x="30" y="113" font-size="15" font-weight="700">B0</text></g>
+<g data-go="-240,0" data-at="500" data-dur="450" data-gone="1" opacity="0"><text class="tm f-grn m" x="456" y="121" font-size="24" font-weight="700">:</text></g>
+<g data-go="470,0" data-at="700" data-dur="600"><rect class="f-bg s-amb" x="46" y="92" width="28" height="30" rx="4" stroke-width="2.5"/><text class="tm f-amb m" x="60" y="113" font-size="15" font-weight="700">05</text></g>
+<g data-go="-240,0" data-at="1200" data-dur="450" data-gone="1" opacity="0"><text class="tm f-grn m" x="456" y="121" font-size="24" font-weight="700">:</text></g>
+<g data-go="470,0" data-at="1400" data-dur="600"><rect class="f-bg s-amb" x="76" y="92" width="28" height="30" rx="4" stroke-width="2.5"/><text class="tm f-amb m" x="90" y="113" font-size="15" font-weight="700">04</text></g>
+<g data-go="-240,0" data-at="1900" data-dur="450" data-gone="1" opacity="0"><text class="tm f-grn m" x="456" y="121" font-size="24" font-weight="700">:</text></g>
+<g data-go="470,0" data-at="2100" data-dur="600"><rect class="f-bg s-amb" x="106" y="92" width="28" height="30" rx="4" stroke-width="2.5"/><text class="tm f-amb m" x="120" y="113" font-size="15" font-weight="700">03</text></g>
+<g data-go="-240,0" data-at="2600" data-dur="450" data-gone="1" opacity="0"><text class="tm f-grn m" x="456" y="121" font-size="24" font-weight="700">:</text></g>
+<g data-go="470,0" data-at="2800" data-dur="600"><rect class="f-bg s-amb" x="136" y="92" width="28" height="30" rx="4" stroke-width="2.5"/><text class="tm f-amb m" x="150" y="113" font-size="15" font-weight="700">EB</text></g>
+<g data-go="-240,0" data-at="3300" data-dur="450" data-gone="1" opacity="0"><text class="tm f-grn m" x="456" y="121" font-size="24" font-weight="700">:</text></g>
+<g data-go="470,0" data-at="3500" data-dur="600"><rect class="f-bg s-amb" x="166" y="92" width="28" height="30" rx="4" stroke-width="2.5"/><text class="tm f-amb m" x="180" y="113" font-size="15" font-weight="700">FA</text></g>
+<g data-go="-240,0" data-at="4000" data-dur="450" data-gone="1" opacity="0"><text class="tm f-grn m" x="456" y="121" font-size="24" font-weight="700">:</text></g>
+<text class="tx f-blu m" x="105" y="162" font-size="17" font-weight="700">the page</text>
+<text class="tx f-grn m" x="575" y="162" font-size="17" font-weight="700">DIGIAC 2000</text>
+<text class="tx f-grn m" x="340" y="162" font-size="15" font-weight="700">: next one</text>
+</svg>

@@ -10,7 +10,7 @@ First time here? Do the first program in [README.md](../README.md), or the short
 
 ## Your first program
 
-The quickest start is on the page itself: press First lesson on the welcome screen, or Lessons in the header's ⋮ menu. The first lesson runs a program of two lines with Step and goes back, in small steps. In the second you change the program and assemble it, the third is about Run, Pause, the speed and Reset, in the fourth Assemble finds an error, the fifth reads what a Step did, the sixth is about the list beside Step, the seventh about files and saving, the eighth about the cable to the board, the ninth about how a letter goes over it, and the tenth about connecting the board. [Lessons](#lessons) says how they work. Below is a longer program, one you type yourself.
+The quickest start is on the page itself: press First lesson on the welcome screen, or Lessons in the header's ⋮ menu. The first lesson runs a program of two lines with Step and goes back, in small steps. In the second you change the program and assemble it, the third is about Run, Pause, the speed and Reset, in the fourth Assemble finds an error, the fifth reads what a Step did, the sixth is about the list beside Step, the seventh about files and saving, the eighth about the cable to the board, the ninth about how a letter goes over it, the tenth about connecting the board, and the eleventh about an upload. [Lessons](#lessons) says how they work. Below is a longer program, one you type yourself.
 
 The page has three columns. On the left is the Explorer, with your files and the examples. In the middle is the editor. On the right is the Debug panel: the run buttons are at its top, and the registers and the memory are under them.
 
@@ -513,7 +513,7 @@ workbench86 builds a full IDE around the same way of working, without changing i
 
 ## Lessons
 
-The lessons are the How to use page done instead of read, in the order of its slides. There are ten so far, and a lesson uses only what the ones before it gave:
+The lessons are the How to use page done instead of read, in the order of its slides. There are eleven so far, and a lesson uses only what the ones before it gave:
 
 1. Step and Back: the simulator, the editor, AL and the Debug panel, with a program of two lines that adds two numbers.
 2. Assemble: what machine code is, a change in the same program, the status bar and the Explorer.
@@ -525,6 +525,7 @@ The lessons are the How to use page done instead of read, in the order of its sl
 8. Serial and RS-232: what a bit is, serial and parallel, TX, RX and GND, baud. This lesson is all drawings, and in four of them you press Send and watch the bits go.
 9. The frame: how one letter goes over the wire, with its start bit, data bits and stop bits, what 8N2 means, how long it takes, and the voltages of RS-232. All drawings, like the eighth.
 10. Device and PAT:: the converter and its driver, the port list, the Terminal, PAT RESET and the prompt of the board. No board is needed: you connect one in the drawings, and the real buttons are marked on the page.
+11. Upload and Run: what one press does, the fresh `PAT:`, the `C` and `G` commands, the bytes one by one, the three results, why PAT RESET comes before every upload, segment and offset. The board is in the drawings here too.
 
 A lesson runs on the page itself, with the real buttons. A balloon says one thing, and the amber ring beside it marks where: a button, a line of the program, the number in AL or a whole part of the page. Some steps show a drawing in the balloon, and an arrow beside the program shows where a `JMP`, a `CALL` or a `RET` goes. The rest of the page is dimmed, but it still works. When there is something to do, the balloon turns green once you have done it and says what happened. When a line runs, its number flies from the line to AL. When you change the program, the balloon shows your text beside the copy in the processor. On a narrow screen the balloon is a strip under the header. Next goes to the next step. Previous brings a step you have done, to read it again: your program stays where it is, the balloon says when the page has moved on since, and Next brings you back. Each step gives one new thing and uses only what the steps before it gave.
 

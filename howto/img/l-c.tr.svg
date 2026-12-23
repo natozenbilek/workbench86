@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 168" width="680" height="168" role="img" aria-labelledby="l-c-tr-t l-c-tr-d" lang="tr">
+<title id="l-c-tr-t">C komutu</title>
+<desc id="l-c-tr-d">Terminalde TX: C 0080:0100. Kartta 0100 yerindeki kutu işaretli: yazma oradan başlar.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-text3" x="20" y="14" width="376" height="120" rx="8" stroke-width="3"/>
+<path class="n s-text3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20,44 h376"/>
+<text class="tx f-text2" x="34" y="35" font-size="15" font-weight="700">Terminal</text>
+<text class="tm f-text2" x="36" y="70" font-size="18" font-weight="700">PAT:</text>
+<text class="tm f-blu" x="36" y="104" font-size="20" font-weight="700">TX: C 0080:0100</text>
+<rect class="f-grn-l s-grn" x="440" y="14" width="216" height="120" rx="10" stroke-width="3"/>
+<rect class="f-bg s-amb" x="456" y="62" width="28" height="32" rx="4" stroke-width="3"/>
+<rect class="f-bg s-text3" x="487" y="62" width="28" height="32" rx="4" stroke-width="1.5"/>
+<rect class="f-bg s-text3" x="518" y="62" width="28" height="32" rx="4" stroke-width="1.5"/>
+<rect class="f-bg s-text3" x="549" y="62" width="28" height="32" rx="4" stroke-width="1.5"/>
+<rect class="f-bg s-text3" x="580" y="62" width="28" height="32" rx="4" stroke-width="1.5"/>
+<rect class="f-bg s-text3" x="611" y="62" width="28" height="32" rx="4" stroke-width="1.5"/>
+<text class="tm f-amb m" x="470" y="116" font-size="14" font-weight="700">0100</text>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M470,42 v14 m-6,-6 l6,6 l6,-6"/>
+<text class="tx f-blu m" x="208" y="158" font-size="17" font-weight="700">sayfa</text>
+<text class="tx f-grn m" x="548" y="158" font-size="17" font-weight="700">DIGIAC 2000</text>
+</svg>

@@ -850,6 +850,86 @@ const LESSONS = [{
         'Çeviriciyi takın, Device ile bağlanın, PAT RESET\'e basın. PAT: gelmezse kablolara, sürücüye ve porta bakın.'],
     },
   ],
+}, {
+  id: 'upload',
+  title: ['Upload and Run', 'Upload and Run'],
+  key: null, file: null,
+  drawn: true,   // the program is the one of the fifth lesson
+  steps: [
+    {
+      teaches: 'Upload and Run', at: 'upload',
+      say: ['**Upload and Run** sends your program to the board. It can be pressed once a board is connected.',
+        '**Upload and Run** programınızı karta gönderir. Kart bağlanınca basılabilir olur.'],
+    },
+    {
+      teaches: 'three jobs', pic: 'l-up3', at: null,
+      say: ['One press does three jobs. If Assemble finds an error, nothing goes to the board.',
+        'Tek basış üç iş yapar. Assemble hata bulursa karta hiçbir şey gitmez.'],
+    },
+    {
+      teaches: 'byte', pic: 'l-six', at: null,
+      say: ['What goes to the board is the machine code. Eight bits are called a **byte**, and this program has six.',
+        'Karta giden, makine kodudur. Sekiz bitin adı **byte**, bu programda altı tane var.'],
+    },
+    {
+      teaches: 'fresh PAT', kind: 'send', pic: 'l-ask', at: null, btn: ['Upload and Run', 'Upload and Run'],
+      say: ['Say a board is connected. Press Upload and Run and watch the Terminal.',
+        'Kartın bağlı olduğunu düşünün. Upload and Run\'a basıp Terminal\'i izleyin.'],
+      then: ['The page asked the board first, and the board wrote a fresh PAT:. The page waits for it, not you: it does not trust the old one.',
+        'Sayfa önce kartı yokladı, kart da yeni bir PAT: yazdı. Bunu siz değil sayfa bekler, ekrandaki eskisine güvenmez.'],
+    },
+    {
+      teaches: 'the C command', pic: 'l-c', at: null,
+      say: ['Then the page sends **C 0080:0100**: write from this place on. You know 0100, and 0080 comes soon.',
+        'Sonra sayfa **C 0080:0100** gönderir: bu yerden başlayarak yaz. 0100\'ı biliyorsunuz, 0080\'i birazdan göreceğiz.'],
+    },
+    {
+      teaches: 'one by one', kind: 'send', pic: 'l-bytes', at: null,
+      say: ['The bytes go one by one. Press Send.',
+        'Byte\'lar tek tek gider. Gönder\'e basın.'],
+      then: ['After each byte the board wrote a colon to ask for the next one. All six are on the board now.',
+        'Kart her byte\'tan sonra iki nokta yazıp sıradakini istedi. Artık altısı da kartta.'],
+    },
+    {
+      teaches: 'the G command', kind: 'send', pic: 'l-go', at: null, btn: ['G', 'G'], sees: 'komut',
+      say: ['The last command is **G 0080:0100**: run from there. The page sends it by itself, but here press G.',
+        'Son komut **G 0080:0100**: oradan çalıştır. Gerçekte sayfa gönderir, burada G düğmesine basın.'],
+      then: ['The program runs on the board now. It ends in a JMP, so it never stops, and the board writes no PAT:.',
+        'Program artık kartta çalışıyor. Sonunda JMP var, bu yüzden hiç bitmez ve kart PAT: yazmaz.'],
+    },
+    {
+      teaches: 'three results', pic: 'l-out', at: null,
+      say: ['After G the Terminal shows one of three results. If your program ends in a loop, the second is no error.',
+        'G\'den sonra Terminal üç sonuçtan birini yazar. Programınızın sonunda loop varsa ikincisi hata değildir.'],
+    },
+    {
+      teaches: 'busy board', pic: 'l-runner', at: null,
+      say: ['A board that runs a loop does not hear the page, like a runner with headphones.',
+        'Loop\'ta dönen bir kart sayfayı duymaz, kulaklıkla koşan biri gibi.'],
+    },
+    {
+      teaches: 'stop it', kind: 'send', pic: 'l-stop-reset', at: null, btn: ['PAT RESET', 'PAT RESET'], sees: 'RESET',
+      say: ['What stops it is PAT RESET. Press it.',
+        'Onu durduran PAT RESET\'tir. Basın.'],
+      then: ['The program stopped, and a fresh PAT: came. Pressing it before every upload is the safe way.',
+        'Program durdu, yeni bir PAT: geldi. Her yüklemeden önce basmak en güvenlisidir.'],
+    },
+    {
+      teaches: 'segment', pic: 'l-segoff', at: null, sees: 'offset',
+      say: ['The board keeps a program in a part of its own. The **segment** on the left names that part, the **offset** the place in it.',
+        'Kart, programı kendi içinde bir bölüme koyar. Soldaki **segment** o bölümü, sağdaki **offset** bölümün içindeki yeri söyler.'],
+    },
+    {
+      teaches: 'the real place', pic: 'l-segadd', at: null, sees: 'offset',
+      say: ['The two make one real place: put a 0 at the end of the segment and add the offset.',
+        'İkisinden gerçek yer çıkar: segmentin sonuna bir 0 ekleyin, offset ile toplayın.'],
+    },
+    {
+      teaches: null, kind: 'last', pic: 'l-up-order', at: null, sees: 'RESET',
+      say: ['Before every upload you press PAT RESET and wait for PAT:. After Upload and Run the page waits by itself.',
+        'Her yüklemeden önce PAT RESET\'e basıp PAT: gelmesini siz beklersiniz. Upload and Run\'dan sonra sayfa kendisi bekler.'],
+    },
+  ],
 }];
 
 // The lesson to open when none is chosen: the first one not finished yet, and the

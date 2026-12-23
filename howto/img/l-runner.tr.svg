@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 186" width="680" height="186" role="img" aria-labelledby="l-runner-tr-t l-runner-tr-d" lang="tr">
+<title id="l-runner-tr-t">Pistteki koşucu</title>
+<desc id="l-runner-tr-d">Kulaklıklı bir koşucu pistte dönüyor. Kenardaki sesleniyor, koşucu duymuyor.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<ellipse class="n s-text3" cx="430" cy="112" rx="210" ry="44" stroke-width="4"/>
+<ellipse class="n s-text3" cx="430" cy="112" rx="150" ry="22" stroke-width="2.5"/>
+<text class="tm f-blu m" x="430" y="118" font-size="16" font-weight="700">JMP AGAIN</text>
+<circle class="f-bg s-grn" cx="560" cy="42" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M554,39 v2 M566,39 v2 M553,48 q7,6 14,0"/>
+<path class="f-grn-l s-grn" stroke-width="3" stroke-linejoin="round" d="M540,108 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<path class="n s-grn" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M541,40 a19,19 0 0 1 38,0"/>
+<rect class="f-grn" x="535" y="38" width="8" height="14" rx="2" stroke-width="0"/>
+<rect class="f-grn" x="577" y="38" width="8" height="14" rx="2" stroke-width="0"/>
+<circle class="f-bg s-blu" cx="70" cy="70" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M64,67 v2 M76,67 v2 M63,76 q7,6 14,0"/>
+<path class="f-blu-l s-blu" stroke-width="3" stroke-linejoin="round" d="M50,136 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<path class="f-bg s-blu" stroke-width="2.5" stroke-linejoin="round" d="M116,24 h134 q8,0 8,8 v18 q0,8 -8,8 h-134 q-8,0 -8,-8 v-3 l-14,6 l14,-15 q0,-14 8,-14 z"/>
+<text class="tx f-text m" x="183.0" y="47" font-size="16" font-weight="600">Hazır mısın?</text>
+<text class="tx f-blu m" x="70" y="162" font-size="17" font-weight="700">sayfa</text>
+<text class="tx f-grn m" x="560" y="176" font-size="16" font-weight="700">program loop'ta</text>
+</svg>
