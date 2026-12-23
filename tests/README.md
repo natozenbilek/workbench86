@@ -530,17 +530,19 @@ checksum not checked, Open's `.hex` in one case only, a start line of another
 form taken as a comment, a row with one slip skipped, and 228 more), fails at
 least one of its checks; three more cannot change what the code does.
 
-`lessons.test.js` checks the two rules of the first lesson
-(`app/lessons/data.js`), then takes it through the assembler and the CPU. The
+`lessons.test.js` checks the two rules of the lessons
+(`app/lessons/data.js`), then takes each through the assembler and the CPU. The
 rules: a step teaches one new thing or none, and no sentence names an
 instruction, a register, a button or a word such as "memory" that neither the
-step nor one before it teaches; the lesson's program uses only taught names too.
+step nor one before it, in this lesson or an earlier one, teaches; a lesson's
+program uses only taught names too.
 Then a script does what a student would: open the program, Step, Back, change
 line 2, Assemble, Step twice, and also what a student should not: Step or Run too
 early, a Reset, another number, the change taken back, the old program loaded
-again, another file in front. A step must be done only by its own work, and
+again, another file in front. In the second lesson it runs, pauses, sets the
+speed and resets, and does each at the wrong time too. A step must be done only by its own work, and
 otherwise name the button that brings the student back. The values the sentences
-name (AL is 05, 08, 09) must be the ones the engine gives. Every sentence must be
+name (such as AL is 05, 08, 09) must be the ones the engine gives. Every sentence must be
 there in both languages, with the same words marked, and every place and element
 the balloon uses must exist. It reads `lessonState` from `app/lessons/ui.js`; the
 balloon and the ring themselves need a browser.

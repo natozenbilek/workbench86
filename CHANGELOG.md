@@ -16,14 +16,16 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
 ## Unreleased
 
 ### Page
-- First lesson: a lesson on the page itself, with the real buttons. A balloon
-  says one thing beside a ring that marks where, and the rest of the page is
-  dimmed; when there is something to do, the balloon says what happened once it
-  is done. In fifteen steps, each with one new thing at most, the student runs a
-  program that adds two numbers, goes back, changes a number, assembles and runs
-  it again. A number flies from its line to AL when the line runs, and the text
-  is shown beside the copy in the processor. In English and Turkish, from the
-  welcome screen, the ⋮ menu and the command palette.
+- Lessons on the page itself, with the real buttons. A balloon says one thing
+  beside a ring that marks where, and the rest of the page is dimmed; when
+  there is something to do, the balloon says what happened once it is done.
+  Each step gives one new thing at most. In the first lesson, of fifteen steps,
+  the student runs a program that adds two numbers, goes back, changes a
+  number, assembles and runs it again. In the second, of twelve, a program that
+  never ends shows Run, Pause, the speed and Reset. A number flies from its
+  line to AL when the line runs, and the text is shown beside the copy in the
+  processor. In English and Turkish, from the welcome screen, and from Lessons
+  in the ⋮ menu and the command palette.
 - In Safari, Run at 500 Hz ran about 250 instructions a second and at 100 Hz
   about 83, because Safari fires a page's timers less often. Both keep their
   speed now.

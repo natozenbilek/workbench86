@@ -19,7 +19,7 @@ function lessonLangToggle() {
   lessonLook();
 }
 const LESSON_WORDS = {
-  next: ['Next', 'Sonraki'], open: ['Open it', 'Aç'], end: ['End the lesson', 'Dersi bitir'], close: ['Close the lesson', 'Dersi kapat'],
+  next: ['Next', 'Sonraki'], open: ['Open it', 'Aç'], more: ['Next lesson', 'Sonraki ders'], end: ['End the lesson', 'Dersi bitir'], pick: ['Choose a lesson', 'Ders seçin'], close: ['Close the lesson', 'Dersi kapat'],
   mine: ['Your text', 'Metniniz'], theirs: ['In the processor', 'İşlemcide'],
   away: ['The lesson goes on in its own program. Open it to continue.', 'Ders kendi programında sürüyor. Devam etmek için onu açın.'],
   locked: ['A board is connected, so the simulator is paused. Press **Disconnect** or **Simulate anyway** to go on with the lesson.',
@@ -40,9 +40,8 @@ function lessonState() {
   let l = lesson286.lesson, copy = l.file.replace('.', '(-\\d+)?\\.');
   return {
     onFile: activeTabKey === l.key || new RegExp('^' + copy + '$').test(activeTabKey),
-    text: lessonNumber(ed.value),
-    prog: asmLines.length === 2 && asmLines[0].bytes.join() === '176,5' && asmLines[1].bytes[0] === 4 ? asmLines[1].bytes[1] : NaN,   // B0 05, 04 n
-    ic, running: !!running,
+    text: lessonNumber(ed.value, l), prog: lessonLoaded(asmLines, l),
+    ic, running: !!running, spd,
   };
 }
 
@@ -55,9 +54,12 @@ const LESSON_PLACES = {
   assemble: () => document.getElementById('asmBtn'),
   cpu: () => document.querySelector('#rgGP'),
   al: () => document.querySelector('#rgGP .rv-split'),   // the AX card is the first: AH:AL
-  program: () => lns,   // its two lines
+  reset: () => document.getElementById('simResetBtn'),
+  speed: () => document.getElementById('spd'),
+  program: () => lns,   // all its lines
   line1: () => lns.querySelector('[data-line="1"]'),
   line2: () => lns.querySelector('[data-line="2"]'),
+  line3: () => lns.querySelector('[data-line="3"]'),
   file: () => document.querySelector('#fbTree .fb-file.active'),
 };
 // The element to mark, or the header's button that shows its hidden panel.
@@ -68,13 +70,15 @@ function lessonPlace(name) {
   let hidden = !/^(program|line|file)/.test(name) && document.querySelector('.mn').classList.contains('rp-hidden');
   return hidden ? { el: document.getElementById('debugBtn'), hidden } : { el: null };
 }
+// The lines of the lesson's program.
+const lessonLines = () => lesson286.lesson.program.trim().split('\n').map((_, i) => 'line' + (i + 1));
 // The numbers of the program as the editor shows them, one on each line.
 const lessonNumbers = () => [...document.querySelectorAll('#edHL .hl-n')];
 // Where it is on the screen: of AL the second number of AH:AL, of a line its text.
 function lessonBox(el) {
   if (el === lns) {
-    let [a, b] = ['line1', 'line2'].map(n => lessonBox(LESSON_PLACES[n]() || lns.lastElementChild));
-    return { left: a.left, right: Math.max(a.right, b.right), top: a.top, bottom: b.bottom };
+    let all = lessonLines().map(n => lessonBox(LESSON_PLACES[n]() || lns.lastElementChild));
+    return { left: all[0].left, right: Math.max(...all.map(b => b.right)), top: all[0].top, bottom: all[all.length - 1].bottom };
   }
   let r = el.getBoundingClientRect(), right = r.right, left = r.left;
   if (el.classList.contains('rv-split')) {
@@ -82,12 +86,13 @@ function lessonBox(el) {
     half.setStart(el.firstChild, 3); half.setEnd(el.firstChild, 5);
     r = half.getBoundingClientRect(); left = r.left - 2; right = r.right + 2;
   } else if (el.parentElement === lns) {
-    let ends = lessonNumbers().map(n => n.getBoundingClientRect()).filter(n => n.bottom > r.top + 4 && n.top < r.bottom - 4).map(n => n.right);
+    let ends = [...document.querySelectorAll('#edHL span')].map(n => n.getBoundingClientRect()).filter(n => n.bottom > r.top + 4 && n.top < r.bottom - 4).map(n => n.right);
     right = ends.length ? Math.max(...ends) + 6 : document.querySelector('.ed-wrap').getBoundingClientRect().right;
   }
   return { left, right, top: r.top, bottom: r.bottom };
 }
 
+// The first lesson, or the one the list of the first step or the last button gives.
 function lessonStart(id) {
   let l = LESSONS.find(x => x.id === id) || LESSONS[0];
   lesson286 = { lesson: l, at: 0, done: false, away: false };
@@ -115,8 +120,8 @@ function lessonClose() {
 // The lesson's program, as it was: from the start, or the student's changed copy when
 // the lesson is past the change.
 function lessonOpen() {
-  let L = lesson286, l = L.lesson, changed = L.lesson.steps[L.at].text !== lessonNumber(l.program);
-  let copy = changed && openTabs.find(t => t.key !== l.key && t.key !== activeTabKey && lessonNumber(t.content) === L.lesson.steps[L.at].text);
+  let L = lesson286, l = L.lesson, changed = L.lesson.steps[L.at].text !== lessonNumber(l.program, l);
+  let copy = changed && openTabs.find(t => t.key !== l.key && t.key !== activeTabKey && lessonNumber(t.content, l) === L.lesson.steps[L.at].text);
   if (copy) { switchTab(copy.key); return; }
   syncActiveTab();   // before the text below, or it would be written over
   let tab = openTabs.find(t => t.key === l.key);
@@ -127,7 +132,11 @@ function lessonOpen() {
 function lessonGo() {
   let L = lesson286;
   if (L.away || !L.done) lessonOpen();
-  else if (L.at === L.lesson.steps.length - 1) { lessonClose(); return; }
+  else if (L.at === L.lesson.steps.length - 1) {
+    let after = LESSONS[LESSONS.indexOf(L.lesson) + 1];
+    if (after) lessonStart(after.id); else lessonClose();
+    return;
+  }
   else { L.at++; L.done = false; }
   lessonLook();
   document.getElementById('lesson').focus();   // the button may be gone now
@@ -148,11 +157,11 @@ function lessonLook() {
   let step = L.lesson.steps[L.at], tr = lessonLang() === 'tr' ? 1 : 0, last = L.at === L.lesson.steps.length - 1;
   let read = !step.then, told = L.done && !read, locked = simLocked() && !L.done, fix = LESSON_FIXES[now.fix];
   let text = locked ? LESSON_WORDS.locked[tr] : L.away ? LESSON_WORDS.away[tr] : told ? step.then[tr] : fix ? fix[1][tr]
-    : step.stray && s.text !== lessonNumber(L.lesson.program) ? step.stray[tr] : step.say[tr];
+    : step.stray && s.text !== lessonNumber(L.lesson.program, L.lesson) ? step.stray[tr] : step.say[tr];
   let open = step.kind === 'open' && !L.done;
   let place = L.away || locked || open ? { el: null } : lessonPlace(told ? step.look : fix ? fix[0] : step.at);
   if (place.hidden) text += ' ' + LESSON_WORDS.hidden[tr];
-  let btn = locked ? '' : L.away || open ? LESSON_WORDS.open[tr] : L.done ? LESSON_WORDS[last ? 'end' : 'next'][tr] : '';
+  let btn = locked ? '' : L.away || open ? LESSON_WORDS.open[tr] : L.done ? LESSON_WORDS[!last ? 'next' : LESSONS.indexOf(L.lesson) < LESSONS.length - 1 ? 'more' : 'end'][tr] : '';
   let pair = step.pair && !L.away && !locked && s.prog === s.prog;   // not when another program is in the processor
   let sig = [L.at, L.done, tr, text, btn, pair, s.text, s.prog].join('|');
   if (sig !== lessonDrawn286) {
@@ -160,7 +169,14 @@ function lessonLook() {
     let box = document.getElementById('lesson'), go = document.getElementById('lessonGo');
     box.lang = tr ? 'tr' : 'en';
     box.classList.toggle('done', told && !L.away);
-    document.getElementById('lessonTitle').textContent = L.lesson.title[tr];
+    let title = document.getElementById('lessonTitle'), pick = document.getElementById('lessonPick');
+    title.textContent = L.lesson.title[tr];
+    title.hidden = !(pick.hidden = L.at > 0);   // on the first step the title is the list of the lessons
+    if (!pick.hidden) {
+      pick.replaceChildren(...LESSONS.map((l, i) => new Option((i + 1) + '. ' + l.title[tr], l.id)));
+      pick.value = L.lesson.id;
+      pick.setAttribute('aria-label', LESSON_WORDS.pick[tr]);
+    }
     document.getElementById('lessonAt').textContent = (L.at + 1) + ' / ' + L.lesson.steps.length;
     lessonText(document.getElementById('lessonSay'), text);
     let two = document.getElementById('lessonPair');
@@ -203,9 +219,9 @@ function lessonRing(el, key) {
   return ring.hidden ? null : b;
 }
 // What stays bright and what the balloon does not cover: the ring's place, the
-// program's two lines and the card of AL.
+// program's lines and the card of AL.
 function lessonLit(box) {
-  let boxes = ['line1', 'line2'].map(n => LESSON_PLACES[n]()).filter(e => lessonShown(e)).map(e => [e, lessonBox(e)]);
+  let boxes = lessonLines().map(n => LESSON_PLACES[n]()).filter(e => lessonShown(e)).map(e => [e, lessonBox(e)]);
   let al = LESSON_PLACES.al(), card = al && al.closest('.rc');
   if (lessonShown(card)) boxes.push([card, card.getBoundingClientRect()]);
   return boxes.filter(([e, b]) => !lessonHides(e, b)).map(x => x[1]).concat(box || []);

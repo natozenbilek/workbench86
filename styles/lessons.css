@@ -18,6 +18,16 @@
 .lesson.done { background: linear-gradient(var(--grn-l), var(--grn-l)), var(--bg2); border-color: var(--grn); }
 .lesson-hd { font-size: var(--fs-xs); line-height: 1.4; color: var(--text2); }
 .lesson-hd b { margin-right: var(--sp-3); font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+#lessonPick {
+  max-width: 210px;
+  margin-right: var(--sp-3);
+  padding: var(--sp-1) var(--sp-2);
+  font: inherit; font-size: var(--fs-sm); font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--brd);
+  border-radius: var(--r);
+}
 #lessonSay { grid-column: 1 / -1; grid-row: 2; font-size: var(--fs-base); line-height: 1.5; }
 .lesson.done #lessonSay::before { content: '\2713'; margin-right: var(--sp-3); color: var(--grn); font-weight: 700; }
 #lessonSay b { font-weight: 700; }

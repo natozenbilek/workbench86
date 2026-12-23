@@ -16,7 +16,7 @@ function readFile(path) {
   }
   try { return require('fs').readFileSync(path, 'utf8'); } catch (e) { return null; }
 }
-var L = new Function(readFile(TEST_ROOT + '/app/lessons/data.js') + '\nreturn { LESSONS: LESSONS, lessonNow: lessonNow, lessonNumber: lessonNumber };')();
+var L = new Function(readFile(TEST_ROOT + '/app/lessons/data.js') + '\nreturn { LESSONS: LESSONS, lessonNow: lessonNow, lessonNumber: lessonNumber, lessonLoaded: lessonLoaded };')();
 var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT + '/index.html');
 
 // What a sentence may name only once a step has taught it: every instruction,
@@ -30,8 +30,9 @@ function names(text) {
 }
 function sentences(s) { return [s.say, s.then, s.stray].filter(Boolean); }
 
+var known = [];   // what the lessons before gave, too
 L.LESSONS.forEach(function (l) {
-  var known = [], twice = [], early = [];
+  var twice = [], early = [];
   l.steps.forEach(function (s, i) {
     if (s.teaches && known.indexOf(s.teaches) >= 0) twice.push(i + 1);
     var own = s.teaches ? [s.teaches] : [];
@@ -71,21 +72,21 @@ check('the page has the elements the lesson uses', [ids.length > 5, ids.filter(f
 
 // The program's number, in the ways a student may write it.
 var P = L.LESSONS[0].program;
-check('the number on line 2', [P, P.replace('3', '4'), 'mov al, 5\n\n add al,04h ; four', P.replace('3', ''), P.replace('3', '44'), P + ' HLT', P.replace('5', '6'), 'NOP', ''].map(L.lessonNumber),
+check('the number on line 2', [P, P.replace('3', '4'), 'mov al, 5\n\n add al,04h ; four', P.replace('3', ''), P.replace('3', '44'), P + ' HLT', P.replace('5', '6'), 'NOP', ''].map(function (t) { return L.lessonNumber(t, L.LESSONS[0]); }),
   [3, 4, 4, NaN, NaN, NaN, NaN, NaN, NaN]);
 
 // lessonState of ui.js, over the engine; the tab in front and the history are the page's.
-var first = L.LESSONS[0], at = 0, done = false, tab = null, past = [], future = [];
-var stateOf = new Function('lesson', 'activeTabKey', 'ed', 'asmLines', 'ic', 'running', 'lessonNumber',
+var first = L.LESSONS[0], lesson = first, spd = 20, at = 0, done = false, tab = null, past = [], future = [];
+var stateOf = new Function('lesson', 'activeTabKey', 'ed', 'asmLines', 'ic', 'running', 'spd', 'lessonNumber', 'lessonLoaded',
   UI.slice(UI.indexOf('function lessonState()'), UI.indexOf('// The places a ring')) + 'var lesson286 = { lesson: lesson }; return lessonState();');
 var runs = false;
 // AL in the CPU, and in the sentence in the balloon, in both languages.
 function al() {
-  var s = first.steps[at];
+  var s = lesson.steps[at];
   return [getAL()].concat((s.then || s.say).map(function (t) { return parseInt((/\b0\d\b/.exec(t) || [])[0], 16); }));
 }
 function look() {
-  var now = L.lessonNow(first, at, done, stateOf(first, tab, __ed, asmLines, ic, runs, L.lessonNumber));
+  var now = L.lessonNow(lesson, at, done, stateOf(lesson, tab, __ed, asmLines, ic, runs, spd, L.lessonNumber, L.lessonLoaded));
   at = now.at; done = now.done;
   return [at + 1, done, now.away ? 'away' : now.fix];
 }
@@ -102,7 +103,7 @@ check('1: waits while its first line has run', look(), [1, false, null]);
 back();
 check('1: the program is open', look(), [1, true, null]);
 // the number a sentence of the step gives, in both languages
-function says(n, what, number) { return first.steps[n - 1][what].every(function (t) { return new RegExp('(^|[^0-9])' + number + '([^0-9]|$)').test(t); }); }
+function says(n, what, number) { return lesson.steps[n - 1][what].every(function (t) { return new RegExp('(^|[^0-9])' + number + '([^0-9]|$)').test(t); }); }
 var barLine = function () { var l = asmLines.filter(function (a) { return a.addr === IP; })[0]; return l ? l.ln : null; };
 check('1: the program adds the two numbers of its sentence', [says(1, 'say', 5), says(1, 'say', 3), asmLines[0].bytes[1], asmLines[1].bytes[1]], [true, true, 5, 3]);
 check('2: the processor is read', next(), [2, true, null]);
@@ -160,5 +161,55 @@ check('15: whatever the student does', look(), [15, true, null]);
 runs = false; load(NEW); tab = first.file; __ed.value = NEW;
 at = 3; done = false;
 check('before the change, a changed copy in front: away', look(), [4, false, 'away']);
+
+// The second lesson: Run, Pause, the speed and Reset.
+var second = L.LESSONS[1], Q = second.program;
+check('the second program, in the ways a student may write it', [Q, 'again: mov al,01h\nmov al , 2 ; two\n\njmp again', Q.replace('2', '3'), Q.replace('AGAIN:', ''), P, ''].map(function (t) { return L.lessonNumber(t, second); }),
+  [0, 0, NaN, NaN, NaN, NaN]);
+lesson = second; at = 0; done = false; spd = 20; tab = first.file; __ed.value = NEW; load(NEW);
+check('2.1: waits for its program', look(), [1, false, null]);
+tab = second.key; __ed.value = Q; load(Q);
+check('2.1: the program is open, and puts 1 and 2 in AL as it says', [look(), says(1, 'say', 1), says(1, 'say', 2), asmLines.map(function (a) { return a.bytes.join(); })], [[1, true, null], true, true, ['176,1', '176,2', '235,250']]);
+check('2.2, 2.3: the name and JMP are read', [next(), next()], [[2, true, null], [3, true, null]]);
+check('2.4: waits for two Steps', next(), [4, false, null]);
+step(); var one = getAL(); look();
+check('2.4: one is not enough, and AL is 01', [look(), one], [[4, false, null], 1]);
+step();
+check('2.4: done, and AL is 02 as it says', [look(), getAL(), says(4, 'then', '01'), says(4, 'then', '02')], [[4, true, null], 2, true, true]);
+check('2.5: waits for the JMP on line 3', [next(), barLine()], [[5, false, null], 3]);
+step();
+check('2.5: done, the bar is on line 1 and AL did not change, as it says', [look(), barLine(), getAL()], [[5, true, null], 1, 2]);
+check('2.6: that it never ends is read', next(), [6, true, null]);
+check('2.7: waits for Run', next(), [7, false, null]);
+step();
+check('2.7: a Step more does not matter', look(), [7, false, null]);
+runs = true;
+check('2.7: done while it runs', look(), [7, true, null]);
+check('2.8: waits for Pause', next(), [8, false, null]);
+tab = 'mine.asm';
+check('2.8: another file in front: away', look(), [8, false, 'away']);
+tab = second.key; for (var n = 0; n < 40; n++) execOne();
+runs = false;
+check('2.8: done, and there is a next job as it says', [look(), barLine() !== null], [[8, true, null], true]);
+check('2.9: waits for 5 Hz', next(), [9, false, null]);
+spd = 100;
+check('2.9: another speed: waits', look(), [9, false, null]);
+spd = 5;
+check('2.9: done, and the list has the speed it says', [look(), lesson.steps[8].say.every(function (t) { return (t.match(/\d+/g) || []).join() === '5,5'; }), PAGE.indexOf('<option value="5">5 Hz</option>') > 0], [[9, true, null], true, true]);
+check('2.10: waits for Run', next(), [10, false, null]);
+runs = true;
+check('2.10: done while it runs', look(), [10, true, null]);
+check('2.11: waits for Reset', next(), [11, false, null]);
+runs = false;
+check('2.11: a Pause is not enough', look(), [11, false, null]);
+load(Q);
+check('2.11: done, the bar is on line 1 and AL is 00 as it says', [look(), barLine(), getAL(), says(11, 'then', '00')], [[11, true, null], 1, 0, true]);
+check('2.12: the goodbye is there', next(), [12, true, null]);
+at = 6; done = false; load(P); __ed.value = Q;
+check('2.7: another program in the processor: Assemble first', look(), [7, false, 'assemble']);
+runs = true;
+check('2.7: and it runs: Pause first', look(), [7, false, 'pause']);
+runs = false; load(Q); __ed.value = Q.replace('2', '3');
+check('2.7: the text changed: away', look(), [7, false, 'away']);
 
 report('lessons');

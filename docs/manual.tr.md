@@ -10,7 +10,7 @@ Chrome ya da Edge kullanın. Editör ve simülatör her tarayıcıda çalışır
 
 ## Kısa bir ilk program
 
-En kısa başlangıç sayfanın kendisinde: karşılama ekranında ya da üst çubuktaki ⋮ menüsünde First lesson'a basın. Ders iki satırlık bir programı on beş küçük adımda işler: programı satır satır çalıştırır, geri gelir, bir sayıyı değiştirir ve yeniden çalıştırırsınız. Nasıl işlediği [İlk ders](#ilk-ders) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
+En kısa başlangıç sayfanın kendisinde: karşılama ekranında First lesson'a ya da üst çubuktaki ⋮ menüsünde Lessons'a basın. İlk ders iki satırlık bir programı on beş küçük adımda işler: programı satır satır çalıştırır, geri gelir, bir sayıyı değiştirir ve yeniden çalıştırırsınız. İkinci dersin konusu Run, Pause, hız ve Reset. Nasıl işledikleri [Dersler](#dersler) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
 
 Sayfada üç sütun var. Solda Explorer durur: dosyalarınız ve örnekler. Ortada editör durur. Sağda Debug paneli durur: çalıştırma düğmeleri panelin üstündedir, register'lar ve bellek onların altındadır.
 
@@ -72,7 +72,7 @@ Mac'te `Cmd+tık`, öbür sistemlerde `Ctrl+tık` bir adın tanımlandığı yer
 
 Ghost completion: satırın başında mnemonic'leri ve satır başlatabilen directive'leri (`ORG`, `DB`, `DW`, `END`, `INCLUDE`) önerir. Bazı adlar aynı harflerle başlayan öbürlerinden sonra gelir: `ADC`, `SBB`, `PUSHA`, `POPA`, `LAHF`, `SAHF`, `LOOPZ`, `LOOPNZ` ve sekiz sıçramanın öbür adları (`JNA`, `JNAE`, `JNB`, `JNBE`, `JNG`, `JNGE`, `JNL`, `JNLE`). Bu yüzden `AD` önce `ADD`'yi, `JN` önce `JNC`'yi önerir. `PUSH` ya da `JNA` gibi zaten tam olan bir kelimeye öneri gelmez. `PUS` önce `PUSH`'u, sonra `PUSHF`'i ve `PUSHA`'yı gösterir; böylece her kelimeye ulaşılır. Operand alanında ghost completion önce register'ları, sonra label'ları ve `EQU` adlarını, en son `PATCALLS.INC` sembollerini önerir. Port yazılacak yerde (`OUT`'tan sonra ve `IN AL,`'den sonra) önce kartın portları, sonra `DX` gelir.
 
-Command palette bir komutu, adının bir parçasıyla bulanık eşleşmeyle (fuzzy match) bulur. 37 komutu var: ilk ders, assemble, yazarken bulunan sonraki ve önceki hata, Problems, tanıma gitme, PATCALLS.INC (built-in), run, step, Step'in yanındaki menünün beş adımı, geri ve ileri adım, imlecin satırına breakpoint, reset, tema, Ports, Export/Import, ISA rehberi, Connect Device, Upload Program, iki zip işlemi dahil dosya işlemleri, sekme kapatma, bütün panelleri katlayıp açma, Settings, dosyaları, Debug panelini ve bayt sütununu gizleyip gösterme.
+Command palette bir komutu, adının bir parçasıyla bulanık eşleşmeyle (fuzzy match) bulur. 37 komutu var: dersler, assemble, yazarken bulunan sonraki ve önceki hata, Problems, tanıma gitme, PATCALLS.INC (built-in), run, step, Step'in yanındaki menünün beş adımı, geri ve ileri adım, imlecin satırına breakpoint, reset, tema, Ports, Export/Import, ISA rehberi, Connect Device, Upload Program, iki zip işlemi dahil dosya işlemleri, sekme kapatma, bütün panelleri katlayıp açma, Settings, dosyaları, Debug panelini ve bayt sütununu gizleyip gösterme.
 
 Hiç sekme açık değilken bir karşılama ekranı New file, Open a file from this computer, First lesson ve Start with assignment PA01 seçeneklerini sunar. Arkasındaki editör odak ve yazı almaz. Assemble ve Upload o zaman bir dosya açmanızı söyler ve yüklü programı, çalışıyor olsun olmasın, olduğu gibi bırakır. Mesaj bir dosya öne gelince gider. Reset o programı yüklendiği gibi baştan başlatır ([Çalıştırma düğmeleri](#çalıştırma-düğmeleri)).
 
@@ -511,13 +511,18 @@ Bu karta program, kartla birlikte gelen komut satırı assembler'ı Merlin ile y
 
 workbench86 bu iş akışını değiştirmiyor, etrafına tam bir IDE kuruyor. Ne kartın ne de Merlin'in kurallarının yerini alıyor. `INCLUDE PATCALLS.INC` ile yazılmış bir program burada da olduğu gibi assemble olur, yani mevcut ders materyali değişmeden kullanılabilir. Simülatörün çalıştırdığı byte'lar, yüklemenin karta gönderdiği byte'larla aynıdır; bu yüzden bir programı donanıma gitmeden önce simülatörde doğru hale getirebilirsiniz.
 
-## İlk ders
+## Dersler
+
+İki ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
+
+1. İlk programınız: iki sayıyı toplayan iki satırlık bir programla Step, Back ve Assemble.
+2. Hiç bitmeyen program: `JMP` ile başa dönen üç satırlık bir programla Run, Pause, hız ve Reset.
 
 Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı ya da AL'deki sayı. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
 
-- Karşılama ekranından, üst çubuktaki ⋮ menüsünden ve command palette'ten açılır. × dersi istediğiniz an kapatır; ders her zaman 1. adımdan başlar.
+- İlk ders karşılama ekranından, üst çubuktaki ⋮ menüsünde Lessons'tan ve command palette'ten açılır. İlk adımında başlık bir listedir; başka bir dersi oradan seçersiniz. Bir dersin son adımında sonraki derse geçen bir düğme vardır. × dersi istediğiniz an kapatır; ders her zaman 1. adımdan başlar.
 - İlk adımdaki TR ya da EN düğmesi dersin dilini değiştirir. How to use sayfası da aynı seçimi kullanır.
-- Ders sizin yerinize hiçbir şeye basmaz. Programı `first-lesson.asm` Explorer'da listelenmeyen bir örnektir; bu yüzden değişikliğiniz, her örnekte olduğu gibi, My files'taki bir kopyaya gider.
+- Ders sizin yerinize hiçbir şeye basmaz. Programı, `first-lesson.asm` ya da `second-lesson.asm`, Explorer'da listelenmeyen bir örnektir; bu yüzden değişikliğiniz, her örnekte olduğu gibi, My files'taki bir kopyaya gider.
 - Run gibi başka bir düğmeye basarsanız balon sizi hangi düğmenin geri getireceğini söyler. Başka bir dosya açarsanız balon bekler; Aç düğmesi dersin programını geri getirir. Debug paneli gizliyse halka, onu gösteren üst çubuk düğmesini işaretler.
 - Kart bağlıyken simülatör durur; ders de siz Disconnect'e ya da Simulate anyway'e basana kadar bekler.
 
@@ -525,7 +530,7 @@ Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey 
 
 ![How to use sayfasının ilk slaytı. Sayfanın üst çubuğunda workbench86'ya dönüş bağlantısı, 1 / 57 slayt sayacı, README ve Hardware guide bağlantıları, Present düğmesi, TR ile EN arasında dil seçimi ve tema düğmesi var. Slaytta başlık, 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board' satırı, sürümün tarihi ve uygulamanın bir ekran görüntüsü duruyor.](screenshots/howto.png)
 
-Adım adım bir anlatım [howto/](https://natozenbilek.github.io/workbench86/howto/) sayfasında. Uygulamada üst çubuktaki ⋮ menüsünde, First lesson'ın altındaki How to use bu sayfayı açar. Sayfada hem Türkçesi hem İngilizcesi olan 57 slayt var: simülatörde çalışma, seri iletişimin temelleri (RS-232, TX ve RX, 9600 8N2), karta yükleme (PAT RESET, yeni bir `PAT:`, 0080 segmentiyle `C` ve `G`), kart modu ve hata kodları.
+Adım adım bir anlatım [howto/](https://natozenbilek.github.io/workbench86/howto/) sayfasında. Uygulamada üst çubuktaki ⋮ menüsünde, Lessons'ın altındaki How to use bu sayfayı açar. Sayfada hem Türkçesi hem İngilizcesi olan 57 slayt var: simülatörde çalışma, seri iletişimin temelleri (RS-232, TX ve RX, 9600 8N2), karta yükleme (PAT RESET, yeni bir `PAT:`, 0080 segmentiyle `C` ve `G`), kart modu ve hata kodları.
 
 Sayfa İngilizce açılır; adrese `?lang=tr` ya da `?lang=en` eklenirse o dil açılır. TR | EN düğmesindeki seçim de hatırlanır. Sayfa uygulamanın temasıyla açılır. Slaytlar arasında ok tuşları, Space, Page Up, Page Down, Home ve End ile gezilir. Present (ya da `F`) slaytları tam ekranda tek tek gösterir, `Esc` ile çıkılır. Konuşmacı notları yalnızca Türkçedir ve adreste `?notes` varsa görünür. Ekran görüntülerinde kartın verdiği cevaplar PAT monitörünün bir modelinden alındı; gerçek bir kartta biraz farklı görünebilir.
 
@@ -923,7 +928,7 @@ workbench86/
 │   ├── problems.test.js          Problems sekmesinin satırları
 │   ├── editor.test.js            kelime listeleri, ipuçları, ISA rehberi, breakpoint'ler
 │   ├── import.test.js            Export, Import ve Open ile bir .hex ya da .bin
-│   ├── lessons.test.js           ilk ders, assembler ve işlemci üzerinde
+│   ├── lessons.test.js           dersler, assembler ve işlemci üzerinde
 │   ├── html.test.js              dosya ve ad okuyan sayfa kodu
 │   ├── steps.test.js             geçmişin adımları, döngüler ve bölgeler
 │   └── README.md
@@ -1010,7 +1015,7 @@ On yedi suite var:
    - Back out: Back'in tuttuğu 500 adımın ve tutulan 1.000 açık CALL'un ötesinde de; bir Step over'ın girdiği bir `CALL`'dan ve başka bir yordamda başlamış bir Run'dan sonra da, o yordam Run o 1.000'i aşmadan dönmüş olsa bile; dönmüş bir `CALL`'dan geçen bir Run'dan sonra da;
    - bölgeler: işaretleri, ardlarından gelen kelimeler ve hataları, bir bölgede ve bir breakpoint'ten sonra içinde Step, ilk satırındaki bir breakpoint'te de, içinde Back ve Fwd, işaretli bir yordam ve interrupt handler'ı, bölgeye gelince bekleyen bir interrupt, sınır ve `changes`'in saydığıyla bölgenin değiştirdiği. Bu son karşılaştırma içinde alınan bir interrupt'la da, tutulan 1.000 açık CALL'un ötesinde de, önekli olanlar da dahil SP'nin altındaki yerel değişkenlerle de denetleniyor; `MOV` ile indirilen ya da FFFF'ten taşan bir `ADD SP`'den sonraki SP'nin altındaki veri karşılaştırılmıyor. Yüklenip geri konan ES ve bölgede ya da çağırdığı bir yordamda bir `HALT` de denetleniyor.
 
-17. İlk ders (`app/lessons/data.js`). Her adım en çok tek bir yeni şey öğretiyor ve hiçbir cümle, henüz bir adımda öğretilmemiş bir komutun, register'ın ya da düğmenin adını anmıyor. Ardından ders assembler ve işlemci üzerinde baştan sona yürüyor: bir adım ancak işi yapılınca bitiyor, erken basılan bir düğme ya da geri alınan bir değişiklik öğrenciyi geri döndürüyor, öne başka bir dosya gelince ders bekliyor ve cümlelerdeki sayılar işlemcinin verdiği sayılar. Her cümlenin İngilizcesi de Türkçesi de var.
+17. Dersler (`app/lessons/data.js`). Her adım en çok tek bir yeni şey öğretiyor ve hiçbir cümle, henüz bir adımda öğretilmemiş bir komutun, register'ın ya da düğmenin adını anmıyor. Ardından her ders assembler ve işlemci üzerinde baştan sona yürüyor: bir adım ancak işi yapılınca bitiyor, erken basılan bir düğme ya da geri alınan bir değişiklik öğrenciyi geri döndürüyor, öne başka bir dosya gelince ders bekliyor ve cümlelerdeki sayılar işlemcinin verdiği sayılar. Her cümlenin İngilizcesi de Türkçesi de var.
 
 Bu suite'ler sırasıyla 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 99, 102 ve 44 kontrol çalıştırıyor ve hiçbiri başarısız olmuyor. Bir suite hata bildirirse script sıfırdan farklı bir çıkış koduyla biter. Ayrıntılar [tests/README.md](../tests/README.md) dosyasında.
 

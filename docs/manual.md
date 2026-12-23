@@ -10,7 +10,7 @@ First time here? Do the first program in [README.md](../README.md), or the short
 
 ## Your first program
 
-The quickest start is on the page itself: press First lesson on the welcome screen, or in the header's ⋮ menu. It takes a program of two lines in fifteen small steps: you run it line by line, go back, change a number and run it again. [First lesson](#first-lesson) says how it works. Below is a longer program, one you type yourself.
+The quickest start is on the page itself: press First lesson on the welcome screen, or Lessons in the header's ⋮ menu. The first lesson takes a program of two lines in fifteen small steps: you run it line by line, go back, change a number and run it again. The second one is about Run, Pause, the speed and Reset. [Lessons](#lessons) says how they work. Below is a longer program, one you type yourself.
 
 The page has three columns. On the left is the Explorer, with your files and the examples. In the middle is the editor. On the right is the Debug panel: the run buttons are at its top, and the registers and the memory are under them.
 
@@ -72,7 +72,7 @@ The Problems tab is in the panel under the editor, next to Terminal. It lists th
 
 Ghost completion: at the start of a statement, it suggests mnemonics and the directives that can start one (`ORG`, `DB`, `DW`, `END`, `INCLUDE`). Some names come after the others that start the same way: `ADC`, `SBB`, `PUSHA`, `POPA`, `LAHF`, `SAHF`, `LOOPZ`, `LOOPNZ`, and the other names of eight jumps (`JNA`, `JNAE`, `JNB`, `JNBE`, `JNG`, `JNGE`, `JNL`, `JNLE`). So `AD` suggests `ADD` first, and `JN` suggests `JNC` first. A word that is already whole, such as `PUSH` or `JNA`, gets no suggestion. `PUS` shows `PUSH`, then `PUSHF` and `PUSHA`, so each word can be reached. In the operand field, ghost completion suggests registers first, then labels and `EQU` names, then the `PATCALLS.INC` symbols. Where a port goes (after `OUT`, and after `IN AL,`), the board's ports come first, then `DX`.
 
-The command palette finds a command by a fuzzy match on part of its name. It has 37 commands: the first lesson, assemble, the next and the previous error found while typing, Problems, go to definition, PATCALLS.INC (built-in), run, step, the five steps of the menu beside Step, step back and forward, a breakpoint on the cursor's line, reset, the theme, Ports, Export/Import, the ISA guide, Connect Device, Upload Program, the file actions including the two zip actions, closing a tab, collapsing or expanding all panels, Settings, and hiding or showing the files, the Debug panel and the bytes column.
+The command palette finds a command by a fuzzy match on part of its name. It has 37 commands: the lessons, assemble, the next and the previous error found while typing, Problems, go to definition, PATCALLS.INC (built-in), run, step, the five steps of the menu beside Step, step back and forward, a breakpoint on the cursor's line, reset, the theme, Ports, Export/Import, the ISA guide, Connect Device, Upload Program, the file actions including the two zip actions, closing a tab, collapsing or expanding all panels, Settings, and hiding or showing the files, the Debug panel and the bytes column.
 
 With no tab open, a welcome screen offers New file, Open a file from this computer, First lesson and Start with assignment PA01. The editor behind it takes no focus and no typing. Assemble and Upload then say to open a file, and leave the loaded program as it is, running or not. The message goes when a file comes to the front. Reset starts that program again as it was loaded ([Run controls](#run-controls)).
 
@@ -511,13 +511,18 @@ Programs for this board are written with Merlin, the command line assembler that
 
 workbench86 builds a full IDE around the same way of working, without changing it. It does not replace the board, and it does not replace Merlin's conventions. A program written with `INCLUDE PATCALLS.INC` assembles here unchanged, so the existing lab material still works. The bytes the simulator runs are the bytes the upload sends, so you can get a program right in the simulator before it goes to the hardware.
 
-## First lesson
+## Lessons
 
-The lesson runs on the page itself, with the real buttons. A balloon says one thing, and the amber ring beside it marks where: a button, a line of the program, the number in AL. The rest of the page is dimmed, but it still works. When there is something to do, the balloon turns green once you have done it and says what happened. When a line runs, its number flies from the line to AL. When you change the program, the balloon shows your text beside the copy in the processor. On a narrow screen the balloon is a strip under the header. Next goes to the next step. Each step gives one new thing and uses only what the steps before it gave.
+There are two lessons, and a lesson uses only what the ones before it gave:
 
-- It opens from the welcome screen, from the header's ⋮ menu and from the command palette. The × closes it at any time, and it always starts from step 1.
+1. Your first program: Step, Back and Assemble, with a program of two lines that adds two numbers.
+2. A program that never ends: Run, Pause, the speed and Reset, with a program of three lines that starts over with a `JMP`.
+
+A lesson runs on the page itself, with the real buttons. A balloon says one thing, and the amber ring beside it marks where: a button, a line of the program, the number in AL. The rest of the page is dimmed, but it still works. When there is something to do, the balloon turns green once you have done it and says what happened. When a line runs, its number flies from the line to AL. When you change the program, the balloon shows your text beside the copy in the processor. On a narrow screen the balloon is a strip under the header. Next goes to the next step. Each step gives one new thing and uses only what the steps before it gave.
+
+- The first lesson opens from the welcome screen, from Lessons in the header's ⋮ menu and from the command palette. On its first step the title is a list, where you choose another lesson. The last step of a lesson has a button to the next one. The × closes a lesson at any time, and it always starts from step 1.
 - TR or EN on the first step switches its language. The How to use page uses the same choice.
-- The lesson presses nothing for you. Its program, `first-lesson.asm`, is an example that the Explorer does not list, so your change goes to a copy in My files, as with every example.
+- The lesson presses nothing for you. Its program, `first-lesson.asm` or `second-lesson.asm`, is an example that the Explorer does not list, so your change goes to a copy in My files, as with every example.
 - If you press another button, such as Run, the balloon says which one brings you back. If you open another file, the balloon waits, and Open it brings the lesson's program back. If the Debug panel is hidden, the ring marks the header button that shows it.
 - With a board connected the simulator is paused, so the lesson waits until you press Disconnect or Simulate anyway.
 
@@ -525,7 +530,7 @@ The lesson runs on the page itself, with the real buttons. A balloon says one th
 
 ![The first slide of the How to use page. The page header has a link back to workbench86, the slide counter 1 / 57, links to the README and the hardware guide, a Present button, the TR and EN language switch and the theme button. The slide shows the title, the line 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board', the date of the version and a screenshot of the app.](screenshots/howto.png)
 
-A step by step guide is at [howto/](https://natozenbilek.github.io/workbench86/howto/). It opens from How to use in the header's ⋮ menu, under First lesson. It has 57 slides, each in Turkish and English: working in the simulator, serial basics (RS-232, TX and RX, 9600 8N2), uploading to the board (PAT RESET, a fresh `PAT:`, `C` and `G` with the 0080 segment), board mode and the error codes.
+A step by step guide is at [howto/](https://natozenbilek.github.io/workbench86/howto/). It opens from How to use in the header's ⋮ menu, under Lessons. It has 57 slides, each in Turkish and English: working in the simulator, serial basics (RS-232, TX and RX, 9600 8N2), uploading to the board (PAT RESET, a fresh `PAT:`, `C` and `G` with the 0080 segment), board mode and the error codes.
 
 The page opens in English. `?lang=tr` or `?lang=en` in the address picks a language, and the TR | EN switch is remembered. The page opens in the app's theme. The arrow keys, Space, Page Up and Page Down, Home and End move between slides. Present (or `F`) shows one slide at a time, full screen, until `Esc`. Speaker notes, in Turkish only, appear when the address has `?notes`. The board's replies in its screenshots come from a model of the PAT monitor, so a real board may look slightly different.
 
@@ -923,7 +928,7 @@ workbench86/
 │   ├── problems.test.js          the rows of the Problems tab
 │   ├── editor.test.js            word lists, tooltips, the ISA guide, breakpoints
 │   ├── import.test.js            Export, Import, and Open of a .hex or .bin
-│   ├── lessons.test.js           the first lesson, on the assembler and the CPU
+│   ├── lessons.test.js           the lessons, on the assembler and the CPU
 │   ├── html.test.js              page code that reads files and names
 │   ├── steps.test.js             the steps of the history, loops and regions
 │   └── README.md
@@ -1010,7 +1015,7 @@ There are seventeen suites:
    - Back out, also past the 500 steps Back keeps and the 1,000 open CALLs kept, from a `CALL` that a Step over went into, after a Run that began in another procedure, also one that returned before the Run went past those 1,000, and after a Run that went through a `CALL` that returned;
    - the regions: their marks, the words after them and the errors, Step at a region and in one after a breakpoint, one on its first line too, Back and Fwd in a region, a routine and an interrupt handler marked, an interrupt due at a region, the limit, and what `changes` lists against what the region changed, also with an interrupt taken in it, past the 1,000 open CALLs kept too, locals below SP, also with a prefix, but not data below an SP moved with `MOV` or after an `ADD SP` that wraps past FFFF, ES loaded and put back, and a `HALT` in the region or in a procedure it calls.
 
-17. The first lesson (`app/lessons/data.js`). Each step teaches one new thing or none, and no sentence names an instruction, a register or a button that no step has taught yet. Then the lesson goes through the assembler and the CPU: a step is done when its work is done and not before, a button pressed too early or a change taken back leads back, another file in front makes the lesson wait, and the numbers in its sentences are the ones the CPU gives. Every sentence is there in English and in Turkish.
+17. The lessons (`app/lessons/data.js`). Each step teaches one new thing or none, and no sentence names an instruction, a register or a button that no step has taught yet. Then each lesson goes through the assembler and the CPU: a step is done when its work is done and not before, a button pressed too early or a change taken back leads back, another file in front makes the lesson wait, and the numbers in its sentences are the ones the CPU gives. Every sentence is there in English and in Turkish.
 
 They run 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 99, 102 and 44 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
 
