@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 640 210" width="640" height="210" role="img" aria-labelledby="d-sim-first-tr-t d-sim-first-tr-d" lang="tr">
+<title id="d-sim-first-tr-t">Tarayıcı ve kart</title>
+<desc id="d-sim-first-tr-d">Solda tarayıcı: içinde editör ve simülatör var, simülatör işaretli. Sağda soluk çizilmiş kart, DIGIAC 2000.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .f-amb-l{fill:var(--amb-l,rgba(183,149,11,.08))}
+.wbfig .f-bg2{fill:var(--bg2,#ffffff)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}
+.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}
+.wbfig .s-amb{stroke:var(--amb,#7d6608)}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}
+.wbfig .s-grn{stroke:var(--grn,#1d7a45)}
+</style></defs>
+<rect class="f-blu-l s-blu" x="16" y="12" width="300" height="186" rx="6" stroke-width="3"/>
+<text class="tx f-text" x="36" y="48" font-size="24" font-weight="700">Tarayıcı</text>
+<rect class="f-bg2 s-blu" x="36" y="66" width="260" height="50" rx="6" stroke-width="2"/>
+<text class="tx f-text" x="166" y="99" font-size="24" font-weight="700" text-anchor="middle">Editör</text>
+<rect class="f-bg2 s-blu" x="36" y="130" width="260" height="50" rx="6" stroke-width="5"/>
+<text class="tx f-text" x="166" y="163" font-size="24" font-weight="700" text-anchor="middle">Simülatör</text>
+<g opacity=".5">
+<rect class="f-grn-l s-grn" x="380" y="12" width="244" height="186" rx="6" stroke-width="3"/>
+<text class="tx f-text" x="400" y="48" font-size="24" font-weight="700">Kart</text>
+<text class="tx f-text" x="400" y="99" font-size="24" font-weight="700">DIGIAC 2000</text>
+<circle class="f-amb-l s-amb" cx="408" cy="150" r="8" stroke-width="2.5"/><circle class="f-amb-l s-amb" cx="432" cy="150" r="8" stroke-width="2.5"/><circle class="f-amb-l s-amb" cx="456" cy="150" r="8" stroke-width="2.5"/><circle class="f-amb-l s-amb" cx="480" cy="150" r="8" stroke-width="2.5"/><circle class="f-amb-l s-amb" cx="504" cy="150" r="8" stroke-width="2.5"/><circle class="f-amb-l s-amb" cx="528" cy="150" r="8" stroke-width="2.5"/><circle class="f-amb-l s-amb" cx="552" cy="150" r="8" stroke-width="2.5"/><circle class="f-amb-l s-amb" cx="576" cy="150" r="8" stroke-width="2.5"/>
+</g>
+</svg>

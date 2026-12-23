@@ -121,6 +121,7 @@
 <!-- A lesson: what to do next, on the page itself (app/lessons/ui.js) -->
 <section class="lesson" id="lesson" tabindex="-1" aria-label="Lesson" hidden>
   <div class="lesson-hd"><b id="lessonTitle"></b><select id="lessonPick" onchange="lessonStart(this.value)" hidden></select><span id="lessonAt"></span></div>
+  <div id="lessonPic" aria-hidden="true" hidden></div>
   <p id="lessonSay" aria-live="polite"></p>
   <dl id="lessonPair" hidden><dt></dt><dd></dd><dt></dt><dd></dd></dl>
   <button type="button" class="b b-blu" id="lessonGo" onclick="lessonGo()" hidden></button>
@@ -131,6 +132,7 @@
 </section>
 <div class="lesson-dim" id="lessonDim" aria-hidden="true" hidden></div>
 <div class="lesson-ring" id="lessonRing" aria-hidden="true" hidden></div>
+<svg class="lesson-arrow" id="lessonArrow" aria-hidden="true" hidden><path/></svg>
 <!-- Not a landmark: the editor is the main one (app/ui/keyboard-nav.js), beside the files and the debug panel -->
 <div class="mn">
   <!-- LEFT PANEL: FILE BROWSER -->

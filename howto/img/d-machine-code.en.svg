@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 640 190" width="640" height="190" role="img" aria-labelledby="d-machine-code-en-t d-machine-code-en-d" lang="en">
+<title id="d-machine-code-en-t">Text and machine code</title>
+<desc id="d-machine-code-en-d">On the left your text: MOV AL,5 and ADD AL,3. On the right the machine code in the processor: B0 05 and 04 03. The number of each line is in its code too.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .f-amb{fill:var(--amb,#7d6608)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}
+.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}
+.wbfig .s-grn{stroke:var(--grn,#1d7a45)}
+.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-blu-l s-blu" x="16" y="12" width="244" height="166" rx="6" stroke-width="3"/>
+<text class="tx f-text" x="44" y="50" font-size="24" font-weight="700">Your text</text>
+<rect class="f-grn-l s-grn" x="380" y="12" width="244" height="166" rx="6" stroke-width="3"/>
+<text class="tx f-text" x="408" y="50" font-size="24" font-weight="700">Machine code</text>
+<text class="tm f-text" x="44" y="102" font-size="28" font-weight="600">MOV AL,<tspan class="f-amb" font-weight="700">5</tspan></text>
+<path class="s-text3" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M276,93 H362 m-10,-7 l10,7 l-10,7"/>
+<text class="tm f-text" x="424" y="102" font-size="28" font-weight="600">B0 <tspan class="f-amb" font-weight="700">05</tspan></text>
+<text class="tm f-text" x="44" y="148" font-size="28" font-weight="600">ADD AL,<tspan class="f-amb" font-weight="700">3</tspan></text>
+<path class="s-text3" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M276,139 H362 m-10,-7 l10,7 l-10,7"/>
+<text class="tm f-text" x="424" y="148" font-size="28" font-weight="600">04 <tspan class="f-amb" font-weight="700">03</tspan></text>
+</svg>

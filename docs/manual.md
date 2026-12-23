@@ -10,7 +10,7 @@ First time here? Do the first program in [README.md](../README.md), or the short
 
 ## Your first program
 
-The quickest start is on the page itself: press First lesson on the welcome screen, or Lessons in the header's ⋮ menu. The first lesson takes a program of two lines in fifteen small steps: you run it line by line, go back, change a number and run it again. The second one is about Run, Pause, the speed and Reset. [Lessons](#lessons) says how they work. Below is a longer program, one you type yourself.
+The quickest start is on the page itself: press First lesson on the welcome screen, or Lessons in the header's ⋮ menu. The first lesson runs a program of two lines with Step and goes back, in small steps. In the second you change the program and assemble it, and the third is about Run, Pause, the speed and Reset. [Lessons](#lessons) says how they work. Below is a longer program, one you type yourself.
 
 The page has three columns. On the left is the Explorer, with your files and the examples. In the middle is the editor. On the right is the Debug panel: the run buttons are at its top, and the registers and the memory are under them.
 
@@ -513,17 +513,18 @@ workbench86 builds a full IDE around the same way of working, without changing i
 
 ## Lessons
 
-There are two lessons, and a lesson uses only what the ones before it gave:
+The lessons are the How to use page done instead of read, in the order of its slides. There are three so far, and a lesson uses only what the ones before it gave:
 
-1. Your first program: Step, Back and Assemble, with a program of two lines that adds two numbers.
-2. A program that never ends: Run, Pause, the speed and Reset, with a program of three lines that starts over with a `JMP`.
+1. Step and Back: the simulator, the editor, the Debug panel and AL, with a program of two lines that adds two numbers.
+2. Assemble: what machine code is, a change in the same program, and the Explorer.
+3. Run and its speed: Run, Pause, the speed, Max and Reset, with a program of three lines that starts over with a `JMP`.
 
-A lesson runs on the page itself, with the real buttons. A balloon says one thing, and the amber ring beside it marks where: a button, a line of the program, the number in AL. The rest of the page is dimmed, but it still works. When there is something to do, the balloon turns green once you have done it and says what happened. When a line runs, its number flies from the line to AL. When you change the program, the balloon shows your text beside the copy in the processor. On a narrow screen the balloon is a strip under the header. Next goes to the next step. Each step gives one new thing and uses only what the steps before it gave.
+A lesson runs on the page itself, with the real buttons. A balloon says one thing, and the amber ring beside it marks where: a button, a line of the program, the number in AL or a whole part of the page. Two steps show a drawing in the balloon, and an arrow beside the program shows a `JMP` going back. The rest of the page is dimmed, but it still works. When there is something to do, the balloon turns green once you have done it and says what happened. When a line runs, its number flies from the line to AL. When you change the program, the balloon shows your text beside the copy in the processor. On a narrow screen the balloon is a strip under the header. Next goes to the next step. Each step gives one new thing and uses only what the steps before it gave.
 
 - The first lesson opens from the welcome screen, from Lessons in the header's ⋮ menu and from the command palette. On its first step the title is a list, where you choose another lesson. The last step of a lesson has a button to the next one. The × closes a lesson at any time, and it always starts from step 1.
 - TR or EN on the first step switches its language. The How to use page uses the same choice.
-- The lesson presses nothing for you. Its program, `first-lesson.asm` or `second-lesson.asm`, is an example that the Explorer does not list, so your change goes to a copy in My files, as with every example.
-- If you press another button, such as Run, the balloon says which one brings you back. If you open another file, the balloon waits, and Open it brings the lesson's program back. If the Debug panel is hidden, the ring marks the header button that shows it.
+- The lesson presses nothing for you. Its program (`first-lesson.asm`, `second-lesson.asm` or `third-lesson.asm`) is an example that the Explorer does not list, so your change goes to a copy in My files, as with every example.
+- If you press another button, such as Run, the balloon says which one brings you back. If you open another file, the balloon waits, and Open it brings the lesson's program back. If the Debug panel or the Explorer is hidden when a step needs it, the ring marks the header button that shows it.
 - With a board connected the simulator is paused, so the lesson waits until you press Disconnect or Simulate anyway.
 
 ## How to use page

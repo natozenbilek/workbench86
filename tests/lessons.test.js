@@ -21,10 +21,12 @@ var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT +
 
 // What a sentence may name only once a step has taught it: every instruction,
 // register and flag, the buttons, and words with a meaning of their own here.
-var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pause', 'instruction', 'register', 'memory', 'byte', 'hex', 'assembler',
-  'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'simülatör', 'makine kodu', 'yorum', 'etiket'];
+var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pause', 'Max', 'instruction', 'register', 'memory', 'byte', 'hex', 'assembler',
+  'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug'];
+var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
+  for (var t in TURKISH) plain = plain.replace(t, TURKISH[t]);
   return (plain.match(/\b[A-Z]{2,}\b/g) || []).concat(WORDS.filter(function (w) { return plain.indexOf(w) >= 0; }))
     .filter(function (w, i, all) { return all.indexOf(w) === i; });
 }
@@ -42,14 +44,16 @@ L.LESSONS.forEach(function (l) {
     known = known.concat(own);
   });
   check(l.id + ': every step says what it teaches, one thing or nothing', l.steps.filter(function (s) {
-    return s.teaches !== null && !(typeof s.teaches === 'string' && /^\w+$/.test(s.teaches));
+    return s.teaches !== null && !(typeof s.teaches === 'string' && /^[\w ]+$/.test(s.teaches));
   }).length, 0);
   check(l.id + ': no step teaches a thing again', twice, []);
   check(l.id + ': no sentence names what no step has taught yet', early, []);
   check(l.id + ': what is taught by its name is named in that step', l.steps.filter(function (s) {
     return /^[A-Z]/.test(s.teaches || '') && !s.say.every(function (t) { return names(t).indexOf(s.teaches) >= 0; });
   }).length, 0);
-  check(l.id + ': its program uses only the taught names', names(l.program).filter(function (w) { return known.indexOf(w) < 0; }), []);
+  check(l.id + ': its program uses only the taught names', names(l.program).filter(function (w) {
+    return known.indexOf(w) < 0 && !l.steps.some(function (s) { return (s.sees || '') === w; });
+  }), []);
   check(l.id + ': no sentence is over 90 characters, no step says over two', l.steps.filter(function (s) {
     return sentences(s).some(function (t) { return t.some(function (one) {
       var parts = one.split(/[.:] /); return parts.length > 3 || parts.some(function (p) { return p.length > 90; });
@@ -96,120 +100,160 @@ function back() { future.push(captureSnap()); restoreSnap(past.pop()); }
 function load(text) { past = []; future = []; return assemble(text).ok; }
 var NEW = P.replace('3', '4');
 
+check('no two lessons share an id, a key or a file', ['id', 'key', 'file'].filter(function (k) {
+  return new Set(L.LESSONS.map(function (l) { return l[k]; })).size < L.LESSONS.length;
+}), []);
+// The drawings are there, in both languages, and the machine code drawn is the assembler's.
+var pics = L.LESSONS.reduce(function (all, l) { return all.concat(l.steps.filter(function (s) { return s.pic; })); }, []);
+check('every drawing is a file of the How to use page, in both languages', [pics.length > 1, pics.filter(function (s) {
+  return !['en', 'tr'].every(function (l) {
+    var svg = readFile(TEST_ROOT + '/howto/img/' + s.pic + '.' + l + '.svg');
+    return svg && svg.indexOf('viewBox="0 0 ') > 0;
+  });
+}).length], [true, 0]);
+load(P);
+check('the machine code drawn is what the assembler gives for the program', ['en', 'tr'].map(function (l) {
+  var svg = readFile(TEST_ROOT + '/howto/img/d-machine-code.' + l + '.svg').replace(/<defs>[\s\S]*<\/defs>|<desc[\s\S]*<\/desc>/g, '').replace(/<[^>]+>/g, '');
+  return svg.split('\n').map(function (t) { return t.trim(); }).filter(function (t) { return /^([0-9A-F]{2} [0-9A-F]{2}|(MOV|ADD) .*)$/.test(t); }).join('|');
+}), ['en', 'tr'].map(function () {
+  return P.trim().split('\n').map(function (t, i) {
+    return t.trim().replace(/\s+/, ' ') + '|' + asmLines[i].bytes.map(function (b) { return ('0' + b.toString(16)).slice(-2).toUpperCase(); }).join(' ');
+  }).join('|');
+}));
+
+check('and its description, which a reader hears, says the same codes', ['en', 'tr'].filter(function (l) {
+  var desc = /<desc[^>]*>([^<]*)/.exec(readFile(TEST_ROOT + '/howto/img/d-machine-code.' + l + '.svg'))[1];
+  return !asmLines.every(function (a) { return desc.indexOf(a.bytes.map(function (b) { return ('0' + b.toString(16)).slice(-2).toUpperCase(); }).join(' ')) > 0; });
+}), []);
 load('ORG 100H\nMOV AL,1\nHLT'); tab = 'mine.asm';
-check('1: waits for the program', look(), [1, false, null]);
+check('1: the drawing is read, whatever is open', look(), [1, true, null]);
+check('2: waits for the program', next(), [2, false, null]);
 tab = first.key; load(P); step();
-check('1: waits while its first line has run', look(), [1, false, null]);
+check('2: waits while its first line has run', look(), [2, false, null]);
 back();
-check('1: the program is open', look(), [1, true, null]);
+check('2: the program is open', look(), [2, true, null]);
 // the number a sentence of the step gives, in both languages
 function says(n, what, number) { return lesson.steps[n - 1][what].every(function (t) { return new RegExp('(^|[^0-9])' + number + '([^0-9]|$)').test(t); }); }
 var barLine = function () { var l = asmLines.filter(function (a) { return a.addr === IP; })[0]; return l ? l.ln : null; };
-check('1: the program adds the two numbers of its sentence', [says(1, 'say', 5), says(1, 'say', 3), asmLines[0].bytes[1], asmLines[1].bytes[1]], [true, true, 5, 3]);
-check('2: the processor is read', next(), [2, true, null]);
-check('3: AL is read, and is 0 as it says', [next(), getAL(), says(3, 'say', 0)], [[3, true, null], 0, true]);
+check('2: the program adds the two numbers of its sentence', [says(2, 'say', 5), says(2, 'say', 3), asmLines[0].bytes[1], asmLines[1].bytes[1]], [true, true, 5, 3]);
+check('3, 4, 5: the lines, the Debug panel and the processor are read', [next(), next(), next()], [[3, true, null], [4, true, null], [5, true, null]]);
+check('6: AL is read, and is 0 as it says', [next(), getAL(), says(6, 'say', 0)], [[6, true, null], 0, true]);
 step();
-check('3: Step too early: back first, and no Next', look(), [3, false, 'back']);
+check('6: Step too early: back first, and no Next', look(), [6, false, 'back']);
 back();
-check('4: MOV is read, not done yet as it says', [next(), barLine(), getAL()], [[4, true, null], 1, 0]);
-check('5: waits for Step', next(), [5, false, null]);
+check('7: MOV is read, not done yet as it says', [next(), barLine(), getAL()], [[7, true, null], 1, 0]);
+check('8: waits for Step', next(), [8, false, null]);
 step(); step();
-check('5: two Steps: back first', look(), [5, false, 'back']);
+check('8: two Steps: back first', look(), [8, false, 'back']);
 back();
-check('5: done, and AL is 5 as it says', [look(), getAL(), says(5, 'then', 5)], [[5, true, null], 5, true]);
+check('8: done, and AL is 5 as it says', [look(), getAL(), says(8, 'then', 5)], [[8, true, null], 5, true]);
 step();
-check('5: stays done while the student goes on', look(), [5, true, null]);
-check('6: ahead: back first', next(), [6, false, 'back']);
+check('8: stays done while the student goes on', look(), [8, true, null]);
+check('9: ahead: back first', next(), [9, false, 'back']);
 back();
-check('6: AL is 05 as it says', [look(), al()], [[6, true, null], [5, 5, 5]]);
-check('7: the bar is on the second line as it says', [next(), barLine()], [[7, true, null], 2]);
-check('8: ADD is read', next(), [8, true, null]);
+check('9: AL is 05 as it says', [look(), al()], [[9, true, null], [5, 5, 5]]);
+check('10: the bar is on the second line as it says', [next(), barLine()], [[10, true, null], 2]);
+check('11: ADD is read', next(), [11, true, null]);
 load(P);
-check('8: after a Reset: Step first', look(), [8, false, 'step']);
+check('11: after a Reset: Step first', look(), [11, false, 'step']);
 step(); look();
-check('9: waits for Step', next(), [9, false, null]);
+check('12: waits for Step', next(), [12, false, null]);
 runs = true;
-check('9: Run pressed: Pause first', look(), [9, false, 'pause']);
+check('12: Run pressed: Pause first', look(), [12, false, 'pause']);
 runs = false; step();
-check('9: done, AL is 08 and the bar is gone as it says', [look(), al(), says(9, 'then', 8), barLine()], [[9, true, null], [8, 8, 8], true, null]);
-check('10: waits for Back', next(), [10, false, null]);
+check('12: done, AL is 08 and the bar is gone as it says', [look(), al(), says(12, 'then', 8), barLine()], [[12, true, null], [8, 8, 8], true, null]);
+check('13: waits for Back', next(), [13, false, null]);
 back();
-check('10: done, and AL is 05 as it says', [look(), al()], [[10, true, null], [5, 5, 5]]);
-check('11: that the processor has a copy is read', next(), [11, true, null]);
-check('12: waits for the change', next(), [12, false, null]);
-__ed.value = P.replace('3', '7'); tab = first.file;
-check('12: another number: waits', look(), [12, false, null]);
-__ed.value = NEW;
-check('12: done, in the copy, and the processor still has 3 as it says', [look(), asmLines[1].bytes], [[12, true, null], [4, 3]]);
-check('13: waits for Assemble', next(), [13, false, null]);
-__ed.value = P;
-check('13: the text put back: the change again', look(), [12, false, null]);
-__ed.value = NEW; look(); next(); load(NEW);
-check('13: done, the bar is on line 1 and AL is 00 as it says', [look(), barLine(), al(), asmLines[1].bytes], [[13, true, null], 1, [0, 0, 0], [4, 4]]);
-check('14: waits for two Steps', next(), [14, false, null]);
-step();
-check('14: one is not enough', look(), [14, false, null]);
-tab = 'mine.asm';
-check('14: another file in front: away', look(), [14, false, 'away']);
-tab = 'first-lesson-2.asm'; load(P); __ed.value = NEW;
-check('14: the old program loaded: Assemble first', look(), [14, false, 'assemble']);
-load(NEW); step(); step();
-check('14: done, and AL is 09 as it says', [look(), al(), says(14, 'then', 9)], [[14, true, null], [9, 9, 9], true]);
-check('15: the goodbye is there', next(), [15, true, null]);
+check('13: done, and AL is 05 as it says', [look(), al()], [[13, true, null], [5, 5, 5]]);
+check('14: the goodbye is there', next(), [14, true, null]);
 tab = 'mine.asm'; __ed.value = 'NOP'; back(); runs = true;
-check('15: whatever the student does', look(), [15, true, null]);
-runs = false; load(NEW); tab = first.file; __ed.value = NEW;
-at = 3; done = false;
-check('before the change, a changed copy in front: away', look(), [4, false, 'away']);
+check('14: whatever the student does', look(), [14, true, null]);
+runs = false;
 
-// The second lesson: Run, Pause, the speed and Reset.
-var second = L.LESSONS[1], Q = second.program;
-check('the second program, in the ways a student may write it', [Q, 'again: mov al,01h\nmov al , 2 ; two\n\njmp again', Q.replace('2', '3'), Q.replace('AGAIN:', ''), P, ''].map(function (t) { return L.lessonNumber(t, second); }),
-  [0, 0, NaN, NaN, NaN, NaN]);
-lesson = second; at = 0; done = false; spd = 20; tab = first.file; __ed.value = NEW; load(NEW);
-check('2.1: waits for its program', look(), [1, false, null]);
-tab = second.key; __ed.value = Q; load(Q);
-check('2.1: the program is open, and puts 1 and 2 in AL as it says', [look(), says(1, 'say', 1), says(1, 'say', 2), asmLines.map(function (a) { return a.bytes.join(); })], [[1, true, null], true, true, ['176,1', '176,2', '235,250']]);
-check('2.2, 2.3: the name and JMP are read', [next(), next()], [[2, true, null], [3, true, null]]);
-check('2.4: waits for two Steps', next(), [4, false, null]);
-step(); var one = getAL(); look();
-check('2.4: one is not enough, and AL is 01', [look(), one], [[4, false, null], 1]);
+// The second lesson: the change and Assemble.
+function begin(n) { lesson = L.LESSONS[n]; at = 0; done = false; tab = 'mine.asm'; __ed.value = 'NOP'; }
+begin(1);
+check('b1: waits for its program', look(), [1, false, null]);
+tab = lesson.key; load(P); step();
+check('b1: waits while a line has run', look(), [1, false, null]);
+back();
+check('b1: it adds the numbers it says, and no line has run', [look(), says(1, 'then', 5), says(1, 'then', 3), barLine()], [[1, true, null], true, true, 1]);
+check('b2, b3: the copy and the machine code are read', [next(), next()], [[2, true, null], [3, true, null]]);
+check('b4: waits for the change', next(), [4, false, null]);
+__ed.value = P.replace('3', '7'); tab = lesson.file;
+check('b4: another number: waits', look(), [4, false, null]);
+__ed.value = NEW;
+check('b4: done, in the copy, and the processor still has 3 as it says', [look(), asmLines[1].bytes, says(4, 'then', 3)], [[4, true, null], [4, 3], true]);
+check('b5: waits for Assemble', next(), [5, false, null]);
+__ed.value = P;
+check('b5: the text put back: the change again', look(), [4, false, null]);
+__ed.value = NEW; look(); next(); load(NEW);
+check('b5: done, and both have 4 as it says', [look(), asmLines[1].bytes, says(5, 'then', 4)], [[5, true, null], [4, 4], true]);
+check('b6: waits for two Steps, from the start as it says', [next(), barLine()], [[6, false, null], 1]);
 step();
-check('2.4: done, and AL is 02 as it says', [look(), getAL(), says(4, 'then', '01'), says(4, 'then', '02')], [[4, true, null], 2, true, true]);
-check('2.5: waits for the JMP on line 3', [next(), barLine()], [[5, false, null], 3]);
-step();
-check('2.5: done, the bar is on line 1 and AL did not change, as it says', [look(), barLine(), getAL()], [[5, true, null], 1, 2]);
-check('2.6: that it never ends is read', next(), [6, true, null]);
-check('2.7: waits for Run', next(), [7, false, null]);
-step();
-check('2.7: a Step more does not matter', look(), [7, false, null]);
-runs = true;
-check('2.7: done while it runs', look(), [7, true, null]);
-check('2.8: waits for Pause', next(), [8, false, null]);
+check('b6: one is not enough', look(), [6, false, null]);
 tab = 'mine.asm';
-check('2.8: another file in front: away', look(), [8, false, 'away']);
-tab = second.key; for (var n = 0; n < 40; n++) execOne();
+check('b6: another file in front: away', look(), [6, false, 'away']);
+tab = 'second-lesson-2.asm'; load(P); __ed.value = NEW;
+check('b6: the old program loaded: Assemble first', look(), [6, false, 'assemble']);
+load(NEW); step(); step();
+check('b6: done, and AL is 09 as it says', [look(), al(), says(6, 'then', 9)], [[6, true, null], [9, 9, 9], true]);
+check('b7, b8: the Explorer is read, and the goodbye is there', [next(), next()], [[7, true, null], [8, true, null]]);
+tab = lesson.file; __ed.value = NEW; at = 1; done = false;
+check('before the change, a changed copy in front: away', look(), [2, false, 'away']);
+
+// The third lesson: Run, Pause, the speed and Reset.
+begin(2); spd = 20;
+var Q = lesson.program, third = lesson;
+check('its program, in the ways a student may write it', [Q, 'again: mov al,01h\nmov al , 2 ; two\n\njmp again', Q.replace('2', '3'), Q.replace('AGAIN:', ''), P, ''].map(function (t) { return L.lessonNumber(t, third); }),
+  [0, 0, NaN, NaN, NaN, NaN]);
+check('c1: waits for its program', look(), [1, false, null]);
+tab = lesson.key; load(Q);
+check('c1: it puts 1 and 2 in AL as it says', [look(), says(1, 'say', 1), says(1, 'say', 2), asmLines.map(function (a) { return a.bytes.join(); })], [[1, true, null], true, true, ['176,1', '176,2', '235,250']]);
+check('c2: the JMP is read', next(), [2, true, null]);
+check('c3: waits for three Steps', next(), [3, false, null]);
+step(); step();
+check('c3: two are not enough', [look(), barLine()], [[3, false, null], 3]);
+step();
+check('c3: done, and the bar is on line 1 as it says', [look(), barLine()], [[3, true, null], 1]);
+check('c4: waits for Run', next(), [4, false, null]);
+step();
+check('c4: a Step more does not matter', look(), [4, false, null]);
+runs = true;
+check('c4: done while it runs', look(), [4, true, null]);
+check('c5: waits for Pause', next(), [5, false, null]);
+tab = 'mine.asm';
+check('c5: another file in front: away', look(), [5, false, 'away']);
+tab = lesson.key; for (var n = 0; n < 40; n++) execOne();
 runs = false;
-check('2.8: done, and there is a next job as it says', [look(), barLine() !== null], [[8, true, null], true]);
-check('2.9: waits for 5 Hz', next(), [9, false, null]);
+check('c5: done, and there is a next job as it says', [look(), barLine() !== null], [[5, true, null], true]);
+// The speed a step waits for is the one it names, and the list has it.
+function speeds(n) {
+  var s = lesson.steps[n - 1], name = ((s.say[0].match(/\*\*([^*]+)\*\*/) || [])[1]);
+  return [PAGE.indexOf('<option value="' + s.hz + '">' + name + '</option>') > 0, s.say.every(function (t) { return (t.match(/\d+/g) || []).every(function (d) { return +d === s.hz; }); })];
+}
+check('c6: waits for 5 Hz', next(), [6, false, null]);
 spd = 100;
-check('2.9: another speed: waits', look(), [9, false, null]);
+check('c6: another speed: waits', look(), [6, false, null]);
 spd = 5;
-check('2.9: done, and the list has the speed it says', [look(), lesson.steps[8].say.every(function (t) { return (t.match(/\d+/g) || []).join() === '5,5'; }), PAGE.indexOf('<option value="5">5 Hz</option>') > 0], [[9, true, null], true, true]);
-check('2.10: waits for Run', next(), [10, false, null]);
+check('c6: done, and the list has the speed it says', [look(), speeds(6)], [[6, true, null], [true, true]]);
+check('c7: waits for Run', next(), [7, false, null]);
 runs = true;
-check('2.10: done while it runs', look(), [10, true, null]);
-check('2.11: waits for Reset', next(), [11, false, null]);
+check('c7: done while it runs', look(), [7, true, null]);
+check('c8: waits for Max', next(), [8, false, null]);
+spd = 9999;
+check('c8: done, and the list has the speed it says', [look(), speeds(8)], [[8, true, null], [true, true]]);
+check('c9: waits for Reset', next(), [9, false, null]);
 runs = false;
-check('2.11: a Pause is not enough', look(), [11, false, null]);
+check('c9: a Pause is not enough', look(), [9, false, null]);
 load(Q);
-check('2.11: done, the bar is on line 1 and AL is 00 as it says', [look(), barLine(), getAL(), says(11, 'then', '00')], [[11, true, null], 1, 0, true]);
-check('2.12: the goodbye is there', next(), [12, true, null]);
-at = 6; done = false; load(P); __ed.value = Q;
-check('2.7: another program in the processor: Assemble first', look(), [7, false, 'assemble']);
+check('c9: done, the bar is on line 1 and AL is 00 as it says', [look(), barLine(), getAL(), says(9, 'then', '00')], [[9, true, null], 1, 0, true]);
+check('c10: the goodbye is there', next(), [10, true, null]);
+at = 3; done = false; load(P); __ed.value = Q;
+check('c4: another program in the processor: Assemble first', look(), [4, false, 'assemble']);
 runs = true;
-check('2.7: and it runs: Pause first', look(), [7, false, 'pause']);
+check('c4: and it runs: Pause first', look(), [4, false, 'pause']);
 runs = false; load(Q); __ed.value = Q.replace('2', '3');
-check('2.7: the text changed: away', look(), [7, false, 'away']);
+check('c4: the text changed: away', look(), [4, false, 'away']);
 
 report('lessons');

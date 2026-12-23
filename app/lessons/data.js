@@ -1,7 +1,9 @@
 // Lessons: what each step says, points at and waits for
 //
-// A lesson runs on the page itself (app/lessons/ui.js): a balloon says one thing,
-// a ring marks where, and the student does it with the real button.
+// The lessons are the How to use page (howto/) done instead of read: its slides give
+// their order, titles and drawings. A lesson runs on the page itself
+// (app/lessons/ui.js): a balloon says one thing, a ring marks where, and the student
+// does it with the real button.
 //
 // Two rules, checked by tests/lessons.test.js:
 //   one step gives one new thing: teaches names it, null for a step that gives none;
@@ -12,20 +14,23 @@
 //
 // A step:
 //   kind   what is done in it, when not Step or Back: open, edit, load (Assemble), run,
-//          pause, speed, reset; last is the goodbye
+//          pause, speed (hz, the one to choose), reset; start is a picture before the
+//          program is open, last the goodbye
 //   say    what to do or to know; **word** is a name on the screen
 //   at     what the ring marks (a place of LESSON_PLACES, ui.js), null for nothing
 //   ic     how many jobs have run when the step starts and when it is done; the same
 //          twice for a step that is only read, null where it does not matter
 //   text   what lessonNumber gives for the text, prog what lessonLoaded gives for the
 //          processor: in the first lesson the number on line 2, before and after the change
+//   pic    a drawing (howto/img/) shown in the balloon
+//   arrow  an arrow is drawn from the last line of the program back to the first
 //   pair   the balloon shows line 2 of the text beside line 2 of the processor's copy
 //   then   what to look at now that it is done, and look, the place the ring marks
 //   sees   a label of the page the step names only to say where a thing is
 // Text is [English, Turkish]. The words on the page are English in both.
 const LESSONS = [{
   id: 'first',
-  title: ['Your first program', 'İlk programınız'],
+  title: ['Step and Back', 'Step ve Back'],
   key: 'First lesson',
   file: 'first-lesson.asm',
   program: '        MOV     AL,5\n        ADD     AL,3\n',
@@ -33,11 +38,26 @@ const LESSONS = [{
   bytes: /^176,5\n4,(\d+)$/,
   steps: [
     {
-      teaches: 'order', kind: 'open', at: 'program', text: 3, prog: 3, ic: [0, 0], look: 'program',
+      teaches: 'simulator', kind: 'start', pic: 'd-sim-first', at: null, text: 3, prog: 3, ic: null,
+      say: ['You run your code in the simulator first. The board is not needed for that.',
+        'Kodunuzu önce simülatörde çalıştırırsınız. Bunun için kart gerekmez.'],
+    },
+    {
+      teaches: 'editor', kind: 'open', at: 'program', text: 3, prog: 3, ic: [0, 0], look: 'editor',
       say: ['This program adds 5 and 3. Press Open it here.',
         'Bu program 5 ile 3\'ü toplar. Buradaki Aç düğmesine basın.'],
-      then: ['The program has two lines. Each line is one small job, done from top to bottom.',
+      then: ['The program opened in the editor. Programs are written here.',
+        'Program editörde açıldı. Programlar burada yazılır.'],
+    },
+    {
+      teaches: 'order', at: 'program', text: 3, prog: 3, ic: [0, 0],
+      say: ['The program has two lines. Each line is one small job, done from top to bottom.',
         'Programın iki satırı var. Her satır küçük bir iş; işler yukarıdan aşağıya yapılır.'],
+    },
+    {
+      teaches: 'Debug', at: 'debug', text: 3, prog: 3, ic: [0, 0],
+      say: ['This is the Debug panel. It shows what goes on inside the simulator.',
+        'Burası Debug paneli. Simülatörün içinde olanları gösterir.'],
     },
     {
       teaches: 'processor', at: 'cpu', text: 3, prog: 3, ic: [0, 0],
@@ -46,8 +66,8 @@ const LESSONS = [{
     },
     {
       teaches: 'AL', sees: 'AX', at: 'al', text: 3, prog: 3, ic: [0, 0],
-      say: ['This program uses one box: **AL**, the marked half of AX. There is 0 in it now.',
-        'Bu program tek kutu kullanır: AX\'in işaretli yarısı olan **AL**. Şimdi içinde 0 var.'],
+      say: ['This program uses one box: **AL**, the right half of AX. There is 0 in it now.',
+        'Bu program tek kutu kullanır: AX\'in sağ yarısı olan **AL**. Şimdi içinde 0 var.'],
     },
     {
       teaches: 'MOV', at: 'line1', text: 3, prog: 3, ic: [0, 0],
@@ -57,7 +77,7 @@ const LESSONS = [{
     {
       teaches: 'Step', at: 'step', text: 3, prog: 3, ic: [0, 1], look: 'al',
       say: ['Press **Step**. The processor does one job.',
-        '**Step**\'e basın. İşlemci tek bir işi yapar.'],
+        '**Step**\'e basın. İşlemci tek bir iş yapar.'],
       then: ['The first job is done: 5 is in AL now.',
         'İlk iş yapıldı: AL\'de artık 5 var.'],
     },
@@ -91,12 +111,39 @@ const LESSONS = [{
         'Eklenen 3 geri alındı: AL yeniden 05.'],
     },
     {
-      teaches: 'copy', pair: true, at: 'program', text: 3, prog: 3, ic: [1, 1],
+      teaches: null, kind: 'last', at: 'al', text: 3, prog: 3, ic: null,
+      say: ['This is how a program runs: the jobs are done one by one. In this one you saw the result of each in AL.',
+        'Bir program böyle çalışır: işler tek tek yapılır. Bu programda her birinin sonucunu AL\'de gördünüz.'],
+    },
+  ],
+}, {
+  id: 'change',
+  title: ['Assemble', 'Assemble'],
+  key: 'Second lesson',
+  file: 'second-lesson.asm',
+  program: '        MOV     AL,5\n        ADD     AL,3\n',
+  form: /^MOV AL ?, ?0*5H?\nADD AL ?, ?0*(\d)H?$/,
+  bytes: /^176,5\n4,(\d+)$/,
+  steps: [
+    {
+      teaches: null, kind: 'open', at: 'program', text: 3, prog: 3, ic: [0, 0], look: 'program',
+      say: ['You will change the program of the first lesson. Press Open it here.',
+        'İlk dersteki programı değiştireceksiniz. Buradaki Aç düğmesine basın.'],
+      then: ['It is the same program: it adds 5 and 3. No line has run yet.',
+        'Aynı program: 5 ile 3\'ü toplar. Henüz hiçbir satırı çalışmadı.'],
+    },
+    {
+      teaches: 'copy', pair: true, at: 'program', text: 3, prog: 3, ic: [0, 0],
       say: ['The processor does not look at this text. It runs its own copy, made when you opened the program.',
         'İşlemci buradaki metne bakmaz, kendindeki kopyayı çalıştırır. Kopya, programı açtığınızda oluştu.'],
     },
     {
-      teaches: 'change', kind: 'edit', pair: true, at: 'line2', text: 4, prog: 3, ic: null, look: 'line2',
+      teaches: 'machine code', pic: 'd-machine-code', at: null, text: 3, prog: 3, ic: [0, 0],
+      say: ['That copy is machine code. A line becomes two codes: the first names the job, the second is its number.',
+        'O kopya makine kodudur. Her satır iki koda dönüşür: ilki işi, ikincisi sayıyı söyler.'],
+    },
+    {
+      teaches: 'change', kind: 'edit', pair: 'code', at: 'line2', text: 4, prog: 3, ic: null, look: 'line2',
       say: ['Let the program add 4: on line 2, write 4 in place of 3.',
         'Program 4 eklesin: 2. satırda 3 yerine 4 yazın.'],
       stray: ['Line 2 must be ADD AL,4.',
@@ -105,69 +152,57 @@ const LESSONS = [{
         'Yalnız metniniz değişti. İşlemcideki kopyada 3 duruyor.'],
     },
     {
-      teaches: 'Assemble', kind: 'load', pair: true, at: 'assemble', text: 4, prog: 4, ic: [0, 0], look: 'line1',
-      say: ['Press **Assemble**. It updates the copy in the processor from your text.',
-        '**Assemble**\'a basın. İşlemcideki kopyayı metninize göre yeniler.'],
-      then: ['Both have 4 now. Assemble also takes the program back to its start: AL is 00.',
-        'Artık ikisinde de 4 var. Assemble programı başa da alır: AL yeniden 00.'],
+      teaches: 'Assemble', kind: 'load', pair: 'code', at: 'assemble', text: 4, prog: 4, ic: [0, 0], look: 'line2',
+      say: ['Press **Assemble**. It turns your text into machine code and gives it to the processor.',
+        '**Assemble**\'a basın. Metninizi makine koduna çevirir ve işlemciye verir.'],
+      then: ['Now both have 4.',
+        'Artık ikisinde de 4 var.'],
     },
     {
-      teaches: null, at: 'step', text: 4, prog: 4, ic: [0, 2], look: 'al',
-      say: ['Press **Step** two times to see the new answer.',
-        'Yeni sonucu görmek için iki kez **Step**\'e basın.'],
+      teaches: 'restart', at: 'step', text: 4, prog: 4, ic: [0, 2], look: 'al',
+      say: ['Assemble also put the program back at its start. Press **Step** two times.',
+        'Assemble programı başa da aldı. İki kez **Step**\'e basın.'],
       then: ['5 + 4 is 9, and AL says 09. Your change works.',
         '5 + 4 = 9, AL\'de de 09 yazıyor. Değişikliğiniz çalıştı.'],
     },
     {
-      teaches: null, kind: 'last', at: 'file', text: 4, prog: 4, ic: null,
-      say: ['You always work like this: write, press Assemble, then Step and see what changes. Your program is in My files.',
-        'Hep böyle çalışılır: yazın, Assemble\'a basın, Step ile ne değiştiğine bakın. Programınız My files\'ta.'],
+      teaches: 'Explorer', at: 'files', text: 4, prog: 4, ic: [2, 2],
+      say: ['This is the Explorer, the list of files. The program you changed is there, under My files.',
+        'Burası Explorer, dosyaların listesi. Değiştirdiğiniz program orada, My files altında.'],
+    },
+    {
+      teaches: null, kind: 'last', at: 'assemble', text: 4, prog: 4, ic: null,
+      say: ['You always work like this: write, press Assemble, then Step and see what changes.',
+        'Hep böyle çalışılır: yazın, Assemble\'a basın, Step ile ne değiştiğine bakın.'],
     },
   ],
 }, {
   id: 'run',
-  title: ['A program that never ends', 'Hiç bitmeyen program'],
-  key: 'Second lesson',
-  file: 'second-lesson.asm',
+  title: ['Run and its speed', 'Run ve hızı'],
+  key: 'Third lesson',
+  file: 'third-lesson.asm',
   program: 'AGAIN:  MOV     AL,1\n        MOV     AL,2\n        JMP     AGAIN\n',
   form: /^AGAIN: ?MOV AL ?, ?0*1H?\nMOV AL ?, ?0*2H?\nJMP AGAIN$/,
   bytes: /^176,1\n176,2\n235,250$/,
   steps: [
     {
       teaches: 'repeat', kind: 'open', at: 'program', text: 0, prog: 0, ic: [0, 0], look: 'program',
-      say: ['This program puts 1 and 2 in AL by turns, as a light blinks on and off. Press Open it here.',
-        'Bu program AL\'ye sırayla 1 ve 2 koyar, yanıp sönen bir ışık gibi. Buradaki Aç düğmesine basın.'],
+      say: ['The program you will open puts 1 and 2 in AL by turns. Press Open it here.',
+        'Açacağınız program AL\'ye sırayla 1 ve 2 koyar. Buradaki Aç düğmesine basın.'],
       then: ['You know **MOV**: the first line puts 1 in AL, the second line puts 2.',
         '**MOV**\'u biliyorsunuz: ilk satır AL\'ye 1 koyar, ikinci satır 2 koyar.'],
     },
     {
-      teaches: 'AGAIN', at: 'line1', text: 0, prog: 0, ic: [0, 0],
-      say: ['**AGAIN** is the name of the first line. A name does nothing: the job of this line is MOV AL,1.',
-        '**AGAIN**, ilk satırın adı. Ad iş yaptırmaz: bu satırın işi MOV AL,1.'],
+      teaches: 'JMP', sees: 'AGAIN', arrow: true, at: 'line3', text: 0, prog: 0, ic: [0, 0],
+      say: ['The last line is **JMP AGAIN**: go back to the line named AGAIN.',
+        'Son satır **JMP AGAIN**: AGAIN adlı satıra geri dön.'],
     },
     {
-      teaches: 'JMP', at: 'line3', text: 0, prog: 0, ic: [0, 0],
-      say: ['The third job is **JMP AGAIN**: go to the line named AGAIN.',
-        'Üçüncü iş **JMP AGAIN**: AGAIN adlı satıra git.'],
-    },
-    {
-      teaches: null, at: 'step', text: 0, prog: 0, ic: [0, 2], look: 'al',
-      say: ['Press **Step** two times and watch AL.',
-        'İki kez **Step**\'e basın, AL\'yi izleyin.'],
-      then: ['AL was 01 first, and now it is 02. The two jobs are done.',
-        'AL önce 01 oldu, şimdi 02. İki iş de yapıldı.'],
-    },
-    {
-      teaches: 'loop', at: 'step', text: 0, prog: 0, ic: [2, 3], look: 'line1',
-      say: ['The next job is JMP AGAIN. Press **Step**.',
-        'Sıradaki iş JMP AGAIN. **Step**\'e basın.'],
-      then: ['The blue bar went back up to the first line. AL did not change.',
-        'Mavi çubuk yeniden ilk satıra çıktı. AL değişmedi.'],
-    },
-    {
-      teaches: 'endless', at: 'program', text: 0, prog: 0, ic: [3, 3],
-      say: ['So the same three jobs are done again and again. This program never ends.',
-        'Yani aynı üç iş hep yeniden yapılır. Bu program hiç bitmez.'],
+      teaches: 'endless', arrow: true, at: 'step', text: 0, prog: 0, ic: [0, 3], look: 'line1',
+      say: ['Press **Step** three times and watch the blue bar.',
+        'Üç kez **Step**\'e basın, mavi çubuğu izleyin.'],
+      then: ['The bar is back at the first line. This program never ends.',
+        'Çubuk yeniden ilk satırda. Bu program hiç bitmez.'],
     },
     {
       teaches: 'Run', kind: 'run', at: 'run', text: 0, prog: 0, ic: null, look: 'al',
@@ -184,30 +219,37 @@ const LESSONS = [{
         'Program olduğu yerde durdu. Mavi çubuk sıradaki işi gösteriyor.'],
     },
     {
-      teaches: 'speed', kind: 'speed', at: 'speed', text: 0, prog: 0, ic: null, look: 'speed',
+      teaches: 'speed', kind: 'speed', hz: 5, at: 'speed', text: 0, prog: 0, ic: null, look: 'speed',
       say: ['The speed of Run is chosen in this list. Choose **5 Hz**: 5 jobs a second.',
         'Run\'ın hızı bu listeden seçilir. **5 Hz** seçin: saniyede 5 iş.'],
-      then: ['Run is slower now, so you can follow each job.',
-        'Run artık daha yavaş, her işi gözle izleyebilirsiniz.'],
+      then: ['Run will be slower now, and you can follow each job.',
+        'Run\'a bastığınızda program daha yavaş çalışacak, her işi izleyebileceksiniz.'],
     },
     {
-      teaches: null, kind: 'run', at: 'run', text: 0, prog: 0, ic: null, look: 'program',
+      teaches: null, kind: 'run', arrow: true, at: 'run', text: 0, prog: 0, ic: null, look: 'program',
       say: ['Press **Run**. The program goes on from where it stopped: watch the blue bar.',
-        '**Run**\'a basın. Program durduğu yerden sürer: mavi çubuğu izleyin.'],
+        '**Run**\'a basın. Program kaldığı yerden devam eder: mavi çubuğu izleyin.'],
       then: ['The bar goes down line by line. After the third line it is back at the first.',
         'Çubuk satır satır iniyor. Üçüncü satırdan sonra yeniden ilk satıra çıkıyor.'],
+    },
+    {
+      teaches: 'Max', kind: 'speed', hz: 9999, at: 'speed', text: 0, prog: 0, ic: null, look: 'al',
+      say: ['Choose **Max** in the same list. Run then goes as fast as it can.',
+        'Aynı listeden **Max** seçin. Run olabildiğince hızlı çalışır.'],
+      then: ['AL changes too fast for the eye. Max is for programs with a lot of work.',
+        'AL gözün izleyemeyeceği kadar hızlı değişiyor. Max, işi çok olan programlar içindir.'],
     },
     {
       teaches: 'Reset', kind: 'reset', at: 'reset', text: 0, prog: 0, ic: null, look: 'line1',
       say: ['Press **Reset**. It stops the program and takes it back to its start.',
         '**Reset**\'e basın. Programı durdurur ve başa alır.'],
-      then: ['The program is back at its first line, and AL is 00. Pause left both as they were.',
-        'Program yeniden ilk satırda, AL de 00 oldu. Pause ikisini de olduğu gibi bırakmıştı.'],
+      then: ['The program is back at its first line, and AL is 00. Pause does not change them.',
+        'Program yeniden ilk satırda, AL de 00 oldu. Pause ise satırı ve AL\'yi değiştirmez.'],
     },
     {
       teaches: null, kind: 'last', at: 'speed', text: 0, prog: 0, ic: null,
-      say: ['Step does one job. Run does the jobs until you stop it. The speed stays at 5 Hz until you choose another.',
-        'Step tek bir iş yaptırır. Run, siz durdurana kadar işleri art arda yaptırır. Hız, siz değiştirene kadar 5 Hz kalır.'],
+      say: ['Run goes on until the program ends or you press Pause. Its speed stays at Max until you choose another.',
+        'Run, program bitene ya da siz Pause\'a basana kadar sürer. Hızı, siz değiştirene kadar Max kalır.'],
     },
   ],
 }];
@@ -225,8 +267,6 @@ function lessonLoaded(lines, lesson) {
   return m ? +(m[1] || 0) : NaN;
 }
 
-const LESSON_SPEED = 5;   // the Hz the second lesson asks for
-
 // Where the lesson is now, from where it was and the page's state s: at, the step;
 // done, whether Next can be pressed; away, the lesson's program is not in front;
 // fix, what to press first when the simulator is not where the step starts. A step
@@ -235,6 +275,7 @@ const LESSON_SPEED = 5;   // the Hz the second lesson asks for
 function lessonNow(lesson, at, done, s) {
   let steps = lesson.steps, step = steps[at], read = !step.then;
   let ready = s.onFile && s.text === step.text && s.prog === step.prog && !s.running;
+  if (step.kind === 'start') return { at, done: true, away: false, fix: null };   // only a picture: nothing is open yet
   if (step.kind === 'last') return { at, done: true, away: false, fix: null };   // the goodbye: true whatever the student does now
   if (step.kind === 'open') return { at, done: done || (ready && s.ic === 0), away: false, fix: null };
   if (!s.onFile) return { at, done: done && !read, away: true, fix: null };
@@ -242,7 +283,7 @@ function lessonNow(lesson, at, done, s) {
   let edit = steps.findIndex(x => x.kind === 'edit');
   if (step.kind === 'edit') return { at, done: s.text === step.text, away: false, fix: null };
   if (s.text !== step.text) return edit >= 0 && at > edit ? { at: edit, done: false, away: false, fix: null } : { at, done: false, away: true, fix: null };
-  if (step.kind === 'speed') return { at, done: s.spd === LESSON_SPEED, away: false, fix: null };
+  if (step.kind === 'speed') return { at, done: s.spd === step.hz, away: false, fix: null };
   if (s.running && s.prog === step.prog && step.ic === null) return { at, done: step.kind === 'run', away: false, fix: null };
   if (s.running) return { at, done: false, away: false, fix: 'pause' };
   if (s.prog !== step.prog) return { at, done: false, away: false, fix: step.kind === 'load' ? null : 'assemble' };

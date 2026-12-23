@@ -19,10 +19,12 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
 - Lessons on the page itself, with the real buttons. A balloon says one thing
   beside a ring that marks where, and the rest of the page is dimmed; when
   there is something to do, the balloon says what happened once it is done.
-  Each step gives one new thing at most. In the first lesson, of fifteen steps,
-  the student runs a program that adds two numbers, goes back, changes a
-  number, assembles and runs it again. In the second, of twelve, a program that
-  never ends shows Run, Pause, the speed and Reset. A number flies from its
+  Each step gives one new thing at most. They are the How to use page done
+  instead of read; three so far. In the first the student runs a program that
+  adds two numbers and goes back, in the second changes a number and assembles
+  it, and in the third a program that never ends shows Run, Pause, the speed
+  and Reset. A drawing shows the browser and the board, another a text and its
+  machine code, and an arrow the way back of a `JMP`. A number flies from its
   line to AL when the line runs, and the text is shown beside the copy in the
   processor. In English and Turkish, from the welcome screen, and from Lessons
   in the ⋮ menu and the command palette.

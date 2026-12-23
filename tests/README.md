@@ -536,15 +536,16 @@ rules: a step teaches one new thing or none, and no sentence names an
 instruction, a register, a button or a word such as "memory" that neither the
 step nor one before it, in this lesson or an earlier one, teaches; a lesson's
 program uses only taught names too.
-Then a script does what a student would: open the program, Step, Back, change
-line 2, Assemble, Step twice, and also what a student should not: Step or Run too
+Then a script does what a student would: open the program, Step, Back, in the
+second lesson change line 2, Assemble and Step twice, and also what a student should not: Step or Run too
 early, a Reset, another number, the change taken back, the old program loaded
-again, another file in front. In the second lesson it runs, pauses, sets the
+again, another file in front. In the third lesson it runs, pauses, sets the
 speed and resets, and does each at the wrong time too. A step must be done only by its own work, and
 otherwise name the button that brings the student back. The values the sentences
 name (such as AL is 05, 08, 09) must be the ones the engine gives. Every sentence must be
 there in both languages, with the same words marked, and every place and element
-the balloon uses must exist. It reads `lessonState` from `app/lessons/ui.js`; the
+the balloon uses must exist. So must every drawing, in both languages, and the
+machine code drawn must be the assembler's. It reads `lessonState` from `app/lessons/ui.js`; the
 balloon and the ring themselves need a browser.
 
 `steps.test.js` checks the steps of the history: `app/main/calls.js`,

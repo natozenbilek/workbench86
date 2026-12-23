@@ -60,15 +60,17 @@ const LESSON_PLACES = {
   line1: () => lns.querySelector('[data-line="1"]'),
   line2: () => lns.querySelector('[data-line="2"]'),
   line3: () => lns.querySelector('[data-line="3"]'),
-  file: () => document.querySelector('#fbTree .fb-file.active'),
+  editor: () => document.querySelector('.ed-wrap'),
+  debug: () => document.getElementById('rp'),
+  files: () => document.querySelector('.lp'),
 };
 // The element to mark, or the header's button that shows its hidden panel.
 function lessonPlace(name) {
   if (!name) return { el: null };
   let el = LESSON_PLACES[name]();
   if (lessonShown(el)) return { el };
-  let hidden = !/^(program|line|file)/.test(name) && document.querySelector('.mn').classList.contains('rp-hidden');
-  return hidden ? { el: document.getElementById('debugBtn'), hidden } : { el: null };
+  let files = name === 'files', hidden = !/^(program|line|editor)/.test(name) && document.querySelector('.mn').classList.contains(files ? 'lp-hidden' : 'rp-hidden');
+  return hidden ? { el: document.getElementById(files ? 'filesBtn' : 'debugBtn'), hidden } : { el: null };
 }
 // The lines of the lesson's program.
 const lessonLines = () => lesson286.lesson.program.trim().split('\n').map((_, i) => 'line' + (i + 1));
@@ -104,6 +106,7 @@ function lessonStart(id) {
     Object.defineProperty(EX_META, l.key, { value: { file: l.file, category: 'demos' } });
   }
   lessonDrawn286 = lessonSeen286 = ''; lessonIc286 = null;
+  l.steps.forEach(s => { if (s.pic) lessonDrawing(s.pic, lessonLang()); });   // fetched now, there when their step comes
   document.getElementById('lesson').hidden = false;
   if (!lessonTimer286) lessonTimer286 = setInterval(lessonLook, 100);
   lessonLook();
@@ -113,7 +116,7 @@ function lessonClose() {
   clearInterval(lessonTimer286);
   lessonTimer286 = 0; lesson286 = null;
   document.getElementById('lesson').hidden = true;
-  document.getElementById('lessonRing').hidden = document.getElementById('lessonDim').hidden = true;
+  ['lessonRing', 'lessonDim', 'lessonArrow'].forEach(id => { document.getElementById(id).hidden = true; });
   let to = [document.querySelector('#edWelcome:not([hidden]) .ew-action'), ed].find(lessonShown);
   if (to) to.focus({ preventScroll: true });
 }
@@ -162,8 +165,10 @@ function lessonLook() {
   let place = L.away || locked || open ? { el: null } : lessonPlace(told ? step.look : fix ? fix[0] : step.at);
   if (place.hidden) text += ' ' + LESSON_WORDS.hidden[tr];
   let btn = locked ? '' : L.away || open ? LESSON_WORDS.open[tr] : L.done ? LESSON_WORDS[!last ? 'next' : LESSONS.indexOf(L.lesson) < LESSONS.length - 1 ? 'more' : 'end'][tr] : '';
+  let pic = step.pic && !L.away && !locked && !fix ? step.pic : '';
+  if (pic) place = { el: null };
   let pair = step.pair && !L.away && !locked && s.prog === s.prog;   // not when another program is in the processor
-  let sig = [L.at, L.done, tr, text, btn, pair, s.text, s.prog].join('|');
+  let sig = [L.at, L.done, tr, text, btn, pic, pair, s.text, s.prog].join('|');
   if (sig !== lessonDrawn286) {
     lessonDrawn286 = sig;
     let box = document.getElementById('lesson'), go = document.getElementById('lessonGo');
@@ -182,7 +187,8 @@ function lessonLook() {
     let two = document.getElementById('lessonPair');
     two.hidden = !pair;
     two.classList.toggle('differ', s.text !== s.prog);
-    [LESSON_WORDS.mine[tr], 'ADD AL,' + (s.text === s.text ? s.text : '?'), LESSON_WORDS.theirs[tr], 'ADD AL,' + s.prog].forEach((t, i) => { two.children[i].textContent = t; });
+    [LESSON_WORDS.mine[tr], 'ADD AL,' + (s.text === s.text ? s.text : '?'), LESSON_WORDS.theirs[tr], step.pair === 'code' ? '04 ' + s.prog.toString(16).toUpperCase().padStart(2, '0') : 'ADD AL,' + s.prog].forEach((t, i) => { two.children[i].textContent = t; });
+    lessonPicture(pic, tr ? 'tr' : 'en');
     if (!btn && document.activeElement === go) box.focus();
     go.hidden = !btn; go.textContent = btn;
     document.getElementById('lessonLangBtn').hidden = L.at > 0;   // chosen once, on the first step, and remembered
@@ -191,11 +197,48 @@ function lessonLook() {
     document.getElementById('lessonX').setAttribute('aria-label', LESSON_WORDS.close[tr]);
   }
   let box = lessonRing(place.el, [L.at, told, now.fix, !!place.hidden].join());
-  let lit = lessonLit(box);
-  lessonDim(box && step.kind !== 'last' ? lit : null);
-  lessonBalloon(box, lit, !!place.el && !!place.el.closest('#lns, .lp'));
+  let lit = pic ? [] : lessonLit(box), turn = lessonArrow(step.arrow && !L.away && !locked && !fix);
+  lessonDim(pic || (box && step.kind !== 'last') ? lit : null);
+  if (turn && box && place.el.closest('#lns')) box = { ...box, right: Math.max(box.right, turn) };   // the balloon stands clear of the arrow
+  lessonBalloon(box, lit, !!place.el && (place.el.id === 'rp' || !!place.el.closest('#lns, .lp')));
   if (s.onFile && !s.running && s.text === s.prog && lessonIc286 !== null && s.ic === lessonIc286 + 1) lessonFly(s.ic);
   lessonIc286 = s.onFile ? s.ic : null;
+}
+
+// A drawing of the How to use page, fetched once. Its colours are the page's (var).
+const lessonDrawings = {};
+function lessonDrawing(name, lang) {
+  let url = 'howto/img/' + name + '.' + lang + '.svg';
+  return lessonDrawings[url] = lessonDrawings[url] || fetch(url).then(r => r.ok ? r.text() : Promise.reject())
+    .then(t => new DOMParser().parseFromString(t, 'image/svg+xml').documentElement)
+    .catch(() => { delete lessonDrawings[url]; return null; });   // no drawing: the sentence stands alone, and the next look asks again
+}
+function lessonPicture(name, lang) {
+  let pic = document.getElementById('lessonPic');
+  pic.dataset.now = name && name + '.' + lang;
+  document.getElementById('lesson').classList.toggle('pic', !!name);
+  pic.hidden = !name; pic.textContent = '';
+  if (name) lessonDrawing(name, lang).then(svg => {
+    if (!svg || pic.dataset.now !== name + '.' + lang) return;   // another step by now
+    svg = document.importNode(svg, true);
+    let [, , w] = svg.getAttribute('viewBox').split(' ');
+    ['width', 'height'].forEach(a => svg.removeAttribute(a));
+    svg.style.setProperty('--w', w + 'px');
+    pic.replaceChildren(svg);
+    lessonLook();
+  });
+}
+// The way of a program that starts over: from the end of its last line up to the first.
+// Returns how far right it goes, 0 when it is not shown.
+function lessonArrow(on) {
+  let arrow = document.getElementById('lessonArrow'), ends = lessonLines().map(n => LESSON_PLACES[n]());
+  let boxes = on && ends.every(lessonShown) ? ends.map(lessonBox) : [];
+  arrow.toggleAttribute('hidden', !boxes.length || boxes.some((b, i) => lessonHides(ends[i], b)));
+  if (arrow.hasAttribute('hidden')) return 0;
+  let y = b => Math.round((b.top + b.bottom) / 2), a = boxes[0], z = boxes[boxes.length - 1];
+  let from = Math.max(a.right, z.right), right = Math.round(from) + 26;   // past the longest line, clear of a ring round them all
+  arrow.firstElementChild.setAttribute('d', `M${from + 6} ${y(z)}H${right - 6}Q${right} ${y(z)} ${right} ${y(z) - 6}V${y(a) + 6}Q${right} ${y(a)} ${right - 6} ${y(a)}H${from + 8}m7 -5l-7 5l7 5`);
+  return right + 4;
 }
 
 // The ring lies over the page and takes no click. It is drawn from where the
@@ -204,14 +247,16 @@ function lessonLook() {
 function lessonRing(el, key) {
   let ring = document.getElementById('lessonRing');
   if (!el || document.querySelector('.exp-ov:not([hidden]), .guide-ov:not([hidden]), .cmd-palette:not([hidden])')) { ring.hidden = true; return null; }
+  let top = lessonNarrow() ? document.getElementById('lesson').getBoundingClientRect().bottom : 0;
   if (key !== lessonSeen286) {   // a new place: into view once, then the student scrolls freely
     lessonSeen286 = key;
     if (el.parentElement === lns) scrollToLine(+el.dataset.line);
-    let r = lessonBox(el), top = lessonNarrow() ? document.getElementById('lesson').getBoundingClientRect().bottom : 0;
-    if (r.top < top || r.bottom > innerHeight || lessonHides(el, r)) el.scrollIntoView({ block: 'center' });
+    let r = lessonBox(el), tall = r.bottom - r.top > innerHeight - top;
+    if (r.top < top || r.bottom > innerHeight || lessonHides(el, r)) el.scrollIntoView({ block: tall ? 'start' : 'center' });
   }
   let b = lessonBox(el);
-  ring.hidden = lessonHides(el, b);
+  b.top = Math.max(b.top, top); b.bottom = Math.min(b.bottom, innerHeight);   // the part on the screen: on a phone the page scrolls under the balloon
+  ring.hidden = b.top >= b.bottom || lessonHides(el, b);
   ring.style.left = b.left - 2 + 'px';
   ring.style.top = b.top - 2 + 'px';
   ring.style.width = b.right - b.left + 4 + 'px';
@@ -233,8 +278,8 @@ function lessonDim(lit) {
   if (!lit) return;
   // Each bright box once: where two overlap, evenodd would dim them again.
   let area = b => (b.right - b.left) * (b.bottom - b.top);
-  let holes = lit.filter((a, i) => !lit.some((b, j) => j !== i && b.left <= a.left && b.right >= a.right && b.top <= a.top && b.bottom >= a.bottom &&
-    (area(b) > area(a) || j < i)));
+  let holds = (b, x, y) => b.left <= x && b.right >= x && b.top <= y && b.bottom >= y;
+  let holes = lit.filter((a, i) => !lit.some((b, j) => j !== i && holds(b, (a.left + a.right) / 2, (a.top + a.bottom) / 2) && (area(b) > area(a) || (j < i && area(b) === area(a)))));
   let path = 'path(evenodd, "M0 0H' + innerWidth + 'V' + innerHeight + 'H0Z' + holes.map(b =>
     'M' + Math.round(b.left - 3) + ' ' + Math.round(b.top) + 'H' + Math.round(b.right + 3) + 'V' + Math.round(b.bottom) + 'H' + Math.round(b.left - 3) + 'Z').join('') + '")';
   if (dim.lessonPath !== path) dim.style.clipPath = dim.lessonPath = path;
@@ -249,14 +294,15 @@ function lessonBalloon(box, lit, beside) {
     let w = el.offsetWidth, h = el.offsetHeight, gap = 14, mid = box && (box.left + box.right) / 2;
     let fit = (v, size, room) => Math.max(8, Math.min(v, room - size - 8));
     let page = document.querySelector('.ed-wrap').getBoundingClientRect();
-    x = fit((page.left + page.right - w) / 2, w, innerWidth); y = 56;
+    x = fit(((el.classList.contains('pic') ? innerWidth : page.left + page.right) - w) / 2, w, innerWidth); y = 56;
     if (box) {
-      let along = fit(mid - w / 2, w, innerWidth), up = fit(box.top - 16, h, innerHeight);
+      let along = fit(mid - w / 2, w, innerWidth), up = fit(box.bottom - box.top > 2 * h ? (box.top + box.bottom - h) / 2 : box.top - 16, h, innerHeight);
       let at = { below: [along, box.bottom + gap], right: [box.right + gap, up], left: [box.left - gap - w, up], above: [along, box.top - gap - h] };
       let free = ([l, t]) => l >= 8 && t >= 8 && l + w <= innerWidth - 8 && t + h <= innerHeight - 8 &&
         !lit.some(b => l < b.right && l + w > b.left && t < b.bottom && t + h > b.top);
       side = (beside ? ['right', 'below', 'above', 'left'] : ['below', 'left', 'above', 'right']).find(k => free(at[k])) || '';
       if (side) [x, y] = at[side];
+      else if (box.bottom - box.top > 2 * h && box.right - box.left > w) { x = (box.left + box.right - w) / 2; y = (box.top + box.bottom - h) / 2; }   // a whole part of the page: inside it
       else { x = innerWidth - w - 8; y = innerHeight - h - 8; }
       arrow = side === 'below' || side === 'above' ? mid - x : (box.top + box.bottom) / 2 - y;
     }
