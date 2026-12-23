@@ -530,6 +530,17 @@ checksum not checked, Open's `.hex` in one case only, a start line of another
 form taken as a comment, a row with one slip skipped, and 228 more), fails at
 least one of its checks; three more cannot change what the code does.
 
+`lessons.test.js` takes the first lesson (`app/lessons/data.js`) through the
+assembler and the CPU, as a student would: open the example, Step, Back, Run,
+change line 6, Assemble, Step. Each step must wait, and be done only by what it
+asks for; the example's changed copy does not start the lesson, a change taken
+back or the old program loaded again leads back to its step, and another file in
+front makes the lesson wait where it was. The values the sentences name (AX is
+0080, 6 instructions, the bytes B0 90) must be the ones the engine gives. Every
+sentence must be there in both languages, with the same words marked, and every
+place and element the strip uses must exist. It reads `lessonState` from
+`app/lessons/ui.js`; the strip and the ring themselves need a browser.
+
 `steps.test.js` checks the steps of the history: `app/main/calls.js`,
 `app/main/loops.js`, `app/main/regions.js`, `app/main/sim.js` and
 `app/panels/neteffect.js`, each read whole with one direct `eval` (their

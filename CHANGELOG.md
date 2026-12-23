@@ -13,6 +13,15 @@ public commits of the same days, but for the first, committed on 2026-08-14.
 the copy kept in the folder `2026-12-10/`, and the release of that day. The builds before 2026-08-13 are not in the public history. Until
 2026-12-23 the releases had numbers too, which the older entries used.
 
+## Unreleased
+
+### Page
+- First lesson: a lesson on the page itself, with the real buttons. A strip under
+  the header says one thing to do and a ring marks where; when it is done, the
+  strip says what happened. In seven steps the student opens an example, steps,
+  goes back, runs it, changes a line, assembles and steps again. In English and
+  Turkish, from the welcome screen, the ⋮ menu and the command palette.
+
 ## 2026-12-23
 
 ### Assembler

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- The scripts at the end of the page, fetched here, before the Content Security Policy:
      once a page has a policy in a <meta>, Chrome no longer fetches its scripts ahead,
-     and the 59 came one after another, a round trip each. Same files, same order as the
+     and they came one after another, a round trip each. Same files, same order as the
      <script> tags (tests/html.test.js). -->
 <link rel="preload" as="script" href="core/cpu/core.js?v=7">
 <link rel="preload" as="script" href="core/cpu/int28.js?v=7">
@@ -65,6 +65,8 @@
 <link rel="preload" as="script" href="app/editor/symbols.js?v=7">
 <link rel="preload" as="script" href="app/files/virtual.js?v=7">
 <link rel="preload" as="script" href="app/editor/goto.js?v=7">
+<link rel="preload" as="script" href="app/lessons/data.js?v=7">
+<link rel="preload" as="script" href="app/lessons/ui.js?v=7">
 <link rel="preload" as="script" href="app/ui/resize-handles.js?v=7">
 <link rel="preload" as="script" href="app/ui/keyboard-nav.js?v=7">
 <link rel="preload" as="script" href="app/ui/command-palette.js?v=7">
@@ -91,6 +93,7 @@
 <link rel="stylesheet" href="styles/modals.css?v=7">
 <link rel="stylesheet" href="styles/terminal.css?v=7">
 <link rel="stylesheet" href="styles/utilities.css?v=7">
+<link rel="stylesheet" href="styles/lessons.css?v=7">
 </head>
 <body>
 <header class="hd" role="banner">
@@ -104,6 +107,7 @@
     <span class="hd-overflow">
       <button class="b b-out hd-overflow-btn" onclick="toggleOverflowMenu()" data-tip="How to use, Guide, theme, source code" aria-label="More actions">&#8942;</button>
       <div class="hd-overflow-menu" id="overflowMenu">
+        <button class="b" onclick="toggleOverflowMenu();lessonStart()">First lesson</button>
         <a href="howto/" class="b hd-home-link">How to use</a>
         <button class="b" onclick="openGuide();toggleOverflowMenu()">ISA Guide <span class="menu-key">F1</span></button>
         <button class="b" id="themeBtn" onclick="toggleTheme();toggleOverflowMenu();document.querySelector('.hd-overflow-btn').focus()">Theme: Dark</button>
@@ -114,6 +118,17 @@
   </nav>
   <button type="button" class="b hd-debug" id="debugBtn" onclick="toggleDebugPanel()" aria-label="Hide the debug panel" aria-controls="rp" data-tip="Hide or show the debug panel (Alt+3 shows it)"><span data-icon="sidebarRight"></span></button>
 </header>
+<!-- A lesson: what to do next, on the page itself (app/lessons/ui.js) -->
+<section class="lesson" id="lesson" tabindex="-1" aria-label="Lesson" hidden>
+  <div class="lesson-hd"><b id="lessonTitle"></b><span id="lessonAt"></span></div>
+  <p id="lessonSay" aria-live="polite"></p>
+  <div class="lesson-btns">
+    <button type="button" class="b b-blu" id="lessonGo" onclick="lessonGo()" hidden></button>
+    <button type="button" class="b" id="lessonLangBtn" onclick="lessonLangToggle()"></button>
+    <button type="button" class="b" id="lessonX" onclick="lessonClose()">&times;</button>
+  </div>
+</section>
+<div class="lesson-ring" id="lessonRing" aria-hidden="true" hidden></div>
 <!-- Not a landmark: the editor is the main one (app/ui/keyboard-nav.js), beside the files and the debug panel -->
 <div class="mn">
   <!-- LEFT PANEL: FILE BROWSER -->
@@ -172,6 +187,7 @@
           <div class="ew-actions">
             <button type="button" class="ew-action" onclick="newEmptyFile()"><span data-icon="newFile"></span>New file</button>
             <button type="button" class="ew-action" onclick="document.getElementById('openFile').click()"><span data-icon="folderOpen"></span>Open a file from this computer</button>
+            <button type="button" class="ew-action" onclick="lessonStart()"><span data-icon="asm"></span>First lesson: run a program step by step</button>
             <button type="button" class="ew-action" onclick="loadExByKey('PA01: Subtract byte')"><span data-icon="asm"></span>Start with assignment PA01</button>
             <div class="ew-hint">Ctrl+S downloads the open file</div>
             <div class="ew-hint">Ctrl+Enter assembles</div>
@@ -384,6 +400,8 @@
 <script src="app/files/virtual.js?v=7"></script>
 <script src="app/editor/goto.js?v=7"></script>
 <!-- UI enhancements -->
+<script src="app/lessons/data.js?v=7"></script>
+<script src="app/lessons/ui.js?v=7"></script>
 <script src="app/ui/resize-handles.js?v=7"></script>
 <script src="app/ui/keyboard-nav.js?v=7"></script>
 <script src="app/ui/command-palette.js?v=7"></script>

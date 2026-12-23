@@ -10,6 +10,8 @@ First time here? Do the first program in [README.md](../README.md), or the short
 
 ## Your first program
 
+The quickest start is on the page itself: press First lesson on the welcome screen, or in the header's ⋮ menu. The lesson takes one program in seven steps, about five minutes: you open it, run it one instruction at a time, go back, change it and run it again. [First lesson](#first-lesson) says how it works. Below is a second program, one you type yourself.
+
 The page has three columns. On the left is the Explorer, with your files and the examples. In the middle is the editor. On the right is the Debug panel: the run buttons are at its top, and the registers and the memory are under them.
 
 This program adds 5 and 3. To make it, click New at the top of the Explorer, type `add` and press `Enter`. New writes the first three lines. Type the other five lines under them. The comments after `;` are only for you, so you can leave them out.
@@ -70,9 +72,9 @@ The Problems tab is in the panel under the editor, next to Terminal. It lists th
 
 Ghost completion: at the start of a statement, it suggests mnemonics and the directives that can start one (`ORG`, `DB`, `DW`, `END`, `INCLUDE`). Some names come after the others that start the same way: `ADC`, `SBB`, `PUSHA`, `POPA`, `LAHF`, `SAHF`, `LOOPZ`, `LOOPNZ`, and the other names of eight jumps (`JNA`, `JNAE`, `JNB`, `JNBE`, `JNG`, `JNGE`, `JNL`, `JNLE`). So `AD` suggests `ADD` first, and `JN` suggests `JNC` first. A word that is already whole, such as `PUSH` or `JNA`, gets no suggestion. `PUS` shows `PUSH`, then `PUSHF` and `PUSHA`, so each word can be reached. In the operand field, ghost completion suggests registers first, then labels and `EQU` names, then the `PATCALLS.INC` symbols. Where a port goes (after `OUT`, and after `IN AL,`), the board's ports come first, then `DX`.
 
-The command palette finds a command by a fuzzy match on part of its name. It has 36 commands: assemble, the next and the previous error found while typing, Problems, go to definition, PATCALLS.INC (built-in), run, step, the five steps of the menu beside Step, step back and forward, a breakpoint on the cursor's line, reset, the theme, Ports, Export/Import, the ISA guide, Connect Device, Upload Program, the file actions including the two zip actions, closing a tab, collapsing or expanding all panels, Settings, and hiding or showing the files, the Debug panel and the bytes column.
+The command palette finds a command by a fuzzy match on part of its name. It has 37 commands: the first lesson, assemble, the next and the previous error found while typing, Problems, go to definition, PATCALLS.INC (built-in), run, step, the five steps of the menu beside Step, step back and forward, a breakpoint on the cursor's line, reset, the theme, Ports, Export/Import, the ISA guide, Connect Device, Upload Program, the file actions including the two zip actions, closing a tab, collapsing or expanding all panels, Settings, and hiding or showing the files, the Debug panel and the bytes column.
 
-With no tab open, a welcome screen offers New file, Open a file from this computer and Start with assignment PA01. The editor behind it takes no focus and no typing. Assemble and Upload then say to open a file, and leave the loaded program as it is, running or not. The message goes when a file comes to the front. Reset starts that program again as it was loaded ([Run controls](#run-controls)).
+With no tab open, a welcome screen offers New file, Open a file from this computer, First lesson and Start with assignment PA01. The editor behind it takes no focus and no typing. Assemble and Upload then say to open a file, and leave the loaded program as it is, running or not. The message goes when a file comes to the front. Reset starts that program again as it was loaded ([Run controls](#run-controls)).
 
 The error banner: a long list scrolls inside the banner, which is about five errors high, and starts at its first error. A line cut at the bottom shows that there is more. `Tab` goes past the list to the banner's ×, Dismiss the errors, which gives the focus back to the editor. Problems lists the same errors, one row each. A screen reader reads the status bar's line once, without interrupting, not the whole list. The list is named Errors; a click focuses it, so that you can select and copy it. The banner stays until the next edit of that file, also with Check while typing off, or until another file comes to the front. Its line numbers are those of the text it assembled. The status bar's line goes with it. A refused Assemble (in a Markdown tab, or with no file open) and a refused Upload go the same way. If another message, such as a folder error, has taken the banner since then, it stays.
 
@@ -509,11 +511,21 @@ Programs for this board are written with Merlin, the command line assembler that
 
 workbench86 builds a full IDE around the same way of working, without changing it. It does not replace the board, and it does not replace Merlin's conventions. A program written with `INCLUDE PATCALLS.INC` assembles here unchanged, so the existing lab material still works. The bytes the simulator runs are the bytes the upload sends, so you can get a program right in the simulator before it goes to the hardware.
 
+## First lesson
+
+The lesson runs on the page itself, with the real buttons. A strip under the header says one thing to do, and an amber ring marks where: the file in the Explorer, Step, a register, a line of the program. When you have done it, the strip turns green and says what happened, and Next goes to the next step.
+
+- It opens from the welcome screen, from the header's ⋮ menu and from the command palette. The × closes it at any time, and it always starts from step 1.
+- TR and EN on the strip switch its language. The How to use page uses the same choice.
+- The lesson presses nothing for you. The program it changes is an example, so your change goes to a copy in My files, as with every example.
+- If you open another file, the strip waits, and Open it brings the lesson's program back. If the Explorer or the Debug panel is hidden, the ring marks the header button that shows it.
+- With a board connected the simulator is paused, so the lesson waits until you press Disconnect or Simulate anyway.
+
 ## How to use page
 
 ![The first slide of the How to use page. The page header has a link back to workbench86, the slide counter 1 / 57, links to the README and the hardware guide, a Present button, the TR and EN language switch and the theme button. The slide shows the title, the line 'An 8086 simulator in the browser, with upload to the DIGIAC 2000 board', the date of the version and a screenshot of the app.](screenshots/howto.png)
 
-A step by step guide is at [howto/](https://natozenbilek.github.io/workbench86/howto/). It opens from How to use, the first item of the header's ⋮ menu. It has 57 slides, each in Turkish and English: working in the simulator, serial basics (RS-232, TX and RX, 9600 8N2), uploading to the board (PAT RESET, a fresh `PAT:`, `C` and `G` with the 0080 segment), board mode and the error codes.
+A step by step guide is at [howto/](https://natozenbilek.github.io/workbench86/howto/). It opens from How to use in the header's ⋮ menu, under First lesson. It has 57 slides, each in Turkish and English: working in the simulator, serial basics (RS-232, TX and RX, 9600 8N2), uploading to the board (PAT RESET, a fresh `PAT:`, `C` and `G` with the 0080 segment), board mode and the error codes.
 
 The page opens in English. `?lang=tr` or `?lang=en` in the address picks a language, and the TR | EN switch is remembered. The page opens in the app's theme. The arrow keys, Space, Page Up and Page Down, Home and End move between slides. Present (or `F`) shows one slide at a time, full screen, until `Esc`. Speaker notes, in Turkish only, appear when the address has `?notes`. The board's replies in its screenshots come from a model of the PAT monitor, so a real board may look slightly different.
 
@@ -869,12 +881,13 @@ workbench86/
 │   │                             bottom.js (the Terminal and Problems tabs)
 │   ├── highlighter/              render.js, constants.js
 │   ├── guide/                    data.js, ui.js
+│   ├── lessons/                  data.js (the steps), ui.js (the strip and the ring)
 │   ├── serial/                   core.js, upload.js
 │   ├── ui/                       command-palette.js, search-replace.js,
 │   │                             resize-handles.js, keyboard-nav.js,
 │   │                             dialog-keys.js (the dialogs and the keyboard)
 │   └── examples.js               loads the example manifest
-├── styles/                       7 stylesheets, no preprocessor
+├── styles/                       8 stylesheets, no preprocessor
 ├── fonts/                        Atkinson Hyperlegible Next and JetBrains Mono for both pages, SIL OFL 1.1, see FONTS.md
 ├── howto/                        How to use page, Turkish and English, 57 slides
 │   ├── index.html
@@ -910,6 +923,7 @@ workbench86/
 │   ├── problems.test.js          the rows of the Problems tab
 │   ├── editor.test.js            word lists, tooltips, the ISA guide, breakpoints
 │   ├── import.test.js            Export, Import, and Open of a .hex or .bin
+│   ├── lessons.test.js           the first lesson, on the assembler and the CPU
 │   ├── html.test.js              page code that reads files and names
 │   ├── steps.test.js             the steps of the history, loops and regions
 │   └── README.md
@@ -953,7 +967,7 @@ The tests run the engine without a browser. `tests/run.sh` joins `tests/stubs.js
 ./tests/run.sh engine    # one suite
 ```
 
-There are sixteen suites:
+There are seventeen suites:
 
 1. A differential check of the assembler against NASM, an independent assembler. 294 source lines must give the bytes NASM gives for the same instruction (or an equivalent encoding, or, where marked, the bytes that workbench86 keeps from older builds), or an error. A few whole programs check label placement and forward references.
 2. A differential check of results and flags against hand computed 8086 values, plus a pinned case for every defect that differential testing has found so far.
@@ -996,7 +1010,9 @@ There are sixteen suites:
    - Back out, also past the 500 steps Back keeps and the 1,000 open CALLs kept, from a `CALL` that a Step over went into, after a Run that began in another procedure, also one that returned before the Run went past those 1,000, and after a Run that went through a `CALL` that returned;
    - the regions: their marks, the words after them and the errors, Step at a region and in one after a breakpoint, one on its first line too, Back and Fwd in a region, a routine and an interrupt handler marked, an interrupt due at a region, the limit, and what `changes` lists against what the region changed, also with an interrupt taken in it, past the 1,000 open CALLs kept too, locals below SP, also with a prefix, but not data below an SP moved with `MOV` or after an `ADD SP` that wraps past FFFF, ES loaded and put back, and a `HALT` in the region or in a procedure it calls.
 
-They run 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 99 and 102 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
+17. The first lesson (`app/lessons/data.js`), taken through the assembler and the CPU: each step waits until it is done and not before, a change taken back leads back to its step, another file in front makes the lesson wait, and the numbers in its sentences are the ones the CPU gives. Every sentence is there in English and in Turkish.
+
+They run 373, 107, 55, 16, 17, 46, 311, 16, 44, 31, 82, 55, 218, 112, 99, 102 and 26 checks, none failing. The script exits with a non-zero status when a suite reports a failure. Details are in [tests/README.md](../tests/README.md).
 
 Of the code under `app/`, the tests cover only these parts:
 

@@ -1,0 +1,36 @@
+/* Lessons: the strip under the header and the ring (app/lessons/ui.js) */
+.lesson {
+  display: flex;
+  align-items: center;
+  min-height: 62px;   /* two lines from the start, so the page does not move at each step */
+  gap: var(--sp-2) var(--sp-6);
+  flex-shrink: 0;
+  padding: var(--sp-3) var(--sp-8);
+  background: linear-gradient(var(--amb-l), var(--amb-l)), var(--bg2);
+  border-bottom: 1px solid var(--brd);
+  outline: none;
+}
+.lesson[hidden], .lesson [hidden] { display: none; }
+.lesson.done { background: linear-gradient(var(--grn-l), var(--grn-l)), var(--bg2); }
+.lesson-hd { flex: none; font-size: var(--fs-xs); line-height: 1.4; color: var(--text2); }
+.lesson-hd b { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+#lessonSay { flex: 1; min-width: 0; font-size: var(--fs-base); line-height: 1.5; }
+.lesson.done #lessonSay::before { content: '\2713'; margin-right: var(--sp-3); color: var(--grn); font-weight: 700; }
+#lessonSay b { font-weight: 700; }
+.lesson-btns { flex: none; display: flex; align-items: center; gap: var(--sp-2); }
+#lessonX { font-size: var(--fs-lg); line-height: 1; }
+.lesson-ring {
+  position: fixed;
+  z-index: 40;   /* over the panels, under the menus and dialogs */
+  border: 2px solid var(--amb);
+  border-radius: var(--r-md);
+  box-shadow: 0 0 0 3px var(--amb-glow);
+  pointer-events: none;
+}
+.lesson-ring[hidden] { display: none; }
+@media (max-width: 768px) {
+  .lesson { flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); }
+  .lesson-hd { flex: 1; }
+  .lesson-hd b { display: inline; margin-right: var(--sp-3); }
+  #lessonSay { order: 1; flex: 1 0 100%; font-size: var(--fs-sm); }
+}
