@@ -11,12 +11,14 @@
 //
 // A lesson has its program, and how to know it: form, the text as a student may write
 // it, and bytes, the lines in the processor (lessonNumber and lessonLoaded, below).
+// A lesson about files has files instead, the folder its example is in: nothing runs in it.
 //
 // A step:
 //   kind   what is done in it, when not Step or Back: open, edit, load (Assemble),
 //          error (an Assemble that finds the mistake), problems (its list opened), run,
 //          pause, speed (hz, the one to choose), reset, fwd,
-//          menu (an item of the list beside Step; did, what the box then says was done); start is a picture before the
+//          menu (an item of the list beside Step; did, what the box then says was done); in a lesson about files: folder, example,
+//          copy (an edit of the example) and download; start is a picture before the
 //          program is open, last the goodbye
 //   say    what to do or to know; **word** is a name on the screen
 //   at     what the ring marks (a place of LESSON_PLACES, ui.js), null for nothing
@@ -30,6 +32,7 @@
 //   err    the line with the mistake must be marked
 //   then   what to look at now that it is done, and look, the place the ring marks
 //   also   a second place the sentence speaks of, not dimmed
+//   front  in a lesson about files: what must be in front, the example or the student's copy of it
 //   sees   a label of the page the step names only to say where a thing is
 // Text is [English, Turkish]. The words on the page are English in both.
 const LESSONS = [{
@@ -513,6 +516,82 @@ const LESSONS = [{
         'Bir CALL\'un içini görmek için Step\'e basın. Tek adımda geçmek için Step over\'ı seçin.'],
     },
   ],
+}, {
+  id: 'files',
+  title: ['The Explorer and saving', 'Explorer ve kaydetme'],
+  key: 'HW: LED all on',   // an example of the Explorer: nothing runs in this lesson
+  file: 'hw-led-all-on.asm',
+  files: 'hardware',
+  steps: [
+    {
+      teaches: 'examples', at: 'files',
+      say: ['Your own files are in My files. The folders after it have ready examples.',
+        'Kendi dosyalarınız My files\'ta durur. Ondan sonraki klasörlerde hazır örnekler var.'],
+    },
+    {
+      teaches: 'hardware', kind: 'folder', at: 'folder', look: 'folder',
+      say: ['Click the **hardware** folder.',
+        '**hardware** klasörüne tıklayın.'],
+      then: ['It is open. These examples use parts of the board, such as its lights.',
+        'Klasör açıldı. Buradaki örnekler, kartın ışıkları gibi parçalarını kullanır.'],
+    },
+    {
+      teaches: 'tab', kind: 'example', at: 'example', look: 'tab',
+      say: ['Click **hw-led-all-on.asm**. It is a program for the lights of the board. You need not read it now.',
+        '**hw-led-all-on.asm** dosyasına tıklayın. Kartın ışıkları için bir program, içini şimdi okumanız gerekmez.'],
+      then: ['It opened in a tab of its own. Hold the mouse over the tab to see its folder.',
+        'Dosya kendi sekmesinde açıldı. Fareyi sekmenin üstünde tutunca klasörü de görünür.'],
+    },
+    {
+      teaches: 'comment', at: 'line1', front: 'example',
+      say: ['What comes after a **;** is a **comment**. It is for people, and Assemble skips it.',
+        '**;** işaretinden sonrası bir **comment**. İnsanlar için yazılır, Assemble onu atlar.'],
+    },
+    {
+      teaches: 'copy of an example', kind: 'copy', at: 'line1', front: 'example', look: 'mine',
+      say: ['Write your name at the end of this line.',
+        'Bu satırın sonuna adınızı yazın.'],
+      then: ['The example did not change. Your name is in a new copy in My files, and the tab shows that copy.',
+        'Örnek değişmedi. Adınız My files\'taki yeni bir kopyada, sekmede de o kopya açık.'],
+    },
+    {
+      teaches: 'kept in the browser', at: 'mine', front: 'copy',
+      say: ['The page keeps the files of My files in this browser. They are still there after a reload.',
+        'Sayfa, My files\'taki dosyaları bu tarayıcıda saklar. Sayfayı yenileseniz de gitmezler.'],
+    },
+    {
+      teaches: 'only in this browser', pic: 'doodles/doodle-tahta', at: null, front: 'copy',
+      say: ['But they are only there. When the site data of the browser is deleted, they go too. A download is your photo of the blackboard.',
+        'Ama yalnız orada dururlar. Tarayıcının site verileri silinirse onlar da gider. Dosyayı indirmek, tahtanın fotoğrafını çekmektir.'],
+    },
+    {
+      teaches: 'Download', kind: 'download', at: 'download', also: 'tab', front: 'copy', look: 'tab',
+      say: ['The dot on the tab says there is a change you have not downloaded. Press **Download**.',
+        'Sekmedeki nokta, henüz indirmediğiniz bir değişiklik olduğunu söyler. **Download**\'a basın.'],
+      then: ['The dot is gone. A copy of the file is in the downloads folder of your computer now.',
+        'Nokta gitti. Dosyanın bir kopyası artık bilgisayarınızın indirilenler klasöründe.'],
+    },
+    {
+      teaches: 'Ctrl+S', at: 'download', front: 'copy',
+      say: ['The keys **Ctrl+S** download the open file too. On a Mac it is **Cmd+S**.',
+        '**Ctrl+S** tuşları da açık dosyayı indirir. Mac\'te **Cmd+S**.'],
+    },
+    {
+      teaches: 'open a file', at: 'open', front: 'copy',
+      say: ['**Open** opens a file of your computer. On another computer you open the downloaded file like this.',
+        '**Open** bilgisayarınızdaki bir dosyayı açar. İndirdiğiniz dosyayı başka bir bilgisayarda böyle açarsınız.'],
+    },
+    {
+      teaches: 'new file', at: 'new', front: 'copy',
+      say: ['**New** makes a new file in My files. Your own program starts there.',
+        '**New**, My files\'ta yeni bir dosya açar. Kendi programınıza oradan başlarsınız.'],
+    },
+    {
+      teaches: null, kind: 'last', at: 'download', sees: 'USB',
+      say: ['Before you leave the lab look at the tab: if it has a dot, press Download. Take the downloaded file with you, on a USB stick or by mail.',
+        'Laboratuvardan çıkmadan sekmeye bakın, nokta varsa Download\'a basın. İnen dosyayı yanınıza alın, USB ile ya da e-postayla.'],
+    },
+  ],
 }];
 
 // The lesson to open when none is chosen: the first one not finished yet, and the
@@ -532,6 +611,18 @@ function lessonLoaded(lines, lesson) {
   return m ? +(m[1] || 0) : NaN;
 }
 
+// The same for a lesson about files: s says whether the folder is open, whether the
+// example or the student's copy of it is in front, whether there is a copy at all, and
+// whether the one in front is downloaded as it is.
+function lessonFilesNow(steps, at, done, s) {
+  let step = steps[at], read = !step.then;
+  if (done && !read) return { at, done, away: false, fix: null };
+  if (step.front === 'copy' && !s.copied) return { at: steps.findIndex(x => x.kind === 'copy'), done: false, away: false, fix: null };
+  if (step.front === 'copy' ? !s.copy : step.front && !s.example && !s.copy) return { at, done: false, away: true, fix: null };
+  let did = { folder: s.folder, example: s.example, copy: s.copy, download: s.copy && s.saved };
+  return { at, done: step.kind in did ? did[step.kind] : true, away: false, fix: null };
+}
+
 // Where the lesson is now, from where it was and the page's state s: at, the step;
 // done, whether Next can be pressed; away, the lesson's program is not in front;
 // fix, what to press first when the simulator is not where the step starts. A step
@@ -539,6 +630,7 @@ function lessonLoaded(lines, lesson) {
 // other buttons; one that is only read is not, as its sentence is about the state.
 function lessonNow(lesson, at, done, s) {
   let steps = lesson.steps, step = steps[at], read = !step.then;
+  if (lesson.files) return lessonFilesNow(steps, at, done, s);
   let ready = s.onFile && s.text === step.text && s.prog === step.prog && !s.running;
   if (step.kind === 'start') return { at, done: true, away: false, fix: null };   // only a picture: nothing is open yet
   if (step.kind === 'last') return { at, done: true, away: false, fix: null };   // the goodbye: true whatever the student does now

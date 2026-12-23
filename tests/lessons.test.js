@@ -16,7 +16,7 @@ function readFile(path) {
   }
   try { return require('fs').readFileSync(path, 'utf8'); } catch (e) { return null; }
 }
-var L = new Function(readFile(TEST_ROOT + '/app/lessons/data.js') + '\nreturn { LESSONS: LESSONS, lessonNow: lessonNow, lessonNumber: lessonNumber, lessonLoaded: lessonLoaded, lessonAhead: lessonAhead };')();
+var L = new Function(readFile(TEST_ROOT + '/app/lessons/data.js') + '\nreturn { LESSONS: LESSONS, lessonNow: lessonNow, lessonNumber: lessonNumber, lessonLoaded: lessonLoaded, lessonFilesNow: lessonFilesNow, lessonAhead: lessonAhead };')();
 var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT + '/index.html'), PANELS = readFile(TEST_ROOT + '/app/panels/layout.js');
 
 // What a sentence may name only once a step has taught it: every instruction,
@@ -24,7 +24,7 @@ var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT +
 var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pause', 'Max', 'instruction', 'register', 'memory', 'byte', 'hex', 'assembler',
   'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
   'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short',
-  'Step out', 'Back out', 'Step over', 'Next iteration', 'loop'];
+  'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S'];
 var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
@@ -36,7 +36,7 @@ function sentences(s) { return [s.say, s.then, s.stray].filter(Boolean); }
 
 var known = [];   // what the lessons before gave, too
 L.LESSONS.forEach(function (l) {
-  var twice = [], early = [], labels = (l.program.match(/^\w+(?=:)/gm) || []);   // the names the program itself gives
+  var twice = [], early = [], labels = ((l.program || '').match(/^\w+(?=:)/gm) || []);   // the names the program itself gives
   l.steps.forEach(function (s, i) {
     if (s.teaches && known.indexOf(s.teaches) >= 0) twice.push(i + 1);
     var own = s.teaches ? [s.teaches] : [];
@@ -53,7 +53,7 @@ L.LESSONS.forEach(function (l) {
   check(l.id + ': what is taught by its name is named in that step', l.steps.filter(function (s) {
     return /^[A-Z]/.test(s.teaches || '') && !s.say.every(function (t) { return names(t).indexOf(s.teaches) >= 0; });
   }).length, 0);
-  check(l.id + ': its program uses only the taught names', names(l.program).filter(function (w) { return known.concat(labels).indexOf(w) < 0; }), []);
+  check(l.id + ': its program uses only the taught names', names(l.program || '').filter(function (w) { return known.concat(labels).indexOf(w) < 0; }), []);
   check(l.id + ': no sentence is over 90 characters, no step says over two', l.steps.filter(function (s) {
     return sentences(s).some(function (t) { return t.some(function (one) {
       var parts = one.split(/[.:] /); return parts.length > 3 || parts.some(function (p) { return p.length > 90; });
@@ -439,5 +439,54 @@ check('each item of the list is on the page under the name it says, and the box 
   return !new RegExp('id="' + items[s.at] + '"[^>]*>' + s.teaches + ' ?<').test(PAGE) || UI.indexOf(s.at + ": () => lessonItem('" + items[s.at] + "')") < 0 || (s.did && (s.did !== s.teaches || NAMES.indexOf("'" + s.did + "'") < 0));
 }), []);
 check('and the last one too', [PAGE.indexOf("To the loop's end</button>") > 0, tells(13, 'say', ["To the loop's end"])], [true, true]);
+
+// The seventh lesson: the Explorer, the copy of an example, and the download. Nothing
+// runs in it; the state is the page's, over the open tabs and the tree.
+begin(6);
+var tabs = [], front = null, shown = true;   // the open tabs, the one in front, whether the folder is closed
+var filesOf = new Function('lesson', 'openTabs', 'activeTabKey', 'document',
+  UI.slice(UI.indexOf('function lessonFiles()'), UI.indexOf("// The page's state, as lessonNow")) + 'var lesson286 = { lesson: lesson }; return lessonFiles();');
+look = function () {
+  var tree = { querySelector: function (q) { return q === '#fbTree .fb-folder[data-folder="hardware"] > .fb-folder-items' ? { classList: { contains: function () { return shown; } } } : null; } };
+  var now = L.lessonNow(lesson, at, done, filesOf(lesson, tabs, front, tree));
+  at = now.at; done = now.done;
+  return [at + 1, done, now.away ? 'away' : now.fix];
+};
+var EXAMPLES = JSON.parse(readFile(TEST_ROOT + '/examples/manifest.json')), mineOf = function (n) { return 'hw-led-all-on' + n + '.asm'; };
+check('its example is one of the page, in the folder and with the name it says', EXAMPLES.filter(function (e) { return e.name === lesson.key && e.category === lesson.files && e.file.split('/').pop() === lesson.file; }).length, 1);
+check('its first line is a comment, as it says', readFile(TEST_ROOT + '/examples/hardware/' + lesson.file).charAt(0), ';');
+check('g1: read', look(), [1, true, null]);
+check('g2: waits for the folder', next(), [2, false, null]);
+shown = false;
+check('g2: done when it is open', look(), [2, true, null]);
+check('g3: waits for the example', next(), [3, false, null]);
+tabs.push({ key: 'mine.asm' }); front = 'mine.asm';
+check('g3: another file: waits', look(), [3, false, null]);
+tabs.push({ key: lesson.key }); front = lesson.key;
+check('g3: done in its tab', look(), [3, true, null]);
+check('g4: the comment is read', next(), [4, true, null]);
+front = 'mine.asm';
+check('g4: another file in front: away', look(), [4, false, 'away']);
+front = lesson.key;
+check('g5: waits for the edit', [look(), next()], [[4, true, null], [5, false, null]]);
+tabs[1] = { key: mineOf(''), dirty: true }; front = mineOf('');
+check('g5: done in the copy', look(), [5, true, null]);
+check('g6, g7: read', [next(), next()], [[6, true, null], [7, true, null]]);
+front = 'mine.asm';
+check('g7: another file in front: away', look(), [7, false, 'away']);
+front = mineOf('');
+check('g8: waits for Download', [look(), next()], [[7, true, null], [8, false, null]]);
+front = 'mine.asm';
+check('g8: the other file is downloaded: that does not count', look(), [8, false, 'away']);
+front = mineOf('');
+tabs[1].dirty = false;
+check('g8: done', look(), [8, true, null]);
+check('g9 to g12: read, and the goodbye is there', [next(), next(), next(), next()], [[9, true, null], [10, true, null], [11, true, null], [12, true, null]]);
+at = 7; done = false; tabs.splice(1, 1); front = 'mine.asm';
+check('g8: the copy closed: the edit again, in the example', [look(), look()], [[5, false, null], [5, false, 'away']]);
+tabs.push({ key: mineOf('-2'), dirty: true }, { key: mineOf('-x'), dirty: true }); front = mineOf('-2'); at = 7; done = false;
+front = mineOf('-2'); tabs.push({ key: mineOf('-3'), dirty: false }); at = 7; done = false;
+check('of two copies the one in front counts', look(), [8, false, null]);
+check('a second copy is known by its number', [look(), (front = mineOf('-x'), look())], [[8, false, null], [8, false, 'away']]);
 
 report('lessons');

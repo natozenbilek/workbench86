@@ -32,7 +32,7 @@
 /* A drawing of the How to use page: the balloon grows for it */
 .lesson.pic { width: min(680px, calc(100vw - 16px)); }
 #lessonPic { grid-column: 1 / -1; grid-row: 3; overflow-x: auto; }
-#lessonPic svg { display: block; width: min(100%, var(--w)); height: auto; margin: 0 auto; }
+#lessonPic svg { display: block; width: min(100%, var(--w)); height: auto; max-height: 50vh; margin: 0 auto; }
 #lessonSay { grid-column: 1 / -1; grid-row: 2; font-size: var(--fs-base); line-height: 1.5; }
 .lesson.done #lessonSay::before { content: '\2713'; margin-right: var(--sp-3); color: var(--grn); font-weight: 700; }
 #lessonSay b { font-weight: 700; }

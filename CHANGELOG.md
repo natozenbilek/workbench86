@@ -25,8 +25,9 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
   it, and in the third a program that never ends shows Run, Pause, the speed
   and Reset. In the fourth the student makes a mistake on purpose, sees where
   the page shows it, and puts it right, the fifth reads what a Step did and the
-  place of the next instruction, and the sixth goes into a `CALL`, out of it
-  and over it with the list beside Step. A drawing shows the browser and the
+  place of the next instruction, the sixth goes into a `CALL`, out of it and
+  over it with the list beside Step, and the seventh is about the Explorer,
+  where the files are kept, and Download. A drawing shows the browser and the
   board, another a text and its machine code, a third the place of each line,
   and an arrow where a `JMP`, a `CALL` or a `RET` goes. A number flies from its
   line to AL when the line runs, and the text is shown beside the copy in the

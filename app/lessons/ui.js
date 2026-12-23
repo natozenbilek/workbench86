@@ -56,9 +56,27 @@ const LESSON_FIXES = {
   step: ['step', ['The program is behind the lesson. Press **Step**.', 'Program dersin gerisinde. **Step**\'e basın.']],
 };
 
+// The state of a lesson about files, as lessonFilesNow reads it. The copy the first edit
+// makes has the example's file name, or -2, -3 when the student has one of that name.
+function lessonFiles() {
+  let l = lesson286.lesson, copy = lessonCopy(), tab = openTabs.find(t => t.key === activeTabKey);
+  let items = document.querySelector(`#fbTree .fb-folder[data-folder="${l.files}"] > .fb-folder-items`);
+  return {
+    folder: !!items && !items.classList.contains('collapsed'), example: activeTabKey === l.key,
+    copy: !!tab && tab === copy, copied: !!copy, saved: !!tab && !tab.dirty,
+  };
+}
+// The student's copy among the open tabs: the one in front, or the newest.
+function lessonCopy() {
+  let name = new RegExp('^' + lesson286.lesson.file.replace('.', '(-\\d+)?\\.') + '$');
+  let all = openTabs.filter(t => name.test(t.key));
+  return all.find(t => t.key === activeTabKey) || all[all.length - 1];
+}
+
 // The page's state, as lessonNow reads it. The first edit of the lesson's file makes
 // a copy in My files (copyOnEdit, app/files/save.js), and the lesson goes on in it.
 function lessonState() {
+  if (lesson286.lesson.files) return lessonFiles();
   let l = lesson286.lesson, copy = l.file.replace('.', '(-\\d+)?\\.');
   return {
     onFile: activeTabKey === l.key || new RegExp('^' + copy + '$').test(activeTabKey),
@@ -107,17 +125,24 @@ const LESSON_PLACES = {
   status: () => document.querySelector('.status-bar'),
   settings: () => document.querySelector('.hd-settings'),
   files: () => document.querySelector('.lp'),
+  folder: () => document.querySelector(`#fbTree .fb-folder[data-folder="${lesson286.lesson.files}"] > .fb-folder-hd`),
+  example: () => [fbFileRow(lesson286.lesson.key, true), LESSON_PLACES.folder()].find(lessonShown),
+  mine: () => [fbFileRow(activeTabKey, false), document.querySelector('#fbTree .fb-folder[data-folder="My files"] > .fb-folder-hd')].find(lessonShown),
+  tab: () => document.querySelector('#tabBar .tab.active'),
+  download: () => document.getElementById('fbDownloadBtn'),
+  new: () => document.querySelectorAll('.fb-tool')[0],
+  open: () => document.querySelectorAll('.fb-tool')[1],
 };
 // The element to mark, or the header's button that shows its hidden panel.
 function lessonPlace(name) {
   if (!name) return { el: null };
   let el = LESSON_PLACES[name]();
   if (lessonShown(el)) return { el };
-  let files = name === 'files', hidden = !/^(program|line|editor|banner|errors|problems|status|settings)/.test(name) && document.querySelector('.mn').classList.contains(files ? 'lp-hidden' : 'rp-hidden');
+  let files = /^(files|folder|example|mine|download|new|open)$/.test(name), hidden = !/^(program|line|editor|tab|banner|errors|problems|status|settings)/.test(name) && document.querySelector('.mn').classList.contains(files ? 'lp-hidden' : 'rp-hidden');
   return hidden ? { el: document.getElementById(files ? 'filesBtn' : 'debugBtn'), hidden } : { el: null };
 }
 // The lines of the lesson's program.
-const lessonLines = () => lesson286.lesson.program.trim().split('\n').map((_, i) => 'line' + (i + 1));
+const lessonLines = () => (lesson286.lesson.program || '').trim().split('\n').map((_, i) => 'line' + (i + 1));
 // The number the editor shows on a line, undefined where it has none.
 function lessonNumberAt(line) {
   let row = lns.querySelector(`[data-line="${line}"]`), r = row && row.getBoundingClientRect();
@@ -148,7 +173,7 @@ function lessonStart(id) {
   // Its program is an example like the others, so the first edit copies it to My
   // files. The Explorer lists the examples of Object.keys(EX_META): not this one,
   // or the student would see two files of one name.
-  if (EX[l.key] === undefined) {
+  if (l.program && EX[l.key] === undefined) {
     EX[l.key] = l.program;
     Object.defineProperty(EX_META, l.key, { value: { file: l.file, category: 'demos' } });
   }
@@ -170,7 +195,9 @@ function lessonClose() {
 // The lesson's program, as it was: from the start, or the student's changed copy when
 // the lesson is past the change.
 function lessonOpen() {
-  let L = lesson286, l = L.lesson, changed = L.lesson.steps[L.at].text !== lessonNumber(l.program, l);
+  let L = lesson286, l = L.lesson;
+  if (l.files) { let own = L.lesson.steps[L.at].front === 'copy' && lessonCopy(); if (own) switchTab(own.key); else loadExByKey(l.key); return; }
+  let changed = L.lesson.steps[L.at].text !== lessonNumber(l.program, l);
   let copy = changed && openTabs.find(t => t.key !== l.key && t.key !== activeTabKey && lessonNumber(t.content, l) === L.lesson.steps[L.at].text);
   if (copy) { switchTab(copy.key); return; }
   syncActiveTab();   // before the text below, or it would be written over
@@ -206,7 +233,7 @@ function lessonLook() {
   L.at = now.at; L.done = now.done; L.away = now.away;
   if (L.at === L.lesson.steps.length - 1) lessonMark(L.lesson.id);
   let step = L.lesson.steps[L.at], tr = lessonLang() === 'tr' ? 1 : 0, last = L.at === L.lesson.steps.length - 1;
-  let read = !step.then, told = L.done && !read, locked = simLocked() && !L.done, fix = LESSON_FIXES[now.fix];
+  let read = !step.then, told = L.done && !read, locked = simLocked() && !L.done && !L.lesson.files, fix = LESSON_FIXES[now.fix];
   let text = locked ? LESSON_WORDS.locked[tr] : L.away ? LESSON_WORDS.away[tr] : told ? step.then[tr] : fix ? fix[1][tr]
     : step.stray && s.text !== lessonNumber(L.lesson.program, L.lesson) ? step.stray[tr] : step.say[tr];
   let open = step.kind === 'open' && !L.done;
@@ -235,7 +262,7 @@ function lessonLook() {
     let two = document.getElementById('lessonPair');
     two.hidden = !pair;
     two.classList.toggle('differ', s.text !== s.prog);
-    [LESSON_WORDS.mine[tr], 'ADD AL,' + (s.text === s.text ? s.text : '?'), LESSON_WORDS.theirs[tr], '04 ' + s.prog.toString(16).toUpperCase().padStart(2, '0')].forEach((t, i) => { two.children[i].textContent = t; });
+    if (pair) [LESSON_WORDS.mine[tr], 'ADD AL,' + (s.text === s.text ? s.text : '?'), LESSON_WORDS.theirs[tr], '04 ' + s.prog.toString(16).toUpperCase().padStart(2, '0')].forEach((t, i) => { two.children[i].textContent = t; });
     lessonPicture(pic, tr ? 'tr' : 'en');
     if (!btn && document.activeElement === go) box.focus();
     go.hidden = !btn; go.textContent = btn;
@@ -244,7 +271,7 @@ function lessonLook() {
     document.getElementById('lessonLangBtn').setAttribute('aria-label', tr ? 'Read the lesson in English' : 'Dersi Türkçe oku');
     document.getElementById('lessonX').setAttribute('aria-label', LESSON_WORDS.close[tr]);
   }
-  let box = lessonRing(place.el, [L.at, told, now.fix, !!place.hidden].join());
+  let box = lessonRing(place.el, [L.at, told, now.fix, !!place.hidden, L.lesson.files && activeTabKey].join());
   let also = step.also && !told && LESSON_PLACES[step.also]();
   let lit = pic ? [] : lessonLit(box).concat(lessonShown(also) ? lessonBox(also) : []), turn = lessonArrow(!L.away && !locked && !fix && step.arrow);
   lessonDim(pic || (box && step.kind !== 'last') ? lit : null);
@@ -317,6 +344,7 @@ function lessonRing(el, key) {
 // What stays bright and what the balloon does not cover: the ring's place, the
 // program's lines and the card of AL.
 function lessonLit(box) {
+  if (lesson286.lesson.files) return box ? [box] : [];   // nothing runs: no line of a program, no AL
   let boxes = lessonLines().map(n => LESSON_PLACES[n]()).filter(e => lessonShown(e)).map(e => [e, lessonBox(e)]);
   let al = LESSON_PLACES.al(), card = al && al.closest('.rc');
   if (lessonShown(card)) boxes.push([card, card.getBoundingClientRect()]);
