@@ -125,6 +125,9 @@ const LESSON_PLACES = {
   errors: () => document.querySelector('.live-badge'),
   problems: () => document.getElementById('termPanel'),
   status: () => document.querySelector('.status-bar'),
+  device: () => document.getElementById('serialBtn'),
+  state: () => document.getElementById('st'),
+  terminal: () => document.getElementById('termBtn'),
   settings: () => document.querySelector('.hd-settings'),
   files: () => document.querySelector('.lp'),
   folder: () => document.querySelector(`#fbTree .fb-folder[data-folder="${lesson286.lesson.files}"] > .fb-folder-hd`),
@@ -140,7 +143,7 @@ function lessonPlace(name) {
   if (!name) return { el: null };
   let el = LESSON_PLACES[name]();
   if (lessonShown(el)) return { el };
-  let files = /^(files|folder|example|mine|download|new|open)$/.test(name), hidden = !/^(program|line|editor|tab|banner|errors|problems|status|settings)/.test(name) && document.querySelector('.mn').classList.contains(files ? 'lp-hidden' : 'rp-hidden');
+  let files = /^(files|folder|example|mine|download|new|open)$/.test(name), hidden = !/^(program|line|editor|tab|banner|errors|problems|status|settings|device|state|terminal)/.test(name) && document.querySelector('.mn').classList.contains(files ? 'lp-hidden' : 'rp-hidden');
   return hidden ? { el: document.getElementById(files ? 'filesBtn' : 'debugBtn'), hidden } : { el: null };
 }
 // The lines of the lesson's program.
@@ -256,7 +259,7 @@ function lessonLook() {
   if (past) text += ' ' + LESSON_WORDS.past[tr];
   let place = L.away || locked || open ? { el: null } : lessonPlace(told ? step.look : fix ? fix[0] : step.at);
   if (place.hidden) text += ' ' + LESSON_WORDS.hidden[tr];
-  let btn = step.kind === 'send' && !L.done ? LESSON_WORDS.send[tr] : locked ? '' : L.away || open ? LESSON_WORDS.open[tr] : L.done ? LESSON_WORDS[!last ? 'next' : LESSONS.indexOf(L.lesson) < LESSONS.length - 1 ? 'more' : 'end'][tr] : '';
+  let btn = step.kind === 'send' && !L.done ? (step.btn || LESSON_WORDS.send)[tr] : locked ? '' : L.away || open ? LESSON_WORDS.open[tr] : L.done ? LESSON_WORDS[!last ? 'next' : LESSONS.indexOf(L.lesson) < LESSONS.length - 1 ? 'more' : 'end'][tr] : '';
   let pic = step.pic && !L.away && !locked && !fix ? step.pic : '';
   if (pic) place = { el: null };
   let pair = step.pair && !past && !L.away && !locked && s.prog === s.prog;   // not when another program is in the processor
@@ -367,7 +370,8 @@ function lessonArrow(ends) {
 function lessonRing(el, key) {
   let ring = document.getElementById('lessonRing');
   if (!el || document.querySelector('.exp-ov:not([hidden]), .guide-ov:not([hidden]), .cmd-palette:not([hidden])')) { ring.hidden = true; return null; }
-  let top = lessonNarrow() ? document.getElementById('lesson').getBoundingClientRect().bottom : 0;
+  let strip = document.getElementById('lesson').getBoundingClientRect();
+  let top = lessonNarrow() && el.getBoundingClientRect().bottom > strip.top ? strip.bottom : 0;   // a button of the header is over the strip
   if (key !== lessonSeen286) {   // a new place: into view once, then the student scrolls freely
     lessonSeen286 = key;
     if (el.parentElement === lns) scrollToLine(+el.dataset.line);

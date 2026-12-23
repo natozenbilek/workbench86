@@ -24,7 +24,8 @@ var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT +
 var WORDS = ['processor', 'Step', 'Back', 'Fwd', 'Run', 'Reset', 'Assemble', 'Pause', 'Max', 'instruction', 'register', 'memory', 'byte', 'hex', 'assembler',
   'simulator', 'machine code', 'breakpoint', 'comment', 'label', 'komut', 'bellek', 'bayt', 'yorum', 'etiket', 'editor', 'Explorer', 'Debug',
   'F8', 'Problems', 'Ctrl+Enter', 'Ctrl+click', 'status bar', 'Current instruction', 'JMP short',
-  'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S', 'baud', 'start bit', 'data bit', 'stop bit', 'frame', '8N2'];
+  'Step out', 'Back out', 'Step over', 'Next iteration', 'loop', 'hardware', 'Download', 'Ctrl+S', 'baud', 'start bit', 'data bit', 'stop bit', 'frame', '8N2',
+  'Device', 'monitor', 'Terminal'];
 var TURKISH = { 'simülatör': 'simulator', 'makine kodu': 'machine code', 'editör': 'editor', 'durum çubuğu': 'status bar' };
 function names(text) {
   var plain = text.replace(/\*\*/g, '');
@@ -570,5 +571,30 @@ function pieces(name, l) {
 });
 check('i: the letter and its bits in the sentences', [tells(1, 'say', [P2]), tells(5, 'then', [P2.split('').reverse().join(' ')]), says(8, 'then', LINE.length), says(8, 'then', STOPS)], [true, true, true, true]);
 check('i: the page opens the port as the lesson says', [/dataBits: 8/.test(core), /parity: 'none'/.test(core), STOPS], [true, true, 2]);
+
+// The tenth lesson: the converter, Device and PAT:. The board is in the drawings; three
+// steps mark the real places of the page.
+begin(9); sentAt = null;
+check('j: each step in turn, and the ones that send wait for it', lesson.steps.map(function (s, i) {
+  at = i; done = false; var before = look(); sentAt = i; var after = look();
+  return before[1] === (s.kind !== 'send') && after[1] && before[2] === null;
+}).indexOf(false), -1);
+check('j: a step shows a drawing or a place of the page, and only what is sent moves', lesson.steps.filter(function (s) {
+  if (!s.pic) return !s.at || s.kind;
+  return s.at || ['en', 'tr'].some(function (l) { return (drawn(s.pic, l).indexOf('data-go=') > 0) !== (s.kind === 'send'); });
+}).length, 0);
+check('j: a button of its own is named in the sentence before it', lesson.steps.filter(function (s) { return s.btn && !s.say.every(function (t, i) { return t.indexOf(s.btn[i]) > 0; }); }).length, 0);
+function said(name, l) { return (drawn(name, l).match(/<text[^>]*>[^<]*/g) || []).map(function (t) { return t.replace(/<[^>]*>/, ''); }); }
+['en', 'tr'].forEach(function (l) {
+  check('j ' + l + ': the words of the page in the drawings are the page\'s', [
+    said('l-port', l).filter(function (t) { return ['Upload and Run', 'Device', 'Disconnect', 'READY', 'BOARD'].indexOf(t) >= 0; }).length,
+    core.indexOf("'" + said('l-pat', l)[1] + ',') > 0, />Device<\/button>/.test(PAGE), /'Disconnect'/.test(core), /: 'BOARD';/.test(readFile(TEST_ROOT + '/app/render/core.js'))], [5, true, true, true, true]);
+  check('j ' + l + ': the pins drawn are those of the sentence', ['RX', 'TX', 'GND'].map(function (w) {
+    var x = +new RegExp(' x="(\\d+)"[^>]*>' + w + '<').exec(drawn('l-plug', l))[1];
+    return +new RegExp(' x="' + x + '"[^>]*>(\\d)<').exec(drawn('l-plug', l))[1];
+  }), [2, 3, 5]);
+  check('j ' + l + ': after PAT RESET first [FF], then PAT:', (drawn('l-pat', l).match(/data-at="(\d+)"[^>]*><text[^>]*>([^<]*)/g) || []).map(function (t) { return t.replace(/^.*>/, ''); }), ['[FF]', 'PAT:']);
+});
+check('j: the pins in the sentence', lesson.steps[2].say.map(function (t) { return [/2 (is )?RX/, /3 (is )?TX/, /5 (is )?GND/].every(function (r) { return r.test(t); }); }), [true, true]);
 
 report('lessons');

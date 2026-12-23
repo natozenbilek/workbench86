@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 160" width="680" height="160" role="img" aria-labelledby="l-ports-tr-t l-ports-tr-d" lang="tr">
+<title id="l-ports-tr-t">Port listesi</title>
+<desc id="l-ports-tr-d">Listede iki satır var. USB Serial (COM3) satırı çevirici.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-blu" x="190" y="14" width="300" height="132" rx="8" stroke-width="3"/>
+<path class="n s-blu" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M190,44 h300"/>
+<text class="tx f-text2" x="204" y="35" font-size="15" font-weight="700">port listesi</text>
+<rect class="f-bg s-text3" x="204" y="54" width="272" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-text2" x="218" y="77" font-size="16" font-weight="700">Bluetooth (COM1)</text>
+<rect class="f-bg s-amb" x="204" y="96" width="272" height="34" rx="4" stroke-width="2"/>
+<text class="tm f-amb" x="218" y="119" font-size="16" font-weight="700">USB Serial (COM3)</text>
+<path class="n s-amb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M560,113 H484 m9,-7 l-9,7 l9,7"/>
+<text class="tx f-amb m" x="606" y="119" font-size="18" font-weight="700">çevirici</text>
+</svg>

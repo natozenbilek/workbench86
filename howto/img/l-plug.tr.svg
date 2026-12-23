@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 182" width="680" height="182" role="img" aria-labelledby="l-plug-tr-t l-plug-tr-d" lang="tr">
+<title id="l-plug-tr-t">Dokuz uçlu fiş</title>
+<desc id="l-plug-tr-d">Üst sırada 1-5, alt sırada 6-9 numaralı uçlar. 2 RX, 3 TX, 5 GND.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<g transform="translate(0,14)"><path class="f-bg s-text3" stroke-width="4" stroke-linejoin="round" d="M170,24 H510 q14,0 11,14 l-20,78 q-4,14 -18,14 H197 q-14,0 -18,-14 l-20,-78 q-3,-14 11,-14 z"/>
+<circle class="f-bg s-text3" cx="212" cy="56" r="15" stroke-width="3"/>
+<text class="tm f-text3 m" x="212" y="62" font-size="16" font-weight="700">1</text>
+<circle class="f-grn s-grn" cx="276" cy="56" r="15" stroke-width="3"/>
+<text class="tm f-bg m" x="276" y="62" font-size="16" font-weight="700">2</text>
+<circle class="f-blu s-blu" cx="340" cy="56" r="15" stroke-width="3"/>
+<text class="tm f-bg m" x="340" y="62" font-size="16" font-weight="700">3</text>
+<circle class="f-bg s-text3" cx="404" cy="56" r="15" stroke-width="3"/>
+<text class="tm f-text3 m" x="404" y="62" font-size="16" font-weight="700">4</text>
+<circle class="f-text s-text" cx="468" cy="56" r="15" stroke-width="3"/>
+<text class="tm f-bg m" x="468" y="62" font-size="16" font-weight="700">5</text>
+<circle class="f-bg s-text3" cx="244" cy="102" r="15" stroke-width="3"/>
+<text class="tm f-text3 m" x="244" y="108" font-size="16" font-weight="700">6</text>
+<circle class="f-bg s-text3" cx="308" cy="102" r="15" stroke-width="3"/>
+<text class="tm f-text3 m" x="308" y="108" font-size="16" font-weight="700">7</text>
+<circle class="f-bg s-text3" cx="372" cy="102" r="15" stroke-width="3"/>
+<text class="tm f-text3 m" x="372" y="108" font-size="16" font-weight="700">8</text>
+<circle class="f-bg s-text3" cx="436" cy="102" r="15" stroke-width="3"/>
+<text class="tm f-text3 m" x="436" y="108" font-size="16" font-weight="700">9</text>
+<path class="n s-grn" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M276,40 V14"/>
+<text class="tm f-grn m" x="276" y="10" font-size="17" font-weight="700">RX</text>
+<path class="n s-blu" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M340,40 V14"/>
+<text class="tm f-blu m" x="340" y="10" font-size="17" font-weight="700">TX</text>
+<path class="n s-text" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M468,40 V14"/>
+<text class="tm f-text m" x="468" y="10" font-size="17" font-weight="700">GND</text>
+</g>
+<text class="tx f-text2 m" x="340" y="170" font-size="17" font-weight="600">çeviricinin karta giden fişi, önden</text>
+</svg>

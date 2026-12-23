@@ -20,7 +20,7 @@
 //          pause, speed (hz, the one to choose), reset, fwd,
 //          menu (an item of the list beside Step; did, what the box then says was done); in a lesson about files: folder, example,
 //          copy (an edit of the example) and download; in a drawn lesson: send, the
-//          balloon's button that sets the drawing moving; start is a picture before the
+//          balloon's button that sets the drawing moving (btn, its name when not Send); start is a picture before the
 //          program is open, last the goodbye
 //   say    what to do or to know; **word** is a name on the screen
 //   at     what the ring marks (a place of LESSON_PLACES, ui.js), null for nothing
@@ -762,6 +762,92 @@ const LESSONS = [{
       teaches: null, kind: 'last', pic: 'l-frame-all', at: null,
       say: ['Each letter goes in a frame like this one: start bit, eight data bits, two stop bits.',
         'Her harf böyle bir frame içinde gider: start bit, sekiz data bit, iki stop bit.'],
+    },
+  ],
+}, {
+  id: 'device',
+  title: ['Device and PAT:', 'Device ve PAT:'],
+  key: null, file: null,
+  drawn: true,   // no board is needed: it is in the drawings
+  steps: [
+    {
+      teaches: 'converter', pic: 'l-usb', at: null, sees: 'USB',
+      say: ['A laptop has no RS-232 plug, it has USB. A converter goes between it and the board.',
+        'Laptopta RS-232 fişi yok, USB var. Kartla arasına bir çevirici girer.'],
+    },
+    {
+      teaches: 'what it does', pic: 'l-grandchild', at: null,
+      say: ['The converter is like a grandchild on the phone. The same words go on to Grandpa, only louder.',
+        'Çevirici, telefondaki sözü dedesine yüksek sesle aktaran torun gibidir. Söz aynı kalır.'],
+    },
+    {
+      teaches: 'plug', pic: 'l-plug', at: null,
+      say: ['The plug on its RS-232 side has nine pins. You know three of them: 2 is RX, 3 is TX and 5 is GND.',
+        'Çeviricinin RS-232 fişinde dokuz uç var. Üçünü biliyorsunuz: 2 RX, 3 TX, 5 GND.'],
+    },
+    {
+      teaches: 'port', pic: 'l-ports', at: null,
+      say: ['A port is a door through which the computer talks to a device. The browser lists them, and the converter is one.',
+        'Port, bilgisayarın bir aygıtla konuştuğu kapıdır. Tarayıcı portları listeler, çevirici de bir satırdır.'],
+    },
+    {
+      teaches: 'driver', pic: 'l-driver', at: null,
+      say: ['The computer knows it by its driver, a small program. With no driver it is not in the list.',
+        'Bilgisayar çeviriciyi sürücüsüyle, yani küçük bir programla tanır. Sürücü yoksa çevirici listede çıkmaz.'],
+    },
+    {
+      teaches: 'Device', at: 'device',
+      say: ['In Chrome or Edge, with the cable plugged in, you press **Device**. For now only see where it is.',
+        'Chrome ya da Edge\'de, kablo takılıyken **Device**\'a basarsınız. Şimdilik yalnız yerini görün.'],
+    },
+    {
+      teaches: 'connected', kind: 'send', pic: 'l-port', at: null, btn: ['Connect', 'Bağlan'], sees: 'BOARD',
+      say: ['Say the board is plugged in and you pressed Device. The port list is open: press Connect.',
+        'Kartı taktığınızı ve Device\'a bastığınızı düşünün. Port listesi açıldı: Bağlan\'a basın.'],
+      then: ['The board is connected. The Device button is now Disconnect, and the lower left says BOARD.',
+        'Kart bağlandı. Device düğmesi Disconnect\'e döndü, sol altta da BOARD yazıyor.'],
+    },
+    {
+      teaches: 'state', at: 'state', sees: 'BOARD',
+      say: ['On the page the word BOARD comes here. It stays as long as the board is connected.',
+        'BOARD yazısı sayfada burada çıkar. Kart bağlı olduğu sürece kalır.'],
+    },
+    {
+      teaches: 'monitor', pic: 'l-monitor', at: null, sees: ['komut', 'PAT'],   // a command of the monitor, not an instruction
+      say: ['The small program in the board is called the **monitor**, though it is no screen. When ready it writes PAT: and takes short commands.',
+        'Kartın içindeki küçük programın adı **monitor**, ama ekran değildir. Hazır olunca PAT: yazar ve kısa komutlar alır.'],
+    },
+    {
+      teaches: 'Terminal', at: 'terminal',
+      say: ['What the board writes comes to the **Terminal**. It opens by itself when a board connects.',
+        'Kartın yazdıkları **Terminal**\'e gelir. Kart bağlanınca kendiliğinden açılır.'],
+    },
+    {
+      teaches: 'PAT', kind: 'send', pic: 'l-pat', at: null, btn: ['PAT RESET', 'PAT RESET'], sees: ['RESET', 'komut'],
+      say: ['Connecting does not start the monitor. A button on the board does, not the Reset of the page: press PAT RESET.',
+        'Bağlanmak monitor\'ü başlatmaz. Onu sayfadaki Reset değil, karttaki bir düğme başlatır: PAT RESET\'e basın.'],
+      then: ['The board wrote **PAT:**. The monitor is ready and waits for a command.',
+        'Kart **PAT:** yazdı. Monitor hazır, komut bekliyor.'],
+    },
+    {
+      teaches: 'FF', pic: 'l-ff', at: null,
+      say: ['**[FF]** is short for form feed, the sign for a new page. The Terminal shows a sign it cannot print like this.',
+        '**[FF]**, form feed\'in kısası: yeni sayfa işareti. Terminal, yazılamayan işaretleri böyle gösterir.'],
+    },
+    {
+      teaches: 'what PAT means', pic: 'l-shop', at: null,
+      say: ['PAT: is the board\'s way to say: what can I get you? It is your turn then.',
+        'PAT: yazısı, bakkalın "Buyrun?" demesi gibidir. Artık sıra sizdedir.'],
+    },
+    {
+      teaches: 'the Woz Monitor', pic: 'l-woz', at: null, sees: 'komut',
+      say: ['A program that waits for a command is an old idea. The Woz Monitor of the Apple I wrote a \\ in 1976 and waited for a command too.',
+        'Komut bekleyen program eski bir fikirdir. Apple I\'in Woz Monitor\'ü de 1976\'da \\ yazıp komut beklerdi.'],
+    },
+    {
+      teaches: null, kind: 'last', pic: 'l-order', at: null, sees: 'RESET',
+      say: ['Plug in the converter, connect with Device, press PAT RESET. No PAT:? Look at the cables, the driver and the port.',
+        'Çeviriciyi takın, Device ile bağlanın, PAT RESET\'e basın. PAT: gelmezse kablolara, sürücüye ve porta bakın.'],
     },
   ],
 }];

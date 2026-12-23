@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 186" width="680" height="186" role="img" aria-labelledby="l-usb-tr-t l-usb-tr-d" lang="tr">
+<title id="l-usb-tr-t">Çevirici</title>
+<desc id="l-usb-tr-d">Laptoptan USB kablosu çıkıyor, ortada çevirici var, çeviriciden karta RS-232 kablosu gidiyor.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<path class="n s-blu" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M190,104 H262"/>
+<path class="n s-grn" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M418,104 H504"/>
+<rect class="f-bg s-blu" x="24" y="30" width="150" height="98" rx="8" stroke-width="3"/>
+<rect class="f-blu-l" x="34" y="40" width="130" height="78" rx="3" stroke-width="0"/>
+<path class="n s-blu" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M44,66 h46"/>
+<path class="n s-blu" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M44,82 h70"/>
+<path class="n s-blu" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M44,98 h38"/>
+<text class="tx f-blu m" x="99" y="55" font-size="12" font-weight="700">workbench86</text>
+<path class="f-bg s-blu" stroke-width="3" stroke-linejoin="round" d="M10,146 l14,-16 h150 l14,16 z"/>
+<text class="tx f-blu m" x="99" y="172" font-size="18" font-weight="700">sayfa</text>
+<rect class="f-grn-l s-grn" x="506" y="30" width="150" height="116" rx="8" stroke-width="3"/>
+<rect class="f-bg s-grn" x="520" y="44" width="64" height="20" rx="3" stroke-width="2"/>
+<text class="tm f-grn m" x="552" y="59" font-size="12" font-weight="700">80286</text>
+<circle class="f-amb" cx="526.0" cy="84" r="4.5"/>
+<circle class="f-amb" cx="541.5" cy="84" r="4.5"/>
+<circle class="f-amb" cx="557.0" cy="84" r="4.5"/>
+<circle class="f-amb" cx="572.5" cy="84" r="4.5"/>
+<circle class="f-amb" cx="588.0" cy="84" r="4.5"/>
+<circle class="f-amb" cx="603.5" cy="84" r="4.5"/>
+<circle class="f-amb" cx="619.0" cy="84" r="4.5"/>
+<circle class="f-amb" cx="634.5" cy="84" r="4.5"/>
+<rect class="f-bg s-grn" x="522" y="100" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="538" y="100" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="554" y="100" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="570" y="100" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="522" y="113" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="538" y="113" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="554" y="113" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="570" y="113" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="522" y="126" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="538" y="126" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="554" y="126" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="570" y="126" width="11" height="9" rx="2" stroke-width="1.5"/>
+<rect class="f-bg s-grn" x="596" y="98" width="48" height="36" rx="3" stroke-width="2"/>
+<path class="n s-grn" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M604,110 h30 M604,122 h20"/>
+<text class="tx f-grn m" x="581" y="172" font-size="18" font-weight="700">DIGIAC 2000</text>
+<rect class="f-amb-l s-amb" x="262" y="72" width="156" height="64" rx="8" stroke-width="3"/>
+<text class="tx f-amb m" x="340" y="111" font-size="22" font-weight="700">çevirici</text>
+<rect class="f-bg s-blu" x="178" y="95" width="26" height="18" rx="3" stroke-width="3"/>
+<rect class="f-bg s-grn" x="488" y="92" width="16" height="24" rx="3" stroke-width="3"/>
+<text class="tx f-blu m" x="226" y="86" font-size="17" font-weight="700">USB</text>
+<text class="tx f-grn m" x="456" y="86" font-size="15" font-weight="700">RS-232</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 184" width="680" height="184" role="img" aria-labelledby="l-grandchild-tr-t l-grandchild-tr-d" lang="tr">
+<title id="l-grandchild-tr-t">Torun ve dede</title>
+<desc id="l-grandchild-tr-d">Telefondaki kişi sözünü toruna söylüyor, torun aynı sözü dedeye yüksek sesle aktarıyor.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14,150 H666"/>
+<circle class="f-bg s-blu" cx="70" cy="82" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M64,79 v2 M76,79 v2 M63,88 q7,6 14,0"/>
+<path class="f-blu-l s-blu" stroke-width="3" stroke-linejoin="round" d="M50,148 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<rect class="f-bg s-blu" x="94" y="72" width="12" height="24" rx="3" stroke-width="2.5"/>
+<circle class="f-bg s-amb" cx="330" cy="82" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M324,79 v2 M336,79 v2 M323,88 q7,6 14,0"/>
+<path class="f-amb-l s-amb" stroke-width="3" stroke-linejoin="round" d="M310,148 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<circle class="f-bg s-grn" cx="600" cy="82" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M594,79 v2 M606,79 v2 M593,88 q7,6 14,0"/>
+<path class="f-grn-l s-grn" stroke-width="3" stroke-linejoin="round" d="M580,148 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<rect class="f-bg s-amb" x="294" y="72" width="12" height="24" rx="3" stroke-width="2.5"/>
+<path class="n s-blu" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M126,96 H282 m-10,-7 l10,7 l-10,7"/>
+<text class="tx f-blu m" x="206" y="84" font-size="13" font-weight="600">İyi ki doğdun dede!</text>
+<path class="f-bg s-amb" stroke-width="2.5" stroke-linejoin="round" d="M376,20 h180 q8,0 8,8 v18 q0,8 -8,8 h-180 q-8,0 -8,-8 v-3 l-12,6 l12,-15 q0,-14 8,-14 z"/>
+<text class="tx f-text m" x="466.0" y="43" font-size="14.5" font-weight="600">İYİ Kİ DOĞDUN DEDE!</text>
+<text class="tx f-blu m" x="92" y="174" font-size="15" font-weight="700">sayfa: USB konuşur</text>
+<text class="tx f-amb m" x="330" y="174" font-size="15" font-weight="700">çevirici</text>
+<text class="tx f-grn m" x="576" y="174" font-size="15" font-weight="700">kart: RS-232 konuşur</text>
+</svg>

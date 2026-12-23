@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 168" width="680" height="168" role="img" aria-labelledby="l-driver-tr-t l-driver-tr-d" lang="tr">
+<title id="l-driver-tr-t">Sürücü ve port listesi</title>
+<desc id="l-driver-tr-d">Sürücü varsa listede çeviricinin portu görünüyor. Sürücü yoksa o satır yok.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-grn" x="40" y="14" width="280" height="112" rx="8" stroke-width="3"/>
+<path class="n s-grn" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M40,44 h280"/>
+<text class="tx f-text2" x="54" y="35" font-size="15" font-weight="700">port listesi</text>
+<rect class="f-bg s-text3" x="54" y="52" width="252" height="30" rx="4" stroke-width="2"/>
+<text class="tm f-text2" x="68" y="73" font-size="15" font-weight="700">Bluetooth (COM1)</text>
+<rect class="f-grn-l s-grn" x="54" y="88" width="252" height="30" rx="4" stroke-width="2"/>
+<text class="tm f-text" x="68" y="109" font-size="15" font-weight="700">USB Serial (COM3)</text>
+<rect class="f-bg s-red" x="360" y="14" width="280" height="112" rx="8" stroke-width="3"/>
+<path class="n s-red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M360,44 h280"/>
+<text class="tx f-text2" x="374" y="35" font-size="15" font-weight="700">port listesi</text>
+<rect class="f-bg s-text3" x="374" y="52" width="252" height="30" rx="4" stroke-width="2"/>
+<text class="tm f-text2" x="388" y="73" font-size="15" font-weight="700">Bluetooth (COM1)</text>
+<text class="tx f-red m" x="500" y="108" font-size="16" font-weight="700">çevirici yok</text>
+<text class="tx f-grn m" x="180" y="154" font-size="20" font-weight="700">sürücü var</text>
+<text class="tx f-red m" x="500" y="154" font-size="20" font-weight="700">sürücü yok</text>
+</svg>

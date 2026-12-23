@@ -547,7 +547,8 @@ where the arrows must point to where the CPU goes. The seventh runs nothing: the
 the open tabs and the Explorer's folder are the state. The eighth is all drawings:
 the bits in them must be those of 5, and end where the drawing says. So is the
 ninth: the line it draws must be the one the letter P makes, and its times those of
-the frame the page uses. A step the student looks back at must
+the frame the page uses. In the tenth the board is a drawing, and the words in it must be
+those the page and its Terminal really show. A step the student looks back at must
 say when the page has moved on. A step must be done only by its own work, and
 otherwise name the button that brings the student back. The values the sentences
 name (such as AL is 05 or IP is 0102) must be the ones the engine gives. Every sentence must be
