@@ -16,7 +16,7 @@ function readFile(path) {
   }
   try { return require('fs').readFileSync(path, 'utf8'); } catch (e) { return null; }
 }
-var L = new Function(readFile(TEST_ROOT + '/app/lessons/data.js') + '\nreturn { LESSONS: LESSONS, lessonNow: lessonNow, lessonNumber: lessonNumber, lessonLoaded: lessonLoaded, lessonFilesNow: lessonFilesNow, lessonAhead: lessonAhead };')();
+var L = new Function(readFile(TEST_ROOT + '/app/lessons/data.js') + '\nreturn { LESSONS: LESSONS, lessonNow: lessonNow, lessonNumber: lessonNumber, lessonLoaded: lessonLoaded, lessonFilesNow: lessonFilesNow, lessonStill: lessonStill, lessonAhead: lessonAhead };')();
 var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT + '/index.html'), PANELS = readFile(TEST_ROOT + '/app/panels/layout.js');
 
 // What a sentence may name only once a step has taught it: every instruction,
@@ -489,6 +489,16 @@ tabs.push({ key: mineOf('-2'), dirty: true }, { key: mineOf('-x'), dirty: true }
 front = mineOf('-2'); tabs.push({ key: mineOf('-3'), dirty: false }); at = 7; done = false;
 check('of two copies the one in front counts', look(), [8, false, null]);
 check('a second copy is known by its number', [look(), (front = mineOf('-x'), look())], [[8, false, null], [8, false, 'away']]);
+
+// Looking back: the page still shows what a step says, or it is past it.
+(function () {
+  var still = function (n, k, s) { return L.lessonStill(L.LESSONS[n], k - 1, Object.assign({ onFile: true, text: 3, prog: 3, ic: 0, running: false, spd: 20, fwd: false, checks: true }, s)); };
+  check('back in the first lesson: AL is read while nothing has run, and not after', [still(0, 4, {}), still(0, 4, { ic: 1 }), still(0, 6, { ic: 1 }), still(0, 6, { ic: 2 }), still(0, 6, { ic: 0 }), still(0, 1, { ic: 2, prog: NaN })], [true, false, true, false, false, true]);
+  check('back, with another file in front or the program running', [still(0, 4, { onFile: false }), still(0, 4, { running: true })], [false, false]);
+  check('back before the change of the second lesson', [still(1, 2, {}), still(1, 2, { text: 2, prog: 2 }), still(1, 4, { text: 2 }), still(1, 4, { text: 2, prog: 2 })], [true, false, true, false]);
+  check('back in the fourth lesson, where the mistake is put right again', [still(3, 4, { text: 1, prog: 0, marked: true }), still(3, 4, { text: 0, prog: 0 })], [true, false]);
+  check('back over a menu: the box tells it, or no longer', [still(5, 9, { text: 0, prog: 0, ic: 4, did: 'Step over' }), still(5, 9, { text: 0, prog: 0, ic: 4 })], [true, false]);
+})();
 
 // The eighth lesson: drawings, some of which the student sets moving.
 begin(7);

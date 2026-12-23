@@ -52,6 +52,8 @@
 #lessonPair dd { margin: 0; font-family: var(--mono); font-weight: 600; color: var(--grn); }
 #lessonPair.differ dd { color: var(--amb); }
 #lessonGo { grid-column: 1 / -1; grid-row: 4; justify-self: end; }
+#lessonPrev { grid-column: 1; grid-row: 4; justify-self: start; color: var(--text2); }
+#lessonPrev span:first-child { margin-right: var(--sp-2); }
 .lesson-btns { display: flex; align-items: center; gap: var(--sp-2); }
 #lessonX { font-size: var(--fs-lg); line-height: 1; }
 /* The arrow to the ring, on the side the ring is */
@@ -97,7 +99,7 @@
 @media (max-width: 768px) {
   .lesson {
     position: relative;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto auto auto;
     width: auto;
     flex-shrink: 0;
     padding: var(--sp-3) var(--sp-4);
@@ -108,6 +110,9 @@
   .lesson.pic { width: auto; }
   #lessonPic svg { min-width: calc(var(--w) * .52); }   /* the words stay readable: a wide drawing scrolls sideways */
   #lessonSay { font-size: var(--fs-sm); min-height: 3em; }
-  #lessonGo { grid-column: 2; grid-row: 1; }
-  .lesson-btns { grid-column: 3; }
+  #lessonGo { grid-column: 3; grid-row: 1; }
+  #lessonPrev { grid-column: 2; grid-row: 1; }
+  #lessonPrev span:first-child { margin: 0; }
+  #lessonPrev span + span { display: none; }   /* the arrow alone: aria-label says the word */
+  .lesson-btns { grid-column: 4; }
 }

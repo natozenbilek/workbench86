@@ -32,10 +32,11 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
   board. A drawing shows the browser and the board, another a text and its
   machine code, a third the place of each line, and an arrow where a `JMP`, a
   `CALL` or a `RET` goes. A number flies from its line to AL when the line
-  runs, and the text is shown beside the copy in the processor. The finished
-  lessons are marked in the list of the lessons, and the welcome screen opens
-  the next. In English and Turkish, from the welcome screen, and from Lessons
-  in the ⋮ menu and the command palette.
+  runs, and the text is shown beside the copy in the processor. Previous brings
+  an earlier step back to read. The finished lessons are marked in the list of
+  the lessons, and the welcome screen opens the next. In English and Turkish,
+  from the welcome screen, and from Lessons in the ⋮ menu and the command
+  palette.
 - In Safari, Run at 500 Hz ran about 250 instructions a second and at 100 Hz
   about 83, because Safari fires a page's timers less often. Both keep their
   speed now.

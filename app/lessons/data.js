@@ -795,6 +795,14 @@ function lessonFilesNow(steps, at, done, s) {
   return { at, done: step.kind in did ? did[step.kind] : true, away: false, fix: null };
 }
 
+// Whether the page still shows what a step the student looks back at says. The step is
+// not done again: Previous only brings its sentence and its drawing.
+function lessonStill(lesson, at, s) {
+  let step = lesson.steps[at];
+  if (step.kind !== 'start' && step.prog !== undefined && s.prog !== step.prog) return false;   // assembled again since
+  return lessonNow(lesson, at, false, s).done;
+}
+
 // Where the lesson is now, from where it was and the page's state s: at, the step;
 // done, whether Next can be pressed; away, the lesson's program is not in front;
 // fix, what to press first when the simulator is not where the step starts. A step

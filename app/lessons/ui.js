@@ -40,11 +40,12 @@ function lessonWelcome() {
   if (done.length) to.textContent = done.length < LESSONS.length ? 'Next lesson: ' + lessonAhead(done).title[0] : 'Lessons: open one again';
 }
 const LESSON_WORDS = {
-  next: ['Next', 'Sonraki'], open: ['Open it', 'Aç'], send: ['Send', 'Gönder'], more: ['Next lesson', 'Sonraki ders'], end: ['End the lesson', 'Dersi bitir'], pick: ['Choose a lesson', 'Ders seçin'], close: ['Close the lesson', 'Dersi kapat'],
+  next: ['Next', 'Sonraki'], prev: ['Previous', 'Önceki'], open: ['Open it', 'Aç'], send: ['Send', 'Gönder'], more: ['Next lesson', 'Sonraki ders'], end: ['End the lesson', 'Dersi bitir'], pick: ['Choose a lesson', 'Ders seçin'], close: ['Close the lesson', 'Dersi kapat'],
   mine: ['Your text', 'Metniniz'], theirs: ['In the processor', 'İşlemcide'],
   away: ['The lesson goes on in its own program. Open it to continue.', 'Ders kendi programında sürüyor. Devam etmek için onu açın.'],
   locked: ['A board is connected, so the simulator is paused. Press **Disconnect** or **Simulate anyway** to go on with the lesson.',
     'Kart bağlı olduğu için simülatör duruyor. Derse devam etmek için **Disconnect** ya da **Simulate anyway**\'e basın.'],
+  past: ['You are past this step, so the page may look different now.', 'Bu adımı geçtiniz, sayfa şimdi farklı görünebilir.'],
   hidden: ['The marked button in the header shows that part of the page.', 'Sayfanın o bölümünü başlıktaki işaretli düğme gösterir.'],
 };
 // Before the step can go on: the button to press, and why.
@@ -170,7 +171,7 @@ function lessonBox(el) {
 // The lesson the list of the first step or the last button gives, or the one ahead.
 function lessonStart(id) {
   let l = LESSONS.find(x => x.id === id) || lessonAhead(lessonsDone());
-  lesson286 = { lesson: l, at: 0, done: false, away: false };
+  lesson286 = { lesson: l, at: 0, done: false, away: false, far: 0 };   // far: the step the student is on, at: the one shown
   // Its program is an example like the others, so the first edit copies it to My
   // files. The Explorer lists the examples of Object.keys(EX_META): not this one,
   // or the student would see two files of one name.
@@ -181,7 +182,7 @@ function lessonStart(id) {
   lessonDrawn286 = lessonSeen286 = ''; lessonIc286 = null;
   l.steps.forEach(s => { if (s.pic) lessonDrawing(s.pic, lessonLang()); });   // fetched now, there when their step comes
   document.getElementById('lesson').hidden = false;
-  document.getElementById('lessonGo').disabled = false;   // a drawing of the lesson before may still be moving
+  document.getElementById('lessonGo').disabled = document.getElementById('lessonPrev').disabled = false;   // a drawing of the lesson before may still be moving
   if (!lessonTimer286) lessonTimer286 = setInterval(lessonLook, 100);
   lessonLook();
   document.getElementById('lesson').focus();
@@ -217,9 +218,19 @@ function lessonGo() {
     if (after) lessonStart(after.id); else lessonClose();
     return;
   }
-  else { L.at++; L.done = false; }
+  else { L.at++; L.done = L.at === L.far && L.was; }
   lessonLook();
   document.getElementById('lesson').focus();   // the button may be gone now
+}
+// Previous: the step before, to read again. The program stays where it is, and Next comes
+// back to the step the student is on. A drawing can be set moving again.
+function lessonPrev() {
+  let L = lesson286;
+  if (!L.at || L.moving) return;
+  L.at--; L.done = false;
+  if (L.lesson.drawn) { L.far = L.at; L.sent = null; }
+  lessonLook();
+  document.getElementById('lesson').focus();
 }
 
 function lessonText(el, text) {
@@ -232,20 +243,23 @@ function lessonText(el, text) {
 function lessonLook() {
   let L = lesson286;
   if (!L) return;
-  let s = lessonState(), now = lessonNow(L.lesson, L.at, L.done, s);
+  let s = lessonState(), back = L.at < L.far, now = back ? { at: L.at, done: true, away: false, fix: null } : lessonNow(L.lesson, L.at, L.done, s);
   L.at = now.at; L.done = now.done; L.away = now.away;
+  if (!back) { L.far = L.at; L.was = L.done; }
   if (L.at === L.lesson.steps.length - 1) lessonMark(L.lesson.id);
   let step = L.lesson.steps[L.at], tr = lessonLang() === 'tr' ? 1 : 0, last = L.at === L.lesson.steps.length - 1;
   let read = !step.then, told = L.done && !read, still = L.lesson.files || L.lesson.drawn, locked = simLocked() && !L.done && !still, fix = LESSON_FIXES[now.fix];
   let text = locked ? LESSON_WORDS.locked[tr] : L.away ? LESSON_WORDS.away[tr] : told ? step.then[tr] : fix ? fix[1][tr]
     : step.stray && s.text !== lessonNumber(L.lesson.program, L.lesson) ? step.stray[tr] : step.say[tr];
   let open = step.kind === 'open' && !L.done;
+  let past = back && !lessonStill(L.lesson, L.at, s);
+  if (past) text += ' ' + LESSON_WORDS.past[tr];
   let place = L.away || locked || open ? { el: null } : lessonPlace(told ? step.look : fix ? fix[0] : step.at);
   if (place.hidden) text += ' ' + LESSON_WORDS.hidden[tr];
   let btn = step.kind === 'send' && !L.done ? LESSON_WORDS.send[tr] : locked ? '' : L.away || open ? LESSON_WORDS.open[tr] : L.done ? LESSON_WORDS[!last ? 'next' : LESSONS.indexOf(L.lesson) < LESSONS.length - 1 ? 'more' : 'end'][tr] : '';
   let pic = step.pic && !L.away && !locked && !fix ? step.pic : '';
   if (pic) place = { el: null };
-  let pair = step.pair && !L.away && !locked && s.prog === s.prog;   // not when another program is in the processor
+  let pair = step.pair && !past && !L.away && !locked && s.prog === s.prog;   // not when another program is in the processor
   let sig = [L.at, L.done, tr, text, btn, pic, pair, s.text, s.prog].join('|');
   if (sig !== lessonDrawn286) {
     lessonDrawn286 = sig;
@@ -269,6 +283,8 @@ function lessonLook() {
     lessonPicture(pic, tr ? 'tr' : 'en');
     if (!btn && document.activeElement === go) box.focus();
     go.hidden = !btn; go.textContent = btn;
+    let prev = document.getElementById('lessonPrev');
+    prev.hidden = !L.at; prev.lastElementChild.textContent = LESSON_WORDS.prev[tr]; prev.setAttribute('aria-label', LESSON_WORDS.prev[tr]);
     document.getElementById('lessonLangBtn').hidden = L.at > 0;   // chosen once, on the first step, and remembered
     document.getElementById('lessonLangBtn').textContent = tr ? 'EN' : 'TR';
     document.getElementById('lessonLangBtn').setAttribute('aria-label', tr ? 'Read the lesson in English' : 'Dersi Türkçe oku');
@@ -315,8 +331,9 @@ function lessonPicture(name, lang) {
 function lessonSend() {
   let L = lesson286, at = L.at, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let parts = [...document.querySelectorAll('#lessonPic [data-go]')], go = document.getElementById('lessonGo');
+  let prev = document.getElementById('lessonPrev');
   if (L.moving) return;
-  L.moving = true; go.disabled = true;
+  L.moving = true; go.disabled = prev.disabled = true;
   let runs = parts.map(p => {
     let [x, y] = p.dataset.go.split(',').map(Number), to = `translate(${x}px, ${y}px)`, gone = 'gone' in p.dataset;
     let run = p.animate([{ transform: 'none', opacity: 1 }, { transform: to, opacity: 1, offset: .92 }, { transform: to, opacity: gone ? 0 : 1 }],
@@ -324,7 +341,7 @@ function lessonSend() {
     return run.finished.catch(() => {});
   });
   Promise.all(runs).then(() => {
-    go.disabled = false; L.moving = false;
+    go.disabled = prev.disabled = false; L.moving = false;
     document.querySelectorAll('#lessonPic [data-end]').forEach(p => p.setAttribute('opacity', 1));
     if (lesson286 === L && L.at === at) { L.sent = at; lessonLook(); }
   });
