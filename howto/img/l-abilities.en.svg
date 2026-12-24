@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 250" width="680" height="250" role="img" aria-labelledby="l-abilities-en-t l-abilities-en-d" lang="en">
+<title id="l-abilities-en-t">What you can do now</title>
+<desc id="l-abilities-en-d">Eight lines. Each has a check mark and the number of its lesson.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<path class="n s-grn" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M34,26 l7,8 l14,-16"/>
+<text class="tx f-text" x="72" y="33" font-size="17" font-weight="600">Follow a program step by step with Step and Back</text>
+<text class="tx f-blu" x="566" y="33" font-size="16" font-weight="700">lesson 1</text>
+<path class="n s-grn" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M34,55 l7,8 l14,-16"/>
+<text class="tx f-text" x="72" y="62" font-size="17" font-weight="600">Find an error in a program and correct it</text>
+<text class="tx f-blu" x="566" y="62" font-size="16" font-weight="700">lesson 4</text>
+<path class="n s-grn" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M34,84 l7,8 l14,-16"/>
+<text class="tx f-text" x="72" y="91" font-size="17" font-weight="600">Save a file and open it on another computer</text>
+<text class="tx f-blu" x="566" y="91" font-size="16" font-weight="700">lesson 7</text>
+<path class="n s-grn" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M34,113 l7,8 l14,-16"/>
+<text class="tx f-text" x="72" y="120" font-size="17" font-weight="600">Say what 9600 8N2 means</text>
+<text class="tx f-blu" x="566" y="120" font-size="16" font-weight="700">lesson 9</text>
+<path class="n s-grn" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M34,142 l7,8 l14,-16"/>
+<text class="tx f-text" x="72" y="149" font-size="17" font-weight="600">Get the board ready with Device and PAT RESET</text>
+<text class="tx f-blu" x="566" y="149" font-size="16" font-weight="700">lesson 10</text>
+<path class="n s-grn" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M34,171 l7,8 l14,-16"/>
+<text class="tx f-text" x="72" y="178" font-size="17" font-weight="600">Upload a program and read the Terminal</text>
+<text class="tx f-blu" x="566" y="178" font-size="16" font-weight="700">lesson 11</text>
+<path class="n s-grn" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M34,200 l7,8 l14,-16"/>
+<text class="tx f-text" x="72" y="207" font-size="17" font-weight="600">Find the real place of 0080:0100</text>
+<text class="tx f-blu" x="566" y="207" font-size="16" font-weight="700">lesson 11</text>
+<path class="n s-grn" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M34,229 l7,8 l14,-16"/>
+<text class="tx f-text" x="72" y="236" font-size="17" font-weight="600">Tell from an error code what the trouble is</text>
+<text class="tx f-blu" x="566" y="236" font-size="16" font-weight="700">lesson 13</text>
+</svg>

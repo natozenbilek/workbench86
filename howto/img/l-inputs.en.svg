@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 172" width="680" height="172" role="img" aria-labelledby="l-inputs-en-t l-inputs-en-d" lang="en">
+<title id="l-inputs-en-t">The knob of the board</title>
+<desc id="l-inputs-en-d">On the board the knob gives a number from 0 to 255. The simulator has no knob: the number is always 80H.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-grn-l s-grn" x="14" y="14" width="318" height="120" rx="10" stroke-width="3"/>
+<circle class="f-bg s-grn" cx="84" cy="74" r="34" stroke-width="4"/>
+<path class="n s-grn" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M84,74 L104,52"/>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M52,112 A50,50 0 1 1 116,112 m-11,-1 l11,1 l1,-11"/>
+<text class="tx f-text m" x="224" y="68" font-size="16" font-weight="700">the knob of the board</text>
+<text class="tx f-grn m" x="224" y="94" font-size="16" font-weight="700">from 0 to 255</text>
+<text class="tx f-grn m" x="173" y="160" font-size="17" font-weight="700">on the board</text>
+<rect class="f-blu-l s-blu" x="348" y="14" width="318" height="120" rx="10" stroke-width="3"/>
+<rect class="f-bg s-blu" x="368" y="46" width="64" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-blu m" x="400" y="82" font-size="26" font-weight="700">80</text>
+<text class="tx f-text m" x="550" y="68" font-size="16" font-weight="700">no knob here</text>
+<text class="tx f-blu m" x="550" y="94" font-size="16" font-weight="700">always 80H, that is 128</text>
+<text class="tx f-blu m" x="507" y="160" font-size="17" font-weight="700">in the simulator</text>
+</svg>

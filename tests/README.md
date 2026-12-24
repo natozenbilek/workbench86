@@ -550,7 +550,7 @@ ninth: the line it draws must be the one the letter P makes, and its times those
 the frame the page uses. In the tenth the board is a drawing, and the words in it must be
 those the page and its Terminal really show. So it is in the eleventh, whose upload must send
 the bytes the assembler gives, and in the twelfth, whose codes and seconds must be those of the
-upload. In the thirteenth every letter and code drawn must be one the page writes. A step the student looks back at must
+upload. In the thirteenth every letter and code drawn must be one the page writes. In the last, each line of the list of what the student can do must name the lesson that teaches it. A step the student looks back at must
 say when the page has moved on. A step must be done only by its own work, and
 otherwise name the button that brings the student back. The values the sentences
 name (such as AL is 05 or IP is 0102) must be the ones the engine gives. Every sentence must be

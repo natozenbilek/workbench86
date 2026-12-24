@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 214" width="680" height="214" role="img" aria-labelledby="l-map-all-en-t l-map-all-en-d" lang="en">
+<title id="l-map-all-en-t">The whole way</title>
+<desc id="l-map-all-en-d">C, the bytes and G go through the converter and the cable to the board; PAT: and the replies come back the same way.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<g transform="translate(0,-38)">
+<rect class="f-blu-l s-blu" x="12" y="48" width="176" height="172" rx="10" stroke-width="3"/>
+<text class="tx f-blu m" x="100" y="242" font-size="17" font-weight="700">the page</text>
+<rect class="f-bg s-blu" x="26" y="60" width="148" height="38" rx="6" stroke-width="2.5"/>
+<text class="tx f-text m" x="100" y="85" font-size="17" font-weight="600">Editor</text>
+<rect class="f-bg s-blu" x="26" y="108" width="148" height="38" rx="6" stroke-width="2.5"/>
+<text class="tx f-text m" x="100" y="133" font-size="17" font-weight="600">Simulator</text>
+<rect class="f-bg s-blu" x="26" y="156" width="148" height="38" rx="6" stroke-width="2.5"/>
+<text class="tx f-text m" x="100" y="181" font-size="17" font-weight="600">Terminal</text>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M192,127 H232 m-9,-7 l9,7 l-9,7 M201,120 l-9,7 l9,7"/>
+<text class="tx f-text2 m" x="212" y="112" font-size="14" font-weight="700">USB</text>
+<rect class="f-bg s-text" x="236" y="98" width="100" height="58" rx="8" stroke-width="3"/>
+<text class="tx f-text m" x="286" y="133" font-size="17" font-weight="700">converter</text>
+<path class="n s-amb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M340,127 H476 m-9,-7 l9,7 l-9,7 M349,120 l-9,7 l9,7"/>
+<text class="tx f-amb m" x="408" y="112" font-size="15" font-weight="700">RS-232 cable</text>
+<text class="tm f-amb m" x="408" y="154" font-size="16" font-weight="700">9600 8N2</text>
+<rect class="f-grn-l s-grn" x="480" y="48" width="188" height="172" rx="10" stroke-width="3"/>
+<rect class="f-bg s-grn" x="494" y="60" width="160" height="44" rx="6" stroke-width="2.5"/>
+<text class="tx f-text" x="504" y="88" font-size="16" font-weight="600">monitor</text>
+<text class="tm f-grn m" x="620" y="88" font-size="17" font-weight="700">PAT:</text>
+<rect class="f-bg s-grn" x="494" y="114" width="70" height="28" rx="4" stroke-width="2.5"/>
+<text class="tm f-grn m" x="529" y="133" font-size="14" font-weight="700">80286</text>
+<circle class="f-amb" cx="574" cy="128" r="4"/>
+<circle class="f-amb" cx="585" cy="128" r="4"/>
+<circle class="f-amb" cx="596" cy="128" r="4"/>
+<circle class="f-amb" cx="607" cy="128" r="4"/>
+<circle class="f-amb" cx="618" cy="128" r="4"/>
+<circle class="f-amb" cx="629" cy="128" r="4"/>
+<circle class="f-amb" cx="640" cy="128" r="4"/>
+<circle class="f-amb" cx="651" cy="128" r="4"/>
+<circle class="f-bg s-text" cx="514" cy="174" r="15" stroke-width="3.5"/>
+<circle class="f-text" cx="514" cy="174" r="8"/>
+<text class="tm f-text" x="538" y="180" font-size="15" font-weight="700">PAT RESET</text>
+<text class="tx f-grn m" x="574" y="242" font-size="17" font-weight="700">DIGIAC 2000</text>
+<g data-go="0,0" data-at="0" data-dur="200" opacity="0"><text class="tx f-blu m" x="334" y="188" font-size="17" font-weight="700">C, the bytes, G &#8594;</text></g>
+<g data-go="0,0" data-at="2200" data-dur="200" opacity="0"><text class="tx f-grn m" x="334" y="214" font-size="17" font-weight="700">&#8592; PAT:, the replies</text></g>
+<g data-go="252,0" data-at="300" data-dur="900" data-gone="1" opacity="0"><rect class="f-bg s-blu" x="192" y="115" width="30" height="24" rx="4" stroke-width="2.5"/><text class="tm f-blu m" x="207" y="132" font-size="14" font-weight="700">C</text></g>
+<g data-go="252,0" data-at="530" data-dur="900" data-gone="1" opacity="0"><rect class="f-bg s-blu" x="192" y="115" width="30" height="24" rx="4" stroke-width="2.5"/><text class="tm f-blu m" x="207" y="132" font-size="14" font-weight="700">B0</text></g>
+<g data-go="252,0" data-at="760" data-dur="900" data-gone="1" opacity="0"><rect class="f-bg s-blu" x="192" y="115" width="30" height="24" rx="4" stroke-width="2.5"/><text class="tm f-blu m" x="207" y="132" font-size="14" font-weight="700">05</text></g>
+<g data-go="252,0" data-at="990" data-dur="900" data-gone="1" opacity="0"><rect class="f-bg s-blu" x="192" y="115" width="30" height="24" rx="4" stroke-width="2.5"/><text class="tm f-blu m" x="207" y="132" font-size="14" font-weight="700">04</text></g>
+<g data-go="252,0" data-at="1220" data-dur="900" data-gone="1" opacity="0"><rect class="f-bg s-blu" x="192" y="115" width="30" height="24" rx="4" stroke-width="2.5"/><text class="tm f-blu m" x="207" y="132" font-size="14" font-weight="700">03</text></g>
+<g data-go="252,0" data-at="1450" data-dur="900" data-gone="1" opacity="0"><rect class="f-bg s-blu" x="192" y="115" width="30" height="24" rx="4" stroke-width="2.5"/><text class="tm f-blu m" x="207" y="132" font-size="14" font-weight="700">EB</text></g>
+<g data-go="252,0" data-at="1680" data-dur="900" data-gone="1" opacity="0"><rect class="f-bg s-blu" x="192" y="115" width="30" height="24" rx="4" stroke-width="2.5"/><text class="tm f-blu m" x="207" y="132" font-size="14" font-weight="700">FA</text></g>
+<g data-go="252,0" data-at="3100" data-dur="900" data-gone="1" opacity="0"><rect class="f-bg s-blu" x="192" y="115" width="30" height="24" rx="4" stroke-width="2.5"/><text class="tm f-blu m" x="207" y="132" font-size="14" font-weight="700">G</text></g>
+<g data-go="-226,0" data-at="2300" data-dur="900" data-gone="1" opacity="0"><rect class="f-bg s-grn" x="424" y="115" width="46" height="24" rx="4" stroke-width="2.5"/><text class="tm f-grn m" x="447" y="132" font-size="14" font-weight="700">PAT:</text></g>
+<rect class="f-bg s-text" x="236" y="98" width="100" height="58" rx="8" stroke-width="3"/>
+<text class="tx f-text m" x="286" y="133" font-size="17" font-weight="700">converter</text>
+</g>
+</svg>

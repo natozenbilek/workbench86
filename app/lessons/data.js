@@ -1086,6 +1086,70 @@ const LESSONS = [{
         'Bir şey ters giderse: durum yazısına bakın, harfi okuyun, cümlenin dediğini yapın.'],
     },
   ],
+}, {
+  id: 'sim-then-board',
+  title: ['Simulator first, then the board', 'Önce simülatör, sonra kart'],
+  key: null, file: null,
+  drawn: true,
+  steps: [
+    {
+      teaches: 'the page on the map', pic: 'l-map-page', at: null,
+      say: ['The last lesson puts what you know into one drawing. It starts with the page: you write and try your program there.',
+        'Son ders, bildiklerinizi tek bir çizimde toplar. Çizim sayfayla başlar: programı orada yazar ve denersiniz.'],
+    },
+    {
+      teaches: 'the way on the map', pic: 'l-map-cable', at: null, sees: ['USB', 'RS'],
+      say: ['Then comes the way to the board: USB, the converter and the RS-232 cable. The bits go this way as 9600 8N2.',
+        'Sonra karta giden yol gelir: USB, çevirici ve RS-232 kablosu. Bitler bu yoldan 9600 8N2 ile gider.'],
+    },
+    {
+      teaches: 'the board on the map', pic: 'l-map-board', at: null, sees: ['PAT', 'RESET'],
+      say: ['At the end is the board. The monitor waits in it, and after PAT RESET it always writes PAT:.',
+        'Yolun sonunda kart var. İçinde monitor bekler, PAT RESET\'e basınca hep PAT: yazar.'],
+    },
+    {
+      teaches: 'the whole map', kind: 'send', pic: 'l-map-all', at: null, btn: ['Upload and Run', 'Upload and Run'],
+      say: ['Now all of it at once. Press Upload and Run and follow the bytes.',
+        'Şimdi hepsi birlikte. Upload and Run\'a basın ve byte\'ları izleyin.'],
+      then: ['The bytes went to the board through the cable, and its replies came back the same way. This is the whole way.',
+        'Byte\'lar kablodan karta gitti, kartın cevapları aynı yoldan döndü. Yolun tamamı bu.'],
+    },
+    {
+      teaches: 'without a board', pic: 'l-home', at: null,
+      say: ['You do not need a board to write a program. The simulator runs in any browser, at home too.',
+        'Program yazmak için kart gerekmez. Simülatör her tarayıcıda çalışır, evde de.'],
+    },
+    {
+      teaches: 'the same file', pic: 'l-file', at: null,
+      say: ['Take the file you downloaded to the board, and open it there. You do not write the program again.',
+        'İndirdiğiniz dosyayı kartın başına götürüp orada açın. Programı yeniden yazmazsınız.'],
+    },
+    {
+      teaches: 'at the board', pic: 'l-lab', at: null, sees: ['PAT'],
+      say: ['At the board the order is always the same. Before every upload wait for a new PAT:.',
+        'Kartın başında sıra hep aynıdır. Her yüklemeden önce yeni bir PAT: bekleyin.'],
+    },
+    {
+      teaches: 'what only the board has', pic: 'l-inputs', at: null,
+      say: ['Some programs read a part of the board, such as its knob. The simulator has no knob and always reads 128. Turn the knob on the board.',
+        'Bazı programlar kartın bir parçasını okur, örneğin çevirmeli düğmesini. Simülatörde o düğme yoktur, hep 128 okunur. Düğmeyi kartta çevirin.'],
+    },
+    {
+      teaches: 'back to the simulator', pic: 'l-back-sim', at: null,
+      say: ['If the result on the board is wrong, press **Simulate anyway** and follow it with Step. The board does not show boxes like AL, the simulator does.',
+        'Karttaki sonuç yanlışsa **Simulate anyway**\'e basıp Step ile izleyin. Kart, AL gibi kutuları göstermez, simülatör gösterir.'],
+    },
+    {
+      teaches: 'what you can do now', pic: 'l-abilities', at: null,
+      say: ['Look at what you can do now. At the end of each line is its lesson. To open one, press the name of the lesson on any first step.',
+        'Artık yapabildiklerinize bakın. Satırın sonunda dersi yazıyor. Açmak için herhangi bir dersin ilk adımında ders adına basın.'],
+    },
+    {
+      teaches: null, kind: 'last', pic: 'doodles/doodle-final', at: null, sees: ['PAT', 'RESET'],
+      say: ['Simulator first, then the board. And before every upload, PAT RESET.',
+        'Önce simülatör, sonra kart. Her yüklemeden önce de PAT RESET.'],
+    },
+  ],
 }];
 
 // The lesson to open when none is chosen: the first one not finished yet, and the

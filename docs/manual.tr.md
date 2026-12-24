@@ -10,7 +10,7 @@ Chrome ya da Edge kullanın. Editör ve simülatör her tarayıcıda çalışır
 
 ## Kısa bir ilk program
 
-En kısa başlangıç sayfanın kendisinde: karşılama ekranında First lesson'a ya da üst çubuktaki ⋮ menüsünde Lessons'a basın. İlk derste iki satırlık bir programı küçük adımlarla, Step ile çalıştırır ve geri gelirsiniz. İkincisinde programı değiştirip assemble edersiniz. Üçüncü dersin konusu Run, Pause, hız ve Reset; dördüncüde Assemble bir hata bulur, beşincide bir Step'in ne yaptığını okursunuz, altıncı Step'in yanındaki listeyi, yedinci dosyaları ve kaydetmeyi, sekizinci karta giden kabloyu, dokuzuncu bir harfin o kablodan nasıl gittiğini, onuncu kartın nasıl bağlandığını, on birinci bir yüklemeyi, on ikinci yüklemenin hatalarını, on üçüncü kart bağlıyken sayfanın durumunu anlatır. Nasıl işledikleri [Dersler](#dersler) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
+En kısa başlangıç sayfanın kendisinde: karşılama ekranında First lesson'a ya da üst çubuktaki ⋮ menüsünde Lessons'a basın. İlk derste iki satırlık bir programı küçük adımlarla, Step ile çalıştırır ve geri gelirsiniz. İkincisinde programı değiştirip assemble edersiniz. Üçüncü dersin konusu Run, Pause, hız ve Reset; dördüncüde Assemble bir hata bulur, beşincide bir Step'in ne yaptığını okursunuz, altıncı Step'in yanındaki listeyi, yedinci dosyaları ve kaydetmeyi, sekizinci karta giden kabloyu, dokuzuncu bir harfin o kablodan nasıl gittiğini, onuncu kartın nasıl bağlandığını, on birinci bir yüklemeyi, on ikinci yüklemenin hatalarını, on üçüncü kart bağlıyken sayfanın durumunu anlatır, sonuncusu hepsini tek bir çizimde toplar. Nasıl işledikleri [Dersler](#dersler) bölümünde. Aşağıda daha uzun bir program var; onu kendiniz yazacaksınız.
 
 Sayfada üç sütun var. Solda Explorer durur: dosyalarınız ve örnekler. Ortada editör durur. Sağda Debug paneli durur: çalıştırma düğmeleri panelin üstündedir, register'lar ve bellek onların altındadır.
 
@@ -513,7 +513,7 @@ workbench86 bu iş akışını değiştirmiyor, etrafına tam bir IDE kuruyor. N
 
 ## Dersler
 
-Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların sırasını izler. Şimdilik on üç ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
+Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların sırasını izler. On dört ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
 
 1. Step ve Back: iki sayıyı toplayan iki satırlık bir programla simülatör, editör, AL ve Debug paneli.
 2. Assemble: makine kodunun ne olduğu, aynı programda bir değişiklik, durum çubuğu ve Explorer.
@@ -528,6 +528,7 @@ Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların s
 11. Upload and Run: tek basışın ne yaptığı, yeni `PAT:`, `C` ve `G` komutları, tek tek giden byte'lar, üç sonuç, her yüklemeden önce neden PAT RESET'e basıldığı, segment ve offset. Kart burada da çizimdedir.
 12. Error U01 ve ERROR 30: meşgul bir karta yükleme ve çıkış yolu, sayfanın her adımda ne kadar beklediği ve hangi kodla durduğu, `ORG`, `ERROR 30`'un anlamı ve sayfanın eski kopyası.
 13. Kart modu ve hata kodları: kilitlenen Debug paneli ve Simulate anyway, sol alttaki durum yazısı, kodların beş harfi ve Copy ile hata bildirmek.
+14. Önce simülatör, sonra kart: sayfadan karta giden yolun tamamı, kart yokken ve kartın başında yapılacaklar, yalnız kartta olanlar ve derslerde öğrenilenlerin listesi.
 
 Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı, AL'deki sayı ya da sayfanın bir bölümü. Bazı adımlarda balonda bir çizim vardır; bir `JMP`, `CALL` ya da `RET`'in nereye gittiğini de programın yanındaki bir ok gösterir. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Önceki, yaptığınız bir adımı yeniden okumanız için getirir: programınız yerinde kalır, sayfa o zamandan beri değiştiyse balon bunu söyler, Sonraki sizi kaldığınız adıma döndürür. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
 

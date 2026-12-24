@@ -678,4 +678,28 @@ check('m: the log Copy takes has the bytes of the program, as the lesson warns',
 check('m: with a board the page picks among the labels drawn', (/s = serialBusy[^\n]*/.exec(pill)[0].match(/'[A-Z ]{5,}'/g) || []).join(), "'UPLOADING','BOARD RUNNING','BOARD'");
 check('m: the menu it marks has the source code, and the Terminal has Copy', [/Source/.test(PAGE.slice(PAGE.indexOf('id="overflowMenu"'))), />Copy<\/button>/.test(PAGE)], [true, true]);
 
+// The fourteenth lesson: the whole way, and the simulator before the board.
+begin(13); sentAt = null;
+check('n: each step in turn, and the one that sends waits for it', lesson.steps.map(function (s, i) {
+  at = i; done = false; var before = look(); sentAt = i; var after = look();
+  return before[1] === (s.kind !== 'send') && after[1] && before[2] === null;
+}).indexOf(false), -1);
+check('n: every step shows a drawing, and only what is sent moves', lesson.steps.filter(function (s) {
+  return !s.pic || s.at || ['en', 'tr'].some(function (l) { return (drawn(s.pic, l).indexOf('data-go=') > 0) !== (s.kind === 'send'); });
+}).length, 0);
+check('n: it is the last lesson', L.LESSONS[13] === L.LESSONS[L.LESSONS.length - 1], true);
+['en', 'tr'].forEach(function (l) {
+  var map = ['l-map-page', 'l-map-cable', 'l-map-board', 'l-map-all'].map(function (p) { return said(p, l); });
+  check('n ' + l + ': each drawing of the way keeps all that the one before has', map.map(function (m, i) { return i ? map[i - 1].filter(function (t) { return m.indexOf(t) < 0; }).length + (m.length > map[i - 1].length ? '+' : '=') : '0+'; }), ['0+', '0+', '0+', '0+']);
+  check('n ' + l + ': the bytes on the way are those of the lesson about the upload', said('l-map-all', l).filter(function (t) { return /^([0-9A-F]{2}|C|G)$/.test(t); }), ['C'].concat(CODES, 'G'));
+  check('n ' + l + ': the knob of the simulator is where the page keeps it', [said('l-inputs', l).indexOf('80') > 0, potValue === 0x80 && PAGE.indexOf('id="potSlider"') < 0, said('l-inputs', l).some(function (t) { return t.indexOf('128') > 0; }) && readFile(TEST_ROOT + '/howto/img/l-inputs.' + l + '.svg').match(/[0-9A-F]{2}H/g).every(function (t) { return t === '80H'; })], [true, true, true]);
+  check('n ' + l + ': the buttons in the drawings are on the page', ['Assemble', 'Download'].filter(function (t) { return said('l-home', l).indexOf(t) < 0 || PAGE.indexOf(t) < 0; }).concat(['Device'].filter(function (t) { return said('l-lab', l).indexOf(t) < 0 || PAGE.indexOf(t) < 0; })), []);
+  // the lesson at the end of each line is the one where its words are first said
+  var lines = said('l-abilities', l), at14 = lines.filter(function (t) { return /^(lesson|ders) \d+$/.test(t); }).map(function (t) { return +t.split(' ')[1]; });
+  var words = ['Step', 'F8', 'Download', '8N2', 'PAT RESET', '=== UPLOAD', '0080:0100', 'A02'];
+  check('n ' + l + ': each line of what you can do names its lesson', at14, words.map(function (w) {
+    return L.LESSONS.findIndex(function (x) { return x.steps.some(function (s) { return (s.say || []).concat(s.then || []).some(function (t) { return t.indexOf(w) >= 0; }) || (s.pic && s.pic.indexOf('l-') === 0 && said(s.pic, l).join(' ').indexOf(w) >= 0); }); }) + 1;
+  }));
+});
+
 report('lessons');

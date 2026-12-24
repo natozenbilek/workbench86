@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 214" width="680" height="214" role="img" aria-labelledby="l-map-cable-tr-t l-map-cable-tr-d" lang="tr">
+<title id="l-map-cable-tr-t">Karta giden yol</title>
+<desc id="l-map-cable-tr-d">Sayfadan çeviriciye USB, çeviriciden karta RS-232 kablosu gidiyor; hat 9600 8N2.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<g transform="translate(0,-38)">
+<rect class="f-blu-l s-blu" x="12" y="48" width="176" height="172" rx="10" stroke-width="3"/>
+<text class="tx f-blu m" x="100" y="242" font-size="17" font-weight="700">sayfa</text>
+<rect class="f-bg s-blu" x="26" y="60" width="148" height="38" rx="6" stroke-width="2.5"/>
+<text class="tx f-text m" x="100" y="85" font-size="17" font-weight="600">Editör</text>
+<rect class="f-bg s-blu" x="26" y="108" width="148" height="38" rx="6" stroke-width="2.5"/>
+<text class="tx f-text m" x="100" y="133" font-size="17" font-weight="600">Simülatör</text>
+<rect class="f-bg s-blu" x="26" y="156" width="148" height="38" rx="6" stroke-width="2.5"/>
+<text class="tx f-text m" x="100" y="181" font-size="17" font-weight="600">Terminal</text>
+<path class="n s-text3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M192,127 H232 m-9,-7 l9,7 l-9,7 M201,120 l-9,7 l9,7"/>
+<text class="tx f-text2 m" x="212" y="112" font-size="14" font-weight="700">USB</text>
+<rect class="f-bg s-text" x="236" y="98" width="100" height="58" rx="8" stroke-width="3"/>
+<text class="tx f-text m" x="286" y="133" font-size="17" font-weight="700">çevirici</text>
+<path class="n s-amb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M340,127 H476 m-9,-7 l9,7 l-9,7 M349,120 l-9,7 l9,7"/>
+<text class="tx f-amb m" x="408" y="112" font-size="15" font-weight="700">RS-232 kablosu</text>
+<text class="tm f-amb m" x="408" y="154" font-size="16" font-weight="700">9600 8N2</text>
+<rect class="n s-text3" x="480" y="48" width="188" height="172" rx="8" stroke-width="2" stroke-dasharray="5 7" opacity="0.55"/>
+</g>
+</svg>
