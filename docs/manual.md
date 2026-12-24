@@ -516,22 +516,22 @@ workbench86 builds a full IDE around the same way of working, without changing i
 The lessons are the How to use page done instead of read, in the order of its slides, and three more after them. There are seventeen, and a lesson uses only what the ones before it gave:
 
 1. Step and Back: the simulator, the editor, AL and the Debug panel, with a program of two lines that adds two numbers.
-2. Assemble: what machine code is, a change in the same program, the status bar and the Explorer.
+2. Assemble: what machine code is, the digits A to F in it, a change in the same program, the status bar and the Explorer.
 3. Run and its speed: Run, Pause, the speed, Max, the programs that need it, and Reset, with a program of three lines that starts over with a `JMP`.
 4. Errors: you write a label wrong on purpose, see the marked line, Problems and the banner of Assemble, and put it right. Then `Ctrl+Enter` and `Ctrl+click`.
-5. Current instruction and IP: what the last Step did and changed, the place of the next instruction in the machine code, the Memory section, and Fwd, with a program of three lines that adds and starts over.
+5. Current instruction and IP: what the last Step did and changed, the place of the next instruction in the machine code, hex and the `H` at its end, the Memory section, and Fwd, with a program of three lines that adds and starts over.
 6. The Step menu: Step out, Back out, Step over and Next iteration, with a program that does its adding in a `CALL`, inside a loop.
 7. The Explorer and saving: the five folders of examples, an example of the `hardware` folder, the copy its first edit makes, where your files are kept, Download, Open and New. Nothing runs in this lesson.
-8. Serial and RS-232: what a bit is, serial and parallel, TX, RX and GND, baud. This lesson is all drawings, and in four of them you press Send and watch the bits go.
+8. Serial and RS-232: what a bit is and what it is worth, serial and parallel, TX, RX and GND, baud. This lesson is all drawings, and in four of them you press Send and watch the bits go.
 9. The frame: how one letter goes over the wire, with its start bit, data bits and stop bits, what 8N2 means, how long it takes, and the voltages of RS-232. All drawings, like the eighth.
 10. Device and PAT:: the converter and its driver, the port list, the Terminal, PAT RESET and the prompt of the board. No board is needed: you connect one in the drawings, and the real buttons are marked on the page.
-11. Upload and Run: what one press does, the fresh `PAT:`, the `C` and `G` commands, the bytes one by one, the three results, why PAT RESET comes before every upload, segment and offset. The board is in the drawings here too.
-12. Error U01 and ERROR 30: an upload to a busy board and the way out, how long the page waits at each step and with which code it stops, `ORG`, what `ERROR 30` means, and an old copy of the page.
+11. Upload and Run: what one press does, the fresh `PAT:`, segment and offset, the `C` and `G` commands, the bytes one by one, the three results, and why PAT RESET comes before every upload. The board is in the drawings here too.
+12. Error U01 and ERROR 30: an upload to a busy board and the way out, how long the page waits at each step and with which code it stops, `ORG`, a command you type yourself, what `ERROR 30` means, and an old copy of the page.
 13. Board mode and error codes: the locked Debug panel and Simulate anyway, the status at the lower left, the five letters of the codes, and how to report a problem with Copy.
 14. Simulator first, then the board: the whole way from the page to the board, what to do with and without a board, what only the board has, and a list of what the lessons taught.
 15. A step of your own: `;@step` and `;@end`, a [region](#regions) that Step and Back pass in one step.
-16. Interrupts, in drawings: what an interrupt is, its handler and `IRET`, the timer, `INT` and its number, the list of places (the vector table), Step and Step over at an interrupt, and `ERROR 30` when there is no code at the place in the list.
-17. Keys: a program that asks for a key with `INT 28H`, the Keypad card and its Queue, and the code of a key in AL.
+16. Interrupts, in drawings: what an interrupt is, its handler and `IRET`, the timer, `STI` and `CLI`, `INT` and its number, the list of places (the vector table), Step and Step over at an interrupt, and `ERROR 30` when there is no code at the place in the list.
+17. Keys: a program that asks for a key with `INT 28H`, the Keypad card and its Queue, the code of a key in AL, and the number in AH that ends a program.
 
 A lesson runs on the page itself, with the real buttons. A balloon says one thing, and the amber ring beside it marks where: a button, a line of the program, the number in AL or a whole part of the page. Some steps show a drawing in the balloon, and an arrow beside the program shows where a `JMP`, a `CALL` or a `RET` goes. The rest of the page is dimmed, but it still works. When there is something to do, the balloon turns green once you have done it and says what happened. When a line runs, its number flies from the line to AL. When you change the program, the balloon shows your text beside the copy in the processor. On a narrow screen the balloon is a strip under the header. Next goes to the next step. Previous brings a step you have done, to read it again: your program stays where it is, the balloon says when the page has moved on since, and Next brings you back. Each step gives one new thing and uses only what the steps before it gave.
 

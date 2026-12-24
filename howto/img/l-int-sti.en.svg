@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 150" width="680" height="150" role="img" aria-labelledby="l-int-sti-en-t l-int-sti-en-d" lang="en">
+<title id="l-int-sti-en-t">STI opens the door</title>
+<desc id="l-int-sti-en-d">The door between the timer and the program is open. The interrupt reaches the program.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-amb-l s-amb" x="30" y="44" width="130" height="62" rx="10" stroke-width="3"/>
+<text class="tx f-amb m" x="95" y="82" font-size="19" font-weight="700">timer</text>
+<text class="tx f-grn m" x="330" y="24" font-size="22" font-weight="700">STI</text>
+<path class="n s-text3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M318,36 V52 M318,98 V116 M342,36 V52 M342,98 V116"/>
+<path class="n s-grn" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M318,52 L286,40"/>
+<path class="n s-amb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M168,75 H456 m-10,-7 l10,7 l-10,7"/>
+<text class="tx f-grn m" x="330" y="140" font-size="16" font-weight="700">the door is open</text>
+<rect class="f-bg s-text3" x="470" y="24" width="150" height="28" rx="4" stroke-width="2"/>
+<text class="tm f-text" x="482" y="44" font-size="16" font-weight="700">MOV AL,5</text>
+<rect class="f-bg s-text3" x="470" y="56" width="150" height="28" rx="4" stroke-width="2"/>
+<text class="tm f-text" x="482" y="76" font-size="16" font-weight="700">ADD AL,3</text>
+<rect class="f-bg s-text3" x="470" y="88" width="150" height="28" rx="4" stroke-width="2"/>
+<text class="tm f-text" x="482" y="108" font-size="16" font-weight="700">JMP AGAIN</text>
+<text class="tx f-blu m" x="545" y="140" font-size="16" font-weight="700">your program</text>
+</svg>

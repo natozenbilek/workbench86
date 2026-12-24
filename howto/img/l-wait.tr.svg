@@ -22,5 +22,4 @@
 <circle class="f-grn" cx="36" cy="163" r="6"/>
 <text class="tm f-grn" x="50" y="169" font-size="15" font-weight="700">RUNNING</text>
 <text class="tm f-text" x="142" y="169" font-size="15" font-weight="700">Tip: use Max speed (this program uses WTNMS)</text>
-<text class="tx f-text2 m" x="340" y="206" font-size="15.5" font-weight="600">WTNMS ve timer: bir programı bekletmenin iki yolu</text>
 </svg>

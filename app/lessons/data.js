@@ -152,6 +152,11 @@ const LESSONS = [{
         'O kopya makine kodudur. Bu programda her satır iki koda dönüştü: ilki ne yapılacağını, ikincisi sayıyı söyler.'],
     },
     {
+      teaches: 'digits A to F', pic: 'l-hex', at: null, text: 3, prog: 3, ic: [0, 0],
+      say: ['The first code was B0. The B in it is a digit too: in these codes A, B, C, D, E and F come after 9.',
+        'İlk kod B0\'dı. İçindeki B de bir rakam: bu kodlarda 9\'dan sonra A, B, C, D, E, F gelir.'],
+    },
+    {
       teaches: 'change', kind: 'edit', pair: true, at: 'line2', text: 2, prog: 3, ic: null, look: 'line2',
       say: ['Change the number that is added: on the second line, write 2 in place of 3.',
         'Eklenen sayıyı değiştirin: ikinci satırdaki 3\'ü silip yerine 2 yazın.'],
@@ -255,8 +260,8 @@ const LESSONS = [{
     },
     {
       teaches: 'waiting programs', kind: 'start', pic: 'l-wait', at: null,
-      say: ['Some programs wait on purpose, for example to blink a light. At the slower speeds the wait can take minutes. If the status bar says **use Max speed**, choose Max.',
-        'Bazı programlar bilerek bekler, örneğin bir ışığı yakıp söndürmek için. Max\'tan yavaş hızlarda bu bekleyiş dakikalar sürebilir. Durum çubuğu **use Max speed** derse Max\'ı seçin.'],
+      say: ['Some programs wait on purpose, and at the slower speeds that can take minutes. If the status bar says **use Max speed**, choose Max.',
+        'Bazı programlar bilerek bekler, yavaş hızlarda bu dakikalar sürebilir. Durum çubuğu **use Max speed** derse Max\'ı seçin.'],
     },
     {
       teaches: 'Reset', kind: 'reset', at: 'reset', text: 0, prog: 0, ic: null, look: 'line1',
@@ -385,8 +390,18 @@ const LESSONS = [{
     },
     {
       teaches: 'IP', at: 'ip', also: 'changes', text: 0, prog: 0, ic: [1, 1],
-      say: ['The row you just read has IP too. **IP** holds the place of the next instruction in the machine code: now 0102.',
-        'Az önceki satırda IP de var. **IP** sıradaki instruction\'ın makine kodundaki yerini tutar: şimdi 0102.'],
+      say: ['In the machine code each code has a place with a number. **IP** holds the place of the next instruction: now 0102.',
+        'Makine kodunda her kodun numaralı bir yeri vardır. **IP** sıradaki instruction\'ın yerini tutar: şimdi 0102.'],
+    },
+    {
+      teaches: 'hex', pic: 'l-hex-ten', at: null, text: 0, prog: 0, ic: [1, 1],
+      say: ['You know the digits A to F. After F comes 10, which is sixteen here. Numbers written this way are called **hex**.',
+        'A\'dan F\'ye rakamları biliyorsunuz. F\'den sonra 10 gelir, burada on altı demektir. Bu yazıma **hex** denir.'],
+    },
+    {
+      teaches: 'the letter H', pic: 'l-hex-h', at: null, text: 0, prog: 0, ic: [1, 1],
+      say: ['In a program a hex number ends in H: 10H is sixteen, 10 is ten. The boxes of AX and IP are always hex, without the H.',
+        'Programda hex sayının sonuna H konur: 10H on altı, 10 ise ondur. AX ve IP kutuları hep hex\'tir, H yazmazlar.'],
     },
     {
       teaches: 'place', pic: 'd-instruction-places', at: null, text: 0, prog: 0, ic: [1, 1],
@@ -397,8 +412,13 @@ const LESSONS = [{
       teaches: 'the Memory section', kind: 'memory', at: 'memory', text: 0, prog: 0, ic: [1, 1], look: 'memory',
       say: ['You can see these codes on the page too. Click **Memory**, lower in the panel.',
         'Bu kodları ekranda da görebilirsiniz. Panelin aşağısındaki **Memory**\'ye tıklayın.'],
-      then: ['The first row starts at 0100: B0 is there, 05 at 0101 and 04 at 0102. The green one is at the place in IP.',
-        'İlk satır 0100\'den başlar: B0 orada, 05 0101\'de, 04 0102\'de. Yeşil olan, IP\'nin gösterdiği yerdedir.'],
+      then: ['The first row starts at 0100: B0 05 04 03. It is the machine code of your program.',
+        'İlk satır 0100\'den başlar: B0 05 04 03. Programınızın makine kodu bu.'],
+    },
+    {
+      teaches: 'the green code', at: 'memory', text: 0, prog: 0, ic: [1, 1],
+      say: ['The green one, 04, is at the place in IP: 0102. The next Step runs from there.',
+        'Yeşil olan 04, IP\'nin gösterdiği yerde: 0102. Sıradaki Step oradan çalıştırır.'],
     },
     {
       teaches: 'the place goes back', at: 'step', also: 'ip', text: 0, prog: 0, ic: [1, 3], look: 'ip',
@@ -538,14 +558,14 @@ const LESSONS = [{
   files: 'hardware',
   steps: [
     {
-      teaches: 'examples', at: 'files',
-      say: ['Your own files are in My files. The folders after it have ready examples.',
-        'Kendi dosyalarınız My files\'ta durur. Ondan sonraki klasörlerde hazır örnekler var.'],
+      teaches: 'your own files', at: 'files',
+      say: ['Your own files are in **My files**.',
+        'Kendi dosyalarınız **My files** klasöründe durur.'],
     },
     {
       teaches: 'the five folders', pic: 'l-folders', at: null,
-      say: ['After My files there are five more. Each has another kind of example.',
-        'My files\'tan sonra beş klasör daha var. Her birinde başka türden örnekler durur.'],
+      say: ['The five folders after it have ready examples, each another kind.',
+        'Ondan sonraki beş klasörde hazır örnekler var, her birinde başka türden.'],
     },
     {
       teaches: 'hardware', kind: 'folder', at: 'folder', look: 'folder',
@@ -579,9 +599,9 @@ const LESSONS = [{
         'Sayfa, My files\'taki dosyaları bu tarayıcıda saklar. Sayfayı yenileseniz de gitmezler.'],
     },
     {
-      teaches: 'only in this browser', pic: 'doodles/doodle-tahta', at: null, front: 'copy',
-      say: ['But they are only there. When the site data of the browser is deleted, they go too. A download is your photo of the blackboard.',
-        'Ama yalnız orada dururlar. Tarayıcının site verileri silinirse onlar da gider. Dosyayı indirmek, tahtanın fotoğrafını çekmektir.'],
+      teaches: 'only in this browser', at: 'mine', front: 'copy',
+      say: ['But they are only there. When the site data of the browser is deleted, they go too.',
+        'Ama yalnız orada dururlar. Tarayıcının site verileri silinirse onlar da gider.'],
     },
     {
       teaches: 'Download', kind: 'download', at: 'download', also: 'tab', front: 'copy', look: 'tab',
@@ -594,6 +614,11 @@ const LESSONS = [{
       teaches: 'Ctrl+S', at: 'download', front: 'copy',
       say: ['The keys **Ctrl+S** download the open file too. On a Mac it is **Cmd+S**.',
         '**Ctrl+S** tuşları da açık dosyayı indirir. Mac\'te **Cmd+S**.'],
+    },
+    {
+      teaches: 'why to download', pic: 'doodles/doodle-tahta', at: null, front: 'copy',
+      say: ['A download is your photo of the blackboard. You still have it when the blackboard is wiped.',
+        'Dosyayı indirmek, tahtanın fotoğrafını çekmektir. Tahta silinse de sizde kalır.'],
     },
     {
       teaches: 'open a file', at: 'open', front: 'copy',
@@ -619,13 +644,18 @@ const LESSONS = [{
   steps: [
     {
       teaches: 'cable', pic: 'l-cable', at: null,
-      say: ['Your program goes to the board through a cable. The page and the board talk over it.',
-        'Programınız karta bir kablodan gider. Sayfa ile kart bu kablodan konuşur.'],
+      say: ['Your program goes to the board through a cable. The 80286 in the drawing is the processor of the board.',
+        'Programınız karta bir kablodan gider. Çizimdeki 80286, kartın işlemcisidir.'],
     },
     {
       teaches: 'bit', pic: 'l-bits', at: null,
       say: ['Inside the computer a number is made of 0s and 1s: 5 is 00000101. Each one is a **bit**, and AL has eight.',
         'Bilgisayarın içinde bir sayı 0 ve 1\'lerden oluşur: 5, 00000101\'dir. Her birine **bit** denir, AL\'de sekiz tane var.'],
+    },
+    {
+      teaches: 'what the bits are worth', pic: 'l-bit-values', at: null,
+      say: ['Why is that 5? From the right, the bits are worth 1, 2 and 4. Here the 4 and the 1 are there: 5.',
+        'Bu neden 5? Sağdan başlayarak bitler 1, 2 ve 4 eder. Burada 4 ile 1 var: 5.'],
     },
     {
       teaches: 'serial', kind: 'send', pic: 'l-serial', at: null,
@@ -638,13 +668,13 @@ const LESSONS = [{
       teaches: 'parallel', kind: 'send', pic: 'l-parallel', at: null,
       say: ['Now every bit has a wire of its own. Press Send.',
         'Şimdi her bitin kendi teli var. Gönder\'e basın.'],
-      then: ['The bits left at the same time, which is parallel. If one is late, the number can be read wrong. The line of the board is serial.',
-        'Bitler aynı anda çıktı, buna paralel iletim denir. Biri geç kalırsa sayı yanlış okunabilir. Kartın hattı seridir.'],
+      then: ['The bits left at the same time, which is parallel. If one is late, the number can be read wrong.',
+        'Bitler aynı anda çıktı, buna paralel iletim denir. Biri geç kalırsa sayı yanlış okunabilir.'],
     },
     {
       teaches: 'TX', pic: 'l-tx', at: null,
-      say: ['Back to one wire. The end the bits go out of is called **TX**.',
-        'Tek tele dönelim. Bitlerin çıktığı uca **TX** denir.'],
+      say: ['The line of the board is serial, so back to one wire. The end the bits go out of is called **TX**.',
+        'Kartın hattı seridir, tek tele dönelim. Bitlerin çıktığı uca **TX** denir.'],
     },
     {
       teaches: 'RX', kind: 'send', pic: 'l-rx', at: null,
@@ -677,8 +707,8 @@ const LESSONS = [{
     },
     {
       teaches: 'baud', pic: 'l-baud', at: null,
-      say: ['The number of bits in a second is called **baud**. In step 3 the bits went at 4 baud, and the line of the board is 9600 baud.',
-        'Bir saniyede giden bit sayısına **baud** denir. 3. adımda bitler 4 baud hızla gitti, kartın hattı ise 9600 baud.'],
+      say: ['The number of bits in a second is called **baud**. In step 4 the bits went at 4 baud, and the line of the board is 9600 baud.',
+        'Bir saniyede giden bit sayısına **baud** denir. 4. adımda bitler 4 baud hızla gitti, kartın hattı ise 9600 baud.'],
     },
     {
       teaches: 'how long a bit is', pic: 'l-bit-time', at: null,
@@ -885,8 +915,8 @@ const LESSONS = [{
     },
     {
       teaches: 'byte', pic: 'l-six', at: null,
-      say: ['What goes to the board is the machine code. Eight bits are called a **byte**, and this program has six.',
-        'Karta giden, makine kodudur. Sekiz bitin adı **byte**, bu programda altı tane var.'],
+      say: ['Machine code goes to the board. Each code is eight bits, which is a **byte**. The program of lesson 5 has six.',
+        'Karta makine kodu gider. Her kod sekiz bittir, buna **byte** denir. Beşinci dersin programında altı byte var.'],
     },
     {
       teaches: 'fresh PAT', kind: 'send', pic: 'l-ask', at: null, btn: ['Upload and Run', 'Upload and Run'],
@@ -896,9 +926,24 @@ const LESSONS = [{
         'Sayfa önce kartı yokladı, kart da yeni bir PAT: yazdı. Bunu siz değil sayfa bekler, ekrandaki eskisine güvenmez.'],
     },
     {
+      teaches: 'offset', pic: 'l-offset', at: null,
+      say: ['The place of your program on the board is 0080:0100. You know the right half, 0100. Its name is **offset**.',
+        'Programınızın karttaki yeri 0080:0100\'dır. Sağ yarısını biliyorsunuz, 0100. Onun adı **offset**.'],
+    },
+    {
+      teaches: 'segment', pic: 'l-segoff', at: null,
+      say: ['The left half, 0080, says which part of the board the program is in. Its name is **segment**.',
+        'Sol yarısı, yani 0080, programın kartın hangi bölümünde durduğunu söyler. Onun adı **segment**.'],
+    },
+    {
+      teaches: 'the real place', pic: 'l-segadd', at: null, sees: 'offset',
+      say: ['The two make one real place: put a 0 at the end of the segment and add the offset.',
+        'İkisinden gerçek yer çıkar: segmentin sonuna bir 0 ekleyin, offset ile toplayın.'],
+    },
+    {
       teaches: 'the C command', pic: 'l-c', at: null,
-      say: ['Then the page sends **C 0080:0100**: write from this place on. You know 0100, and 0080 comes soon.',
-        'Sonra sayfa **C 0080:0100** gönderir: bu yerden başlayarak yaz. 0100\'ı biliyorsunuz, 0080\'i birazdan göreceğiz.'],
+      say: ['Now the page sends **C 0080:0100**: write from this place on.',
+        'Şimdi sayfa **C 0080:0100** gönderir: bu yerden başlayarak yaz.'],
     },
     {
       teaches: 'one by one', kind: 'send', pic: 'l-bytes', at: null,
@@ -916,8 +961,13 @@ const LESSONS = [{
     },
     {
       teaches: 'three results', pic: 'l-out', at: null,
-      say: ['After G the Terminal shows one of three results. If your program ends in a loop, the second is no error.',
-        'G\'den sonra Terminal üç sonuçtan birini yazar. Programınızın sonunda loop varsa ikincisi hata değildir.'],
+      say: ['After G the Terminal shows one of three results. The program of lesson 5 gives the second: its loop never ends.',
+        'G\'den sonra Terminal üç sonuçtan birini yazar. Beşinci dersin programında ikincisi çıkar: loop\'u hiç bitmez.'],
+    },
+    {
+      teaches: 'back to the monitor', pic: 'l-out', at: null,
+      say: ['The first one comes from a program that goes back to the monitor at its end. Then the monitor writes PAT: again.',
+        'Birincisi, işi bitince monitor\'e dönen programlarda çıkar. O zaman monitor yeniden PAT: yazar.'],
     },
     {
       teaches: 'busy board', pic: 'l-runner', at: null,
@@ -930,16 +980,6 @@ const LESSONS = [{
         'Onu durduran PAT RESET\'tir. Basın.'],
       then: ['The program stopped, and a fresh PAT: came. Pressing it before every upload is the safe way.',
         'Program durdu, yeni bir PAT: geldi. Her yüklemeden önce basmak en güvenlisidir.'],
-    },
-    {
-      teaches: 'segment', pic: 'l-segoff', at: null, sees: 'offset',
-      say: ['The board keeps a program in a part of its own. The **segment** on the left names that part, the **offset** the place in it.',
-        'Kart, programı kendi içinde bir bölüme koyar. Soldaki **segment** o bölümü, sağdaki **offset** bölümün içindeki yeri söyler.'],
-    },
-    {
-      teaches: 'the real place', pic: 'l-segadd', at: null, sees: 'offset',
-      say: ['The two make one real place: put a 0 at the end of the segment and add the offset.',
-        'İkisinden gerçek yer çıkar: segmentin sonuna bir 0 ekleyin, offset ile toplayın.'],
     },
     {
       teaches: null, kind: 'last', pic: 'l-up-order', at: null, sees: 'RESET',
@@ -993,9 +1033,14 @@ const LESSONS = [{
         'Bir programda birden çok ORG olabilir. Her parça kendi C komutuyla gider, G de metinde ilk yazılan parçaya.'],
     },
     {
+      teaches: 'a command of your own', pic: 'l-type', at: null, sees: 'komut',
+      say: ['You can type a command in the Terminal yourself, for example **G 0080:0100**.',
+        'Terminal\'e komutu siz de yazabilirsiniz, örneğin **G 0080:0100**.'],
+    },
+    {
       teaches: 'ERROR', kind: 'send', pic: 'l-e30', at: null, btn: ['G', 'G'], sees: 'komut',
-      say: ['You can type a command in the Terminal yourself. The program is at 0100, but tell the board to start at 0500: press the G button.',
-        'Terminal\'e komutu elle de yazabilirsiniz. Program 0100\'de, ama karta 0500\'den başla deyin: G düğmesine basın.'],
+      say: ['Now name a place with no program to the board, 0500: press G.',
+        'Şimdi karta programın olmadığı bir yer söyleyin, 0500: G düğmesine basın.'],
       then: ['Your program is not there, only odd bytes. The board met one it does not know and wrote **ERROR 30**.',
         'Orada programınız yok, rastgele byte\'lar var. Kart tanımadığı birine rastladı ve **ERROR 30** yazdı.'],
     },
@@ -1016,8 +1061,8 @@ const LESSONS = [{
     },
     {
       teaches: 'past the end', pic: 'l-past-end', at: null,
-      say: ['If all three are the same, look at the end of your program. With no JMP back at the end the processor runs on past it.',
-        'Üçü de aynıysa programınızın sonuna bakın. Sonda geri döndüren bir JMP yoksa işlemci programın ötesine geçer.'],
+      say: ['If ORG, C and G name the same place, look at the end of your program. With no JMP and no way back to the monitor there, the processor runs on past it.',
+        'ORG, C ve G aynı yeri gösteriyorsa programınızın sonuna bakın. Sonda JMP ya da monitor\'e dönüş yoksa işlemci programın ötesine geçer.'],
     },
     {
       teaches: null, kind: 'last', pic: 'l-fixes', at: null, sees: 'RESET',
@@ -1084,8 +1129,8 @@ const LESSONS = [{
     },
     {
       teaches: 'the whole list', at: 'menu',
-      say: ['The list of all the codes is on GitHub. Open **Source code** in this menu: it is in the folder docs, in the file hardware-guide.',
-        'Bütün kodların listesi GitHub\'da. Bu menüden **Source code**\'u açın: docs klasöründe, hardware-guide dosyasında.'],
+      say: ['The list of all the codes is on GitHub, the site that keeps the source code of this page. Open **Source code** in this menu: it is in the folder docs, in the file hardware-guide.',
+        'Bütün kodların listesi GitHub\'da, sayfanın kaynak kodunun durduğu sitede. Bu menüden **Source code**\'u açın: docs klasöründe, hardware-guide dosyasında.'],
     },
     {
       teaches: 'Copy', pic: 'l-copy', at: null,
@@ -1093,9 +1138,14 @@ const LESSONS = [{
         'Bir hatayı çözemezseniz Terminal\'deki **Copy**\'ye basın. Kaydı kopyalar, başına son kodu ve yüklemeyi ekler.'],
     },
     {
+      teaches: 'ask first', pic: 'l-issue', at: null,
+      say: ['Show the log to the lab assistant first.',
+        'Kaydı önce laboratuvar asistanına gösterin.'],
+    },
+    {
       teaches: 'report it', pic: 'l-issue', at: null,
-      say: ['Show the log to the lab assistant first. If need be, open an issue on GitHub: anyone can read it, and the log has the bytes of your program, so no homework.',
-        'Kaydı önce asistana gösterin. Çözülmezse GitHub\'da bir issue açın: herkes okur, kayıtta programınızın byte\'ları da var, ödevse koymayın.'],
+      say: ['If that does not help, open an issue on GitHub, a report of the problem. Anyone can read it, and the log has the bytes of your program: no homework.',
+        'O da çözemezse GitHub\'da bir issue, yani sorun kaydı açın. Onu herkes okur, kayıtta programınızın byte\'ları da var: ödevse koymayın.'],
     },
     {
       teaches: null, kind: 'last', pic: 'l-three', at: null,
@@ -1185,8 +1235,8 @@ const LESSONS = [{
     },
     {
       teaches: 'region', at: 'line2', text: 0, prog: 0, ic: [0, 0],
-      say: ['**;@step** is one of them: your step starts here. Assemble skips it like a comment, but Step knows it.',
-        'Biri **;@step**: adımınız burada başlar. Assemble onu comment gibi atlar, Step ise tanır.'],
+      say: ['**;@step** is one of them: your step starts here. Like a comment it makes no machine code, but Step knows it.',
+        'Biri **;@step**: adımınız burada başlar. Comment gibi makine kodu üretmez, ama Step onu tanır.'],
     },
     {
       teaches: 'the end of a region', at: 'line6', text: 0, prog: 0, ic: [0, 0],
@@ -1220,9 +1270,14 @@ const LESSONS = [{
         'Tek Back üç ADD\'i de geri aldı: AL yeniden 01.'],
     },
     {
+      teaches: 'where to put the marks', at: 'line2', text: 0, prog: 0, ic: [1, 1],
+      say: ['Put the two marks around lines that you know work. Then press Assemble.',
+        'İki işareti, doğru çalıştığını bildiğiniz satırların başına ve sonuna koyun. Sonra Assemble\'a basın.'],
+    },
+    {
       teaches: null, kind: 'last', at: 'line2', text: 0, prog: 0, ic: null,
-      say: ['Put the two marks around lines that you know work. To go through them one by one again, delete the marks and press Assemble.',
-        'İki işareti, doğru çalıştığını bildiğiniz satırların başına ve sonuna koyun. Yeniden tek tek geçmek için işaretleri silip Assemble\'a basın.'],
+      say: ['To go through those lines one by one again, delete the marks and press Assemble.',
+        'O satırları yeniden tek tek geçmek için işaretleri silip Assemble\'a basın.'],
     },
   ],
 }, {
@@ -1260,15 +1315,20 @@ const LESSONS = [{
     },
     {
       teaches: 'timer', kind: 'send', pic: 'l-int-timer', at: null, btn: ['Start', 'Başlat'],
-      say: ['Who calls the processor? A timer, for example. Press Start.',
-        'İşlemciyi kim çağırır? Örneğin bir timer. Başlat\'a basın.'],
+      say: ['Who calls the processor? A **timer**, for example: a counter that counts down. Press Start.',
+        'İşlemciyi kim çağırır? Örneğin **timer**, yani geriye sayan bir sayaç. Başlat\'a basın.'],
       then: ['The timer counted down. At zero it sent the interrupt.',
         'Timer geriye saydı. Sıfıra inince kesmeyi gönderdi.'],
     },
     {
+      teaches: 'STI', pic: 'l-int-sti', at: null,
+      say: ['The interrupt of the timer comes in only if the program allows it. The instruction **STI** opens the door.',
+        'Timer\'ın kesmesi ancak program izin verirse içeri girer. Kapıyı **STI** açar, o da bir instruction.'],
+    },
+    {
       teaches: 'INT', pic: 'l-int-num', at: null,
-      say: ['A program can also start an interrupt itself, with **INT** and its number. Write the H too: 28 and 28H are different numbers.',
-        'Program bir kesmeyi **INT** ve bir numarayla kendisi de başlatabilir. H\'yi de yazın: 28 ile 28H ayrı sayılardır.'],
+      say: ['A program can also start an interrupt itself: **INT** and the number of the interrupt.',
+        'Program bir kesmeyi kendisi de başlatabilir: **INT** ve kesmenin numarası.'],
     },
     {
       teaches: 'the monitor call', pic: 'l-int-n', at: null,
@@ -1281,6 +1341,16 @@ const LESSONS = [{
         'Her kesmenin bir numarası vardır. **vector table** denen listede, numaranın yanında handler\'ının yeri yazar.'],
     },
     {
+      teaches: 'CLI', pic: 'l-int-cli', at: null,
+      say: ['**CLI** closes the door. An interrupt that comes then waits at the door.',
+        'Kapıyı **CLI** kapatır. O sırada gelen kesme kapıda bekler.'],
+    },
+    {
+      teaches: 'why the door is closed', pic: 'l-int-list', at: null,
+      say: ['The program writes the place of its handler into the list itself. The two halves are written one by one, so it closes the door first.',
+        'Handler\'ın yerini listeye program kendisi yazar. İki yarısı ayrı yazılır, arada kullanılmasın diye önce kapıyı kapatır.'],
+    },
+    {
       teaches: 'stepping at an interrupt', pic: 'l-int-step', at: null,
       say: ['When an interrupt comes, Step goes into the handler and stops at its first line. Step over passes the whole handler in one step.',
         'Kesme gelince Step handler\'a girer, ilk satırında durur. Step over bütün handler\'ı tek adımda geçer.'],
@@ -1291,11 +1361,11 @@ const LESSONS = [{
         'INT 28H\'de Step içeri girmez. Monitor\'ün işi tek adımda biter.'],
     },
     {
-      teaches: 'a place with no code', kind: 'send', pic: 'l-int-empty', at: null, sees: 'ERROR',
-      say: ['Here the list says 0080:0800, but there is no code there. Press Send to send interrupt 22H to the board.',
-        'Burada listede 0080:0800 yazıyor, ama orada kod yok. Gönder\'e basıp karta 22H kesmesini gönderin.'],
-      then: ['You know this one: ERROR 30. It also comes when there is no code at the place in the list.',
-        'Bunu biliyorsunuz: ERROR 30. Listedeki yerde kod yoksa da bu hata çıkar.'],
+      teaches: 'a place with no code', kind: 'send', pic: 'l-int-empty', at: null, btn: ['Start', 'Başlat'], sees: 'ERROR',
+      say: ['Here the list says 0080:0800, but there is no code there. The program on the board comes to INT 22H: press Start.',
+        'Burada listede 0080:0800 yazıyor, ama orada kod yok. Karttaki program INT 22H\'ye geldi: Başlat\'a basın.'],
+      then: ['You know this one: ERROR 30. It can also come when there is no code at the place in the list.',
+        'Bunu biliyorsunuz: ERROR 30. Listedeki yerde kod yoksa da bu hata çıkabilir.'],
     },
     {
       teaches: null, kind: 'last', pic: 'l-int-three', at: null,
@@ -1352,8 +1422,8 @@ const LESSONS = [{
     },
     {
       teaches: 'the code of a key', at: 'queue', text: 0, prog: 0, ic: [2, 2],
-      say: ['Why 35 and not 5? Each key has a code. The key 0 is 30, the key 1 is 31, the key 5 is 35.',
-        'Neden 5 değil de 35? Her tuşun bir kodu vardır. 0 tuşu 30, 1 tuşu 31, 5 tuşu 35\'tir.'],
+      say: ['Why 35 and not 5? Each key has a code, and it is in hex. The key 0 is 30H, the key 1 is 31H, the key 5 is 35H.',
+        'Neden 5 değil de 35? Her tuşun hex bir kodu vardır. 0 tuşu 30H, 1 tuşu 31H, 5 tuşu 35H\'dir.'],
     },
     {
       teaches: 'the program takes the key', key: 0x35, at: 'step', text: 0, prog: 0, ic: [2, 5], look: 'al',
@@ -1364,13 +1434,18 @@ const LESSONS = [{
     },
     {
       teaches: 'the codes of the board', at: 'keypad', text: 0, prog: 0, ic: [5, 5],
-      say: ['These are the codes in the simulator. The keys of the board may have other codes.',
-        'Bunlar simülatördeki kodlar. Karttaki tuşların kodları başka olabilir.'],
+      say: ['These are the codes in the simulator. The codes of the keys on the board have not been tried yet.',
+        'Bunlar simülatördeki kodlar. Karttaki tuşların hangi kodu verdiği henüz denenmedi.'],
+    },
+    {
+      teaches: 'the job of the end', at: 'line1', text: 0, prog: 0, ic: [5, 5],
+      say: ['Other numbers in AH are other jobs. 04H, for example, ends the program and goes back to the monitor.',
+        'AH\'deki başka sayılar başka işlerdir. Örneğin 04H programı bitirir, monitor\'e döner.'],
     },
     {
       teaches: null, kind: 'last', pic: 'l-key', at: null, text: 0, prog: 0, ic: null,
-      say: ['The whole way: you press, the code waits, the program asks, and the code comes to AL.',
-        'Yolun tamamı: siz basarsınız, kod bekler, program ister, kod AL\'ye gelir.'],
+      say: ['The way of a key: you press, the code waits, the program asks, and the code comes to AL.',
+        'Bir tuşun yolu: siz basarsınız, kod bekler, program ister, kod AL\'ye gelir.'],
     },
   ],
 }];

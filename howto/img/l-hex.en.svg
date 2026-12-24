@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 108" width="680" height="108" role="img" aria-labelledby="l-hex-en-t l-hex-en-d" lang="en">
+<title id="l-hex-en-t">The digits A to F</title>
+<desc id="l-hex-en-d">The digits go from 0 to 9, then A, B, C, D, E, F. A is ten, F is fifteen.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-text3" x="36.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="52.0" y="51" font-size="20" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="74.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="90.0" y="51" font-size="20" font-weight="700">1</text>
+<rect class="f-bg s-text3" x="112.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="128.0" y="51" font-size="20" font-weight="700">2</text>
+<rect class="f-bg s-text3" x="150.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="166.0" y="51" font-size="20" font-weight="700">3</text>
+<rect class="f-bg s-text3" x="188.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="204.0" y="51" font-size="20" font-weight="700">4</text>
+<rect class="f-bg s-text3" x="226.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="242.0" y="51" font-size="20" font-weight="700">5</text>
+<rect class="f-bg s-text3" x="264.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="280.0" y="51" font-size="20" font-weight="700">6</text>
+<rect class="f-bg s-text3" x="302.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="318.0" y="51" font-size="20" font-weight="700">7</text>
+<rect class="f-bg s-text3" x="340.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="356.0" y="51" font-size="20" font-weight="700">8</text>
+<rect class="f-bg s-text3" x="378.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-text m" x="394.0" y="51" font-size="20" font-weight="700">9</text>
+<rect class="f-amb-l s-amb" x="416.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-amb m" x="432.0" y="51" font-size="20" font-weight="700">A</text>
+<rect class="f-amb-l s-amb" x="454.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-amb m" x="470.0" y="51" font-size="20" font-weight="700">B</text>
+<rect class="f-amb-l s-amb" x="492.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-amb m" x="508.0" y="51" font-size="20" font-weight="700">C</text>
+<rect class="f-amb-l s-amb" x="530.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-amb m" x="546.0" y="51" font-size="20" font-weight="700">D</text>
+<rect class="f-amb-l s-amb" x="568.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-amb m" x="584.0" y="51" font-size="20" font-weight="700">E</text>
+<rect class="f-amb-l s-amb" x="606.0" y="24" width="32" height="40" rx="5" stroke-width="2"/>
+<text class="tm f-amb m" x="622.0" y="51" font-size="20" font-weight="700">F</text>
+<text class="tx f-amb m" x="432.0" y="92" font-size="16" font-weight="700">ten</text>
+<text class="tx f-amb m" x="610.0" y="92" font-size="16" font-weight="700">fifteen</text>
+</svg>

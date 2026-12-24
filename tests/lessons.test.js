@@ -224,28 +224,29 @@ tab = lesson.key; load(P); step();
 check('b1: waits while a line has run', look(), [1, false, null]);
 back();
 check('b1: it adds the numbers it says, and no line has run', [look(), says(1, 'then', 5), says(1, 'then', 3), barLine()], [[1, true, null], true, true, 1]);
-check('b2, b3: the copy and the machine code are read', [next(), next()], [[2, true, null], [3, true, null]]);
-check('b4: waits for the change, to the number it says', [next(), says(4, 'say', 2), says(4, 'stray', 2)], [[4, false, null], true, true]);
+check('b2 to b4: the copy, the machine code and its digits are read', [next(), next(), next()], [[2, true, null], [3, true, null], [4, true, null]]);
+check('b4: the code is the one it says', lesson.steps[3].say.every(function (t) { return t.indexOf(asmLines[0].bytes[0].toString(16).toUpperCase()) > 0; }), true);
+check('b5: waits for the change, to the number it says', [next(), says(5, 'say', 2), says(5, 'stray', 2)], [[5, false, null], true, true]);
 __ed.value = P.replace('3', '7'); tab = lesson.file;
-check('b4: another number: waits', look(), [4, false, null]);
+check('b5: another number: waits', look(), [5, false, null]);
 __ed.value = NEW;
-check('b4: done, in the copy, and the processor still has 3 as it says', [look(), asmLines[1].bytes, says(4, 'then', 3)], [[4, true, null], [4, 3], true]);
-check('b5: waits for Assemble', next(), [5, false, null]);
+check('b5: done, in the copy, and the processor still has 3 as it says', [look(), asmLines[1].bytes, says(5, 'then', 3)], [[5, true, null], [4, 3], true]);
+check('b6: waits for Assemble', next(), [6, false, null]);
 __ed.value = P;
-check('b5: the text put back: the change again', look(), [4, false, null]);
+check('b6: the text put back: the change again', look(), [5, false, null]);
 __ed.value = NEW; look(); next(); load(NEW);
-check('b5: done, and both have 2 as it says', [look(), asmLines[1].bytes, says(5, 'then', 2)], [[5, true, null], [4, 2], true]);
-check('b6: the status bar says what the sentence quotes', [next(), lesson.steps[5].say.every(function (t) { return t.indexOf(': ' + page.log) > 0; })], [[6, true, null], true]);
-check('b7: waits for two Steps, from the start as it says', [next(), barLine()], [[7, false, null], 1]);
+check('b6: done, and both have 2 as it says', [look(), asmLines[1].bytes, says(6, 'then', 2)], [[6, true, null], [4, 2], true]);
+check('b7: the status bar says what the sentence quotes', [next(), lesson.steps[6].say.every(function (t) { return t.indexOf(': ' + page.log) > 0; })], [[7, true, null], true]);
+check('b8: waits for two Steps, from the start as it says', [next(), barLine()], [[8, false, null], 1]);
 step();
-check('b7: one is not enough', look(), [7, false, null]);
+check('b8: one is not enough', look(), [8, false, null]);
 tab = 'mine.asm';
-check('b7: another file in front: away', look(), [7, false, 'away']);
+check('b8: another file in front: away', look(), [8, false, 'away']);
 tab = 'second-lesson-2.asm'; load(P); __ed.value = NEW;
-check('b7: the old program loaded: Assemble first', look(), [7, false, 'assemble']);
+check('b8: the old program loaded: Assemble first', look(), [8, false, 'assemble']);
 load(NEW); step(); step();
-check('b7: done, and AL is 07 as it says', [look(), al(), says(7, 'then', 7)], [[7, true, null], [7, 7, 7], true]);
-check('b8, b9: the Explorer is read, and the goodbye is there', [next(), next()], [[8, true, null], [9, true, null]]);
+check('b8: done, and AL is 07 as it says', [look(), al(), says(8, 'then', 7)], [[8, true, null], [7, 7, 7], true]);
+check('b9, b10: the Explorer is read, and the goodbye is there', [next(), next()], [[9, true, null], [10, true, null]]);
 tab = lesson.file; __ed.value = NEW; at = 1; done = false;
 check('before the change, a changed copy in front: away', look(), [2, false, 'away']);
 
@@ -364,35 +365,37 @@ check('e2: done, and it was the instruction it says', [look(), tells(2, 'then', 
 check('e3: the bar is on the instruction it says', [next(), barLine(), tells(3, 'say', [V.split('\n')[1].trim().replace(/\s+/, ' ')])], [[3, true, null], 2, true]);
 check('e4: AX changed as it says', [next(), tells(4, 'say', [old, hex(AX, 4)]), old !== hex(AX, 4)], [[4, true, null], true, true]);
 check('e5: IP is as it says', [next(), tells(5, 'say', [hex(IP, 4)])], [[5, true, null], true]);
-check('e6: the places are the ones it says', [next(), tells(6, 'say', [hex(asmLines[0].addr, 4), hex(asmLines[1].addr, 4)]), asmLines[0].bytes.length], [[6, true, null], true, 2]);
-check('e6: the drawing has the places, the codes and the text of the program, and IP beside the next', ['en', 'tr'].filter(function (l) {
+check('e6, e7: hex and its H are read', [next(), next()], [[6, true, null], [7, true, null]]);
+check('e8: the places are the ones it says', [next(), tells(8, 'say', [hex(asmLines[0].addr, 4), hex(asmLines[1].addr, 4)]), asmLines[0].bytes.length], [[8, true, null], true, 2]);
+check('e8: the drawing has the places, the codes and the text of the program, and IP beside the next', ['en', 'tr'].filter(function (l) {
   var svg = readFile(TEST_ROOT + '/howto/img/d-instruction-places.' + l + '.svg'), plain = svg.replace(/<defs>[\s\S]*<\/defs>|<desc[\s\S]*<\/desc>/g, ''), desc = /<desc[^>]*>([^<]*)/.exec(svg)[1];
   var texts = (plain.match(/<text[^>]*>[^<]*/g) || []).map(function (t) { return t.replace(/<[^>]*>/, ''); }).filter(function (t) { return /^([0-9A-F]{4}|[0-9A-F]{2} [0-9A-F]{2}|[A-Z]{3} .*)$/.test(t); });
   var want = V.trim().split('\n').map(function (t, i) { return [hex(asmLines[i].addr, 4), asmLines[i].bytes.map(function (b) { return hex(b, 2); }).join(' '), t.replace(/^\w+:/, '').trim().replace(/\s+/, ' ')]; });
   var y = function (w) { return +new RegExp('y="(\\d+)"[^>]*>' + w + '<').exec(plain)[1]; };
   return texts.join() !== want.map(function (w) { return w.join(); }).join() || y('IP') !== y(hex(IP, 4)) || !want.every(function (w) { return desc.indexOf(w[0] + ': ' + w[1] + ', ' + w[2]) > 0; }) || desc.indexOf('IP') < 0 || desc.lastIndexOf(hex(IP, 4)) < desc.indexOf('IP');
 }), []);
-check('e7: waits for the Memory section', next(), [7, false, null]);
+check('e9: waits for the Memory section', next(), [9, false, null]);
 page.memory = true;
-check('e7: done when it is open, and the code at IP is the one it says', [look(), tells(7, 'then', [hex(asmLines[0].addr, 4), hex(rb(pa(CS, IP)), 2)])], [[7, true, null], true]);
-check('e7: the card is on the page by that name, and marks the byte at IP', [LAYOUT.indexOf('<div class="cd" role="region" aria-label="Memory">') > 0, LAYOUT.indexOf('value="0080:0100"') > 0], [true, true]);
-check('e8: waits for two Steps', next(), [8, false, null]);
+check('e9: done when it is open, and the code at IP is the one it says', [look(), tells(9, 'then', [hex(asmLines[0].addr, 4), hex(rb(pa(CS, IP)), 2)])], [[9, true, null], true]);
+check('e9: the card is on the page by that name, and marks the byte at IP', [LAYOUT.indexOf('<div class="cd" role="region" aria-label="Memory">') > 0, LAYOUT.indexOf('value="0080:0100"') > 0], [true, true]);
+check('e10: the green code is the one at IP', [next(), tells(10, 'say', [hex(rb(pa(CS, IP)), 2) + ',', hex(IP, 4)])], [[10, true, null], true]);
+check('e11: waits for two Steps', next(), [11, false, null]);
 step();
-check('e8: one is not enough, and IP is first what it says', [look(), tells(8, 'then', [hex(IP, 4)])], [[8, false, null], true]);
+check('e11: one is not enough, and IP is first what it says', [look(), tells(11, 'then', [hex(IP, 4)])], [[11, false, null], true]);
 step();
-check('e8: done, and IP and the bar are back as it says', [look(), tells(8, 'then', [hex(IP, 4)]), barLine()], [[8, true, null], true, 1]);
-check('e9: the JMP is a short one to the place it says', [next(), asmLines[2].bytes[0], tells(9, 'say', [hex(IP, 4)])], [[9, true, null], 0xEB, true]);
-check('e10: waits for Back', next(), [10, false, null]);
+check('e11: done, and IP and the bar are back as it says', [look(), tells(11, 'then', [hex(IP, 4)]), barLine()], [[11, true, null], true, 1]);
+check('e12: the JMP is a short one to the place it says', [next(), asmLines[2].bytes[0], tells(12, 'say', [hex(IP, 4)])], [[12, true, null], 0xEB, true]);
+check('e13: waits for Back', next(), [13, false, null]);
 back();
-check('e10: done, and IP is the place of the line it says', [look(), tells(10, 'then', [hex(IP, 4)]), barLine(), says(10, 'then', 3)], [[10, true, null], true, 3, true]);
-check('e11: waits for Fwd', next(), [11, false, null]);
+check('e13: done, and IP is the place of the line it says', [look(), tells(13, 'then', [hex(IP, 4)]), barLine(), says(13, 'then', 3)], [[13, true, null], true, 3, true]);
+check('e14: waits for Fwd', next(), [14, false, null]);
 future = [];
-check('e11: nothing to do again: Step', look(), [11, false, 'step']);
+check('e14: nothing to do again: Step', look(), [14, false, 'step']);
 step(); back();
-check('e11: after it, Fwd again', look(), [11, false, null]);
+check('e14: after it, Fwd again', look(), [14, false, null]);
 past.push(captureSnap()); restoreSnap(future.pop());
-check('e11: done, and IP is as it says', [look(), tells(11, 'then', [hex(IP, 4)])], [[11, true, null], true]);
-check('e12: the goodbye is there', next(), [12, true, null]);
+check('e14: done, and IP is as it says', [look(), tells(14, 'then', [hex(IP, 4)])], [[14, true, null], true]);
+check('e15: the goodbye is there', next(), [15, true, null]);
 
 // The sixth lesson: into a CALL and out, over it, and once around the loop.
 begin(5);
@@ -502,7 +505,7 @@ check('g9: the other file is downloaded: that does not count', look(), [9, false
 front = mineOf('');
 tabs[1].dirty = false;
 check('g9: done', look(), [9, true, null]);
-check('g10 to g13: read, and the goodbye is there', [next(), next(), next(), next()], [[10, true, null], [11, true, null], [12, true, null], [13, true, null]]);
+check('g10 to g14: read, and the goodbye is there', [next(), next(), next(), next(), next()], [[10, true, null], [11, true, null], [12, true, null], [13, true, null], [14, true, null]]);
 at = 7; done = false; tabs.splice(1, 1); front = 'mine.asm';
 check('g9: the copy closed: the edit again, in the example', [look(), look()], [[6, false, null], [6, false, 'away']]);
 tabs.push({ key: mineOf('-2'), dirty: true }, { key: mineOf('-x'), dirty: true }); front = mineOf('-2'); at = 8; done = false;
@@ -515,7 +518,7 @@ check('a second copy is known by its number', [look(), (front = mineOf('-x'), lo
   var still = function (n, k, s) { return L.lessonStill(L.LESSONS[n], k - 1, Object.assign({ onFile: true, text: 3, prog: 3, ic: 0, running: false, spd: 20, fwd: false, checks: true }, s)); };
   check('back in the first lesson: AL is read while nothing has run, and not after', [still(0, 4, {}), still(0, 4, { ic: 1 }), still(0, 6, { ic: 1 }), still(0, 6, { ic: 2 }), still(0, 6, { ic: 0 }), still(0, 1, { ic: 2, prog: NaN })], [true, false, true, false, false, true]);
   check('back, with another file in front or the program running', [still(0, 4, { onFile: false }), still(0, 4, { running: true })], [false, false]);
-  check('back before the change of the second lesson', [still(1, 2, {}), still(1, 2, { text: 2, prog: 2 }), still(1, 4, { text: 2 }), still(1, 4, { text: 2, prog: 2 })], [true, false, true, false]);
+  check('back before the change of the second lesson', [still(1, 2, {}), still(1, 2, { text: 2, prog: 2 }), still(1, 5, { text: 2 }), still(1, 5, { text: 2, prog: 2 })], [true, false, true, false]);
   check('back in the fourth lesson, where the mistake is put right again', [still(3, 4, { text: 1, prog: 0, marked: true }), still(3, 4, { text: 0, prog: 0 })], [true, false]);
   check('back over a menu: the box tells it, or no longer', [still(5, 9, { text: 0, prog: 0, ic: 4, did: 'Step over' }), still(5, 9, { text: 0, prog: 0, ic: 4 })], [true, false]);
 })();
@@ -554,9 +557,10 @@ var five = ('0000000' + (5).toString(2)).slice(-8);
   check('h ' + l + ': parallel leaves at once, each on its line, and one is late', [new Set(p.map(function (b) { return b.at; })).size, new Set(p.map(function (b) { return b.y; })).size, p.filter(function (b) { return b.dur > Math.min.apply(null, p.map(function (q) { return q.dur; })); }).length], [1, 8, 1]);
   check('h ' + l + ': TX is at the page on the way there, and at the board on the way back', [parts('l-rx', l)[0].to[0] > parts('l-rx', l)[0].x, parts('l-back', l)[0].to[0] < parts('l-back', l)[0].x], [true, true]);
 });
+check('h3: the bits are worth what it says', [lesson.steps[2].say.every(function (t) { return / 1, 2 .* 4\b.*: 5\.$/.test(t); }), parseInt('00000101', 2)], [true, 5]);
 var rate = 1000 / (parts('l-serial', 'en')[0].at - parts('l-serial', 'en')[1].at);
-check('h11: the bits went at the baud it says, in the step it says, and the board is at its own', [says(11, 'say', rate), says(11, 'say', 3) && lesson.steps[2].pic === 'l-serial', says(11, 'say', 9600), /SERIAL_BAUD = 9600\b/.test(readFile(TEST_ROOT + '/app/serial/core.js'))], [true, true, true, true]);
-check('h12: a bit is as long as it says', says(12, 'say', Math.round(1e6 / 9600)), true);
+check('h12: the bits went at the baud it says, in the step it says, and the board is at its own', [says(12, 'say', rate), /step 4 .*4 baud/.test(lesson.steps[11].say[0]) && /4\. adım.*4 baud/.test(lesson.steps[11].say[1]) && lesson.steps[3].pic === 'l-serial', says(12, 'say', 9600), /SERIAL_BAUD = 9600\b/.test(readFile(TEST_ROOT + '/app/serial/core.js'))], [true, true, true, true]);
+check('h13: a bit is as long as it says', says(13, 'say', Math.round(1e6 / 9600)), true);
 
 // The ninth lesson: the frame. The line drawn must be the one the letter makes.
 begin(8); sentAt = null;
@@ -633,7 +637,7 @@ var up = readFile(TEST_ROOT + '/app/serial/upload.js'), CODES = asmLines.reduce(
   check('k ' + l + ': the bytes drawn are those of the program', [codes('l-six'), codes('l-bytes'), codes('l-go'), codes('l-segoff'), said('l-six', l).slice(0, 7).filter(function (t) { return /^[A-Z]{3} /.test(t); }).length], [CODES.join(' '), CODES.join(' '), CODES.join(' '), CODES.join(' '), 3]);
   check('k ' + l + ': the page counts to the last byte', said('l-bytes', l).filter(function (t) { return /^Uploading/.test(t); }), ['0'].concat(CODES).map(function (c, i) { return 'Uploading ' + i + '/' + CODES.length; }));
   check('k ' + l + ': the header is the one of this upload', said('l-ask', l).indexOf('=== UPLOAD: ' + CODES.length + 'B @ ' + hex(asmLines[0].addr, 3) + 'H (C + ESC exit) ===') > 0, true);
-  check('k ' + l + ': C and G name the place the program starts at', [said('l-c', l).indexOf('TX: C 0080:' + START) > 0, said('l-go', l).indexOf('TX: G 0080:' + START) > 0, said('l-segoff', l).slice(0, 3).join('')], [true, true, '0080:' + START]);
+  check('k ' + l + ': C and G name the place the program starts at', [said('l-c', l).indexOf('TX: C 0080:' + START) > 0, said('l-go', l).indexOf('TX: G 0080:' + START) > 0, said('l-segoff', l).slice(0, 3).join(''), said('l-offset', l).slice(0, 3).join('')], [true, true, '0080:' + START, '0080:' + START]);
   check('k ' + l + ': one byte after another, each with its answer', (function () {
     var t = (drawn('l-bytes', l).match(/<g data-go="-?\d+,0" data-at="\d+"/g) || []).map(function (g) { return /"(-?\d+),0" data-at="(\d+)"/.exec(g); }).filter(function (m) { return +m[1]; });
     return t.length === 2 * CODES.length && t.every(function (m, i) { return (+m[1] > 0) === (i % 2 === 0) && (!i || +m[2] > +t[i - 1][2]); });
@@ -644,7 +648,7 @@ var up = readFile(TEST_ROOT + '/app/serial/upload.js'), CODES = asmLines.reduce(
 check('k: the lines of the Terminal are those the page writes', [
   up.indexOf("'UPLOAD: ' + total + 'B @ '") > 0, up.indexOf("' (C + ESC exit) ===") > 0, up.indexOf("'TX: C 0080:'") > 0, up.indexOf("'TX: G 0080:'") > 0, up.indexOf("'Uploading ' + sent + '/' + total") > 0,
   core.indexOf('=== SUCCESS ===') > 0, core.indexOf('--- Program is running on the board.') > 0, core.indexOf('=== FAILED: ') > 0, /'BOARD RUNNING'/.test(readFile(TEST_ROOT + '/app/render/core.js'))], [true, true, true, true, true, true, true, true, true]);
-check('k: the commands and the number of bytes in the sentences', [tells(5, 'say', ['C 0080:' + START]), tells(7, 'say', ['G 0080:' + START]), CODES.length], [true, true, 6]);
+check('k: the commands and the number of bytes in the sentences', [tells(8, 'say', ['C 0080:' + START]), tells(10, 'say', ['G 0080:' + START]), CODES.length], [true, true, 6]);
 
 // The twelfth lesson: the errors of an upload. The codes, the lines and the seconds in
 // its drawings must be those of the page.
@@ -671,7 +675,7 @@ var WAIT_G = +/'G 0080:' \+ addrStr \+ '\\r\\n', PAT_PROMPT, (\d+), gen/.exec(co
 });
 assemble('ORG 0500H\nMOV AL,5\nORG 0600H\nMOV AL,1');
 check('l: ORG puts the program where the drawings say', asmLines.filter(function (a) { return a.bytes.length; }).map(function (a) { return hex(a.addr, 4); }), ['0500', '0600']);
-check('l: an error of the board has the code it says', [RESULTS.error[0], tells(9, 'say', [RESULTS.error[0]]), readFile(TEST_ROOT + '/docs/hardware-guide.md').indexOf(said('l-e30', 'en').filter(function (t) { return /^ERROR/.test(t); })[0]) > 0], ['B01', true, true]);
+check('l: an error of the board has the code it says', [RESULTS.error[0], tells(10, 'say', [RESULTS.error[0]]), readFile(TEST_ROOT + '/docs/hardware-guide.md').indexOf(said('l-e30', 'en').filter(function (t) { return /^ERROR/.test(t); })[0]) > 0], ['B01', true, true]);
 
 // The thirteenth lesson: board mode, the label and the codes.
 begin(12); sentAt = null;
@@ -741,7 +745,7 @@ check('o6: the name and the count are those of the card', [next(), tells(6, 'say
 check('o7: waits for Back', next(), [7, false, null]);
 back();
 check('o7: done, and AL is as it says', [look(), tells(7, 'then', [hex(getAL(), 2)])], [[7, true, null], true]);
-check('o8: the goodbye is there', next(), [8, true, null]);
+check('o8, o9: where the marks go, and the goodbye', [next(), next()], [[8, true, null], [9, true, null]]);
 
 var SIM = readFile(TEST_ROOT + '/app/main/sim.js');
 // The sixteenth lesson: interrupts, all in drawings. What they say is what the engine does.
@@ -759,6 +763,10 @@ for (var u = 0; u < 5000 && !irqPending; u++) execOne();
 var from = hex(CS, 4) + ':' + hex(IP, 4); checkInterrupts();
 var way = curDesc, mark = [hex(rw(pa(SS, (SP + 2) & 0xFFFF)), 4), hex(rw(pa(SS, SP)), 4)].join(':');
 check('p: the timer sends the interrupt, and the place is kept to come back to', [u < 5000, mark === from], [true, true]);
+check('p: with the door closed the request waits, and STI lets it in', (function () {
+  irqPending = 4; sf(IF_, 0); checkInterrupts(); var shut = irqPending; sf(IF_, 1); checkInterrupts(); return [shut, irqPending];
+})(), [4, 0]);
+check('p: STI and CLI are what the drawings say, and the example closes, writes and opens', [['l-int-sti', 'STI', 'en'], ['l-int-cli', 'CLI', 'en'], ['l-int-sti', 'STI', 'tr'], ['l-int-cli', 'CLI', 'tr']].filter(function (d) { return said(d[0], d[2]).indexOf(d[1]) < 0; }).concat(/\n\s+CLI\b[\s\S]*ES:\[0094H\][\s\S]*\n\s+STI\b/.test(readFile(TEST_ROOT + '/examples/assignments/pa28-timer-piezo-1khz.asm'))), [true]);
 var pa26 = readFile(TEST_ROOT + '/examples/assignments/pa26-irq2-counter.asm'); assemble(pa26);
 ['en', 'tr'].forEach(function (l) {
   check('p ' + l + ': Current instruction is named as at an interrupt', [said('l-int-step', l).indexOf('Interrupt') > 0, SIM.indexOf("curInstr = 'Interrupt'") > 0], [true, true]);
@@ -796,8 +804,9 @@ back(); back(); back(); keyQueueAdd(KEY5);
 check('q8: pressed again', [look(), next(), next()], [[6, true, null], [7, true, null], [8, false, null]]);
 var went = []; for (var kk = 0; kk < 3; kk++) { went.push(K.split('\n')[barLine() - 1].replace(/^\w+:/, '').trim().split(' ')[0]); step(); }
 check('q8: done, by the instructions it says, and the key is in AL', [look(), tells(8, 'say', [went.join(', ')]), tells(8, 'then', [hex(getAL(), 2)]), keyQueue.length], [[8, true, null], true, true, 0]);
-check('q9, q10: the codes of the board, then the drawing', [next(), next()], [[9, true, null], [10, true, null]]);
-check('q10: the drawing has the key, its code twice and the call', ['en', 'tr'].map(function (l) { var t = said('l-key', l); return [t.indexOf('5') >= 0, t.filter(function (x) { return x === hex(KEY5, 2); }).length, t.indexOf('INT 28H') > 0]; }), [[true, 2, true], [true, 2, true]]);
+check('q9 to q11: the codes of the board, the end, then the drawing', [next(), next(), next()], [[9, true, null], [10, true, null], [11, true, null]]);
+check('q10: the job of the end has the number it says', tells(10, 'say', [' ' + hex(PATCALLS.EXIT, 2) + 'H']), true);
+check('q11: the drawing has the key, its code twice and the call', ['en', 'tr'].map(function (l) { var t = said('l-key', l); return [t.indexOf('5') >= 0, t.filter(function (x) { return x === hex(KEY5, 2); }).length, t.indexOf('INT 28H') > 0]; }), [[true, 2, true], [true, 2, true]]);
 var BOARD = readFile(TEST_ROOT + '/app/panels/board.js');
 check('q: the card, its Queue and its Clear are on the page by those names', ['aria-label="Keypad"', '>Queue<', '>Clear<', 'id="kpClear"', 'id="kpQueue"', 'data-key="'].filter(function (x) { return BOARD.indexOf(x) < 0; }), []);
 

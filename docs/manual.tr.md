@@ -516,22 +516,22 @@ workbench86 bu iş akışını değiştirmiyor, etrafına tam bir IDE kuruyor. N
 Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların sırasını izler; sonlarına üç ders daha eklenmiştir. On yedi ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
 
 1. Step ve Back: iki sayıyı toplayan iki satırlık bir programla simülatör, editör, AL ve Debug paneli.
-2. Assemble: makine kodunun ne olduğu, aynı programda bir değişiklik, durum çubuğu ve Explorer.
+2. Assemble: makine kodunun ne olduğu, içindeki A'dan F'ye rakamlar, aynı programda bir değişiklik, durum çubuğu ve Explorer.
 3. Run ve hızı: `JMP` ile başa dönen üç satırlık bir programla Run, Pause, hız, Max, onu gerektiren programlar ve Reset.
 4. Hatalar: bir label'ı bilerek yanlış yazar, işaretli satırı, Problems'ı ve Assemble'ın kırmızı şeridini görür, hatayı düzeltirsiniz. Ardından `Ctrl+Enter` ve `Ctrl+tık`.
-5. Current instruction ve IP: toplayıp başa dönen üç satırlık bir programla son Step'in ne yaptığı ve neyi değiştirdiği, sıradaki instruction'ın makine kodundaki yeri, Memory bölümü ve Fwd.
+5. Current instruction ve IP: toplayıp başa dönen üç satırlık bir programla son Step'in ne yaptığı ve neyi değiştirdiği, sıradaki instruction'ın makine kodundaki yeri, hex ve sonundaki `H`, Memory bölümü ve Fwd.
 6. Step'in menüsü: toplamayı bir `CALL`'da, bir loop içinde yapan bir programla Step out, Back out, Step over ve Next iteration.
 7. Explorer ve kaydetme: beş örnek klasörü, `hardware` klasöründen bir örnek, ilk değişiklikte oluşan kopyası, dosyalarınızın nerede durduğu, Download, Open ve New. Bu derste program çalışmaz.
-8. Seri iletim ve RS-232: bit nedir, seri ve paralel iletim, TX, RX ve GND, baud. Bu ders baştan sona çizimdir; dördünde Gönder'e basar, bitlerin gidişini izlersiniz.
+8. Seri iletim ve RS-232: bit nedir ve kaç eder, seri ve paralel iletim, TX, RX ve GND, baud. Bu ders baştan sona çizimdir; dördünde Gönder'e basar, bitlerin gidişini izlersiniz.
 9. Frame: bir harf telden nasıl gider; start bit, data bitler ve stop bitler, 8N2'nin anlamı, ne kadar sürdüğü ve RS-232 voltajları. Sekizinci ders gibi baştan sona çizimdir.
 10. Device ve PAT:: çevirici ve sürücüsü, port listesi, Terminal, PAT RESET ve kartın istemi. Kart gerekmez: çizimde bir kart bağlarsınız, gerçek düğmelerin yeri de sayfada gösterilir.
-11. Upload and Run: tek basışın ne yaptığı, yeni `PAT:`, `C` ve `G` komutları, tek tek giden byte'lar, üç sonuç, her yüklemeden önce neden PAT RESET'e basıldığı, segment ve offset. Kart burada da çizimdedir.
-12. Error U01 ve ERROR 30: meşgul bir karta yükleme ve çıkış yolu, sayfanın her adımda ne kadar beklediği ve hangi kodla durduğu, `ORG`, `ERROR 30`'un anlamı ve sayfanın eski kopyası.
+11. Upload and Run: tek basışın ne yaptığı, yeni `PAT:`, segment ve offset, `C` ve `G` komutları, tek tek giden byte'lar, üç sonuç ve her yüklemeden önce neden PAT RESET'e basıldığı. Kart burada da çizimdedir.
+12. Error U01 ve ERROR 30: meşgul bir karta yükleme ve çıkış yolu, sayfanın her adımda ne kadar beklediği ve hangi kodla durduğu, `ORG`, elle yazılan komut, `ERROR 30`'un anlamı ve sayfanın eski kopyası.
 13. Kart modu ve hata kodları: kilitlenen Debug paneli ve Simulate anyway, sol alttaki durum yazısı, kodların beş harfi ve Copy ile hata bildirmek.
 14. Önce simülatör, sonra kart: sayfadan karta giden yolun tamamı, kart yokken ve kartın başında yapılacaklar, yalnız kartta olanlar ve derslerde öğrenilenlerin listesi.
 15. Kendi adımınız: `;@step` ve `;@end`; Step ve Back'in tek adımda geçtiği bölüm.
-16. Kesmeler, çizimlerle: kesme nedir, handler ve `IRET`, timer, `INT` ve numarası, yerlerin listesi (vector table), kesmede Step ve Step over, listedeki yerde kod yoksa `ERROR 30`.
-17. Tuşlar: `INT 28H` ile tuş isteyen bir program, Keypad bölümü ve Queue'su, tuşun AL'ye gelen kodu.
+16. Kesmeler, çizimlerle: kesme nedir, handler ve `IRET`, timer, `STI` ve `CLI`, `INT` ve numarası, yerlerin listesi (vector table), kesmede Step ve Step over, listedeki yerde kod yoksa `ERROR 30`.
+17. Tuşlar: `INT 28H` ile tuş isteyen bir program, Keypad bölümü ve Queue'su, tuşun AL'ye gelen kodu ve AH'de programı bitiren sayı.
 
 Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı, AL'deki sayı ya da sayfanın bir bölümü. Bazı adımlarda balonda bir çizim vardır; bir `JMP`, `CALL` ya da `RET`'in nereye gittiğini de programın yanındaki bir ok gösterir. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Önceki, yaptığınız bir adımı yeniden okumanız için getirir: programınız yerinde kalır, sayfa o zamandan beri değiştiyse balon bunu söyler, Sonraki sizi kaldığınız adıma döndürür. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
 

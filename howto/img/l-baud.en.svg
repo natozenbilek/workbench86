@@ -11,7 +11,7 @@
 .wbfig .n{fill:none}
 .wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
 </style></defs>
-<text class="tx f-text2" x="44" y="34" font-size="18" font-weight="600">the bits of step 3</text>
+<text class="tx f-text2" x="44" y="34" font-size="18" font-weight="600">the bits of step 4</text>
 <text class="tx f-amb" text-anchor="end" x="636" y="34" font-size="18" font-weight="700">4 bits = 4 baud</text>
 <rect class="f-amb-l s-amb" x="44" y="46" width="144" height="34" rx="4" stroke-width="2.5"/>
 <rect class="f-amb-l s-amb" x="192" y="46" width="144" height="34" rx="4" stroke-width="2.5"/>

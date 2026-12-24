@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 166" width="680" height="166" role="img" aria-labelledby="l-bit-values-tr-t l-bit-values-tr-d" lang="tr">
+<title id="l-bit-values-tr-t">Bitlerin değeri</title>
+<desc id="l-bit-values-tr-d">00000101. Sağdaki üç bitin üstünde 4, 2 ve 1 yazıyor. 4 ile 1'in biti 1, toplamları 5.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-text3" x="60" y="60" width="58" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="89" y="99" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="130" y="60" width="58" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="159" y="99" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="200" y="60" width="58" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="229" y="99" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="270" y="60" width="58" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="299" y="99" font-size="30" font-weight="700">0</text>
+<rect class="f-bg s-text3" x="340" y="60" width="58" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="369" y="99" font-size="30" font-weight="700">0</text>
+<rect class="f-amb-l s-amb" x="410" y="60" width="58" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="439" y="99" font-size="30" font-weight="700">1</text>
+<text class="tm f-amb m" x="439" y="46" font-size="22" font-weight="700">4</text>
+<rect class="f-bg s-text3" x="480" y="60" width="58" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-text m" x="509" y="99" font-size="30" font-weight="700">0</text>
+<text class="tm f-text3 m" x="509" y="46" font-size="22" font-weight="700">2</text>
+<rect class="f-amb-l s-amb" x="550" y="60" width="58" height="56" rx="6" stroke-width="3"/>
+<text class="tm f-amb m" x="579" y="99" font-size="30" font-weight="700">1</text>
+<text class="tm f-amb m" x="579" y="46" font-size="22" font-weight="700">1</text>
+<text class="tm f-amb m" x="509" y="150" font-size="24" font-weight="700">4 + 1 = 5</text>
+</svg>
