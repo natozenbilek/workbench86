@@ -1111,8 +1111,8 @@ const LESSONS = [{
   steps: [
     {
       teaches: 'the page on the map', pic: 'l-map-page', at: null,
-      say: ['The last lesson puts what you know into one drawing. It starts with the page: you write and try your program there.',
-        'Son ders, bildiklerinizi tek bir çizimde toplar. Çizim sayfayla başlar: programı orada yazar ve denersiniz.'],
+      say: ['This lesson puts what you know into one drawing. It starts with the page: you write and try your program there.',
+        'Bu ders bildiklerinizi tek bir çizimde toplar. Çizim sayfayla başlar: programı orada yazar ve denersiniz.'],
     },
     {
       teaches: 'the way on the map', pic: 'l-map-cable', at: null, sees: ['USB', 'RS'],
@@ -1165,6 +1165,212 @@ const LESSONS = [{
       teaches: null, kind: 'last', pic: 'doodles/doodle-final', at: null, sees: ['PAT', 'RESET'],
       say: ['Simulator first, then the board. And before every upload, PAT RESET.',
         'Önce simülatör, sonra kart. Her yüklemeden önce de PAT RESET.'],
+    },
+  ],
+}, {
+  id: 'regions',
+  title: ['A step of your own', 'Kendi adımınız'],
+  key: 'Fifteenth lesson',
+  file: 'fifteenth-lesson.asm',
+  program: 'AGAIN:  MOV     AL,1\n;@step\n        ADD     AL,2\n        ADD     AL,2\n        ADD     AL,2\n;@end\n        JMP     AGAIN\n',
+  form: /^AGAIN: ?MOV AL ?, ?0*1H?\nADD AL ?, ?0*2H?\nADD AL ?, ?0*2H?\nADD AL ?, ?0*2H?\nJMP AGAIN$/,
+  bytes: /^176,1\n4,2\n4,2\n4,2\n235,246$/,
+  steps: [
+    {
+      teaches: null, kind: 'open', at: 'program', text: 0, prog: 0, ic: [0, 0], look: 'program',
+      say: ['A Step runs one instruction. You can also make a longer step of your own. Press Open it here.',
+        'Step tek bir instruction çalıştırır. Daha uzun bir adımı kendiniz de tanımlayabilirsiniz. Buradaki Aç düğmesine basın.'],
+      then: ['The program puts 1 in AL, then adds 2 three times. Two lines in it are new.',
+        'Program AL\'ye 1 koyar, sonra üç kez 2 ekler. İçinde yeni iki satır var.'],
+    },
+    {
+      teaches: 'region', at: 'line2', text: 0, prog: 0, ic: [0, 0],
+      say: ['**;@step** is one of them: your step starts here. Assemble skips it like a comment, but Step knows it.',
+        'Biri **;@step**: adımınız burada başlar. Assemble onu comment gibi atlar, Step ise tanır.'],
+    },
+    {
+      teaches: 'the end of a region', at: 'line6', text: 0, prog: 0, ic: [0, 0],
+      say: ['The other is **;@end**: your step ends here. The three ADDs are between the two.',
+        'Öbürü **;@end**: adımınız burada biter. Üç ADD ikisinin arasında.'],
+    },
+    {
+      teaches: null, at: 'step', text: 0, prog: 0, ic: [0, 1], look: 'line3',
+      say: ['Press **Step** once.',
+        'Bir kez **Step**\'e basın.'],
+      then: ['AL is 01. The blue bar is at the first ADD, the start of your step.',
+        'AL 01 oldu. Mavi çubuk ilk ADD\'de, yani adımınızın başında.'],
+    },
+    {
+      teaches: 'a step of your own', did: 'Region', at: 'step', text: 0, prog: 0, ic: [1, 4], look: 'al',
+      say: ['Press **Step** once more and watch AL.',
+        'Bir kez daha **Step**\'e basın, AL\'yi izleyin.'],
+      then: ['One Step ran all three ADDs: AL went from 01 to 07.',
+        'Tek Step üç ADD\'i birden çalıştırdı: AL 01\'den 07\'ye geçti.'],
+    },
+    {
+      teaches: 'the name of a region', at: 'current', text: 0, prog: 0, ic: [4, 4],
+      say: ['The box calls it **Region**, a part of the program: 3 instructions ran.',
+        'Kutu buna **Region** der, yani programın bir bölümü: 3 instruction çalıştı.'],
+    },
+    {
+      teaches: 'one Back over a region', at: 'back', text: 0, prog: 0, ic: [4, 1], look: 'al',
+      say: ['Press **← Back** once.',
+        'Bir kez **← Back**\'e basın.'],
+      then: ['One Back undid all three ADDs: AL is 01 again.',
+        'Tek Back üç ADD\'i de geri aldı: AL yeniden 01.'],
+    },
+    {
+      teaches: null, kind: 'last', at: 'line2', text: 0, prog: 0, ic: null,
+      say: ['Put the two marks around lines that you know work. To go through them one by one again, delete the marks and press Assemble.',
+        'İki işareti, doğru çalıştığını bildiğiniz satırların başına ve sonuna koyun. Yeniden tek tek geçmek için işaretleri silip Assemble\'a basın.'],
+    },
+  ],
+}, {
+  id: 'interrupts',
+  title: ['Interrupts', 'Kesmeler'],
+  key: null, file: null,
+  drawn: true,
+  steps: [
+    {
+      teaches: 'something comes in between', pic: 'l-int-phone', at: null,
+      say: ['You are reading a book, and the phone rings. What do you do with the book?',
+        'Kitap okuyorsunuz, telefon çalıyor. Kitabı ne yaparsınız?'],
+    },
+    {
+      teaches: 'mark and come back', kind: 'send', pic: 'l-int-back', at: null, btn: ['Answer', 'Cevap ver'],
+      say: ['Now press Answer and watch.',
+        'Şimdi Cevap ver\'e basıp izleyin.'],
+      then: ['You marked your place, answered, and came back to the mark. The book did not change.',
+        'Yerinizi işaretlediniz, telefonu açtınız, işarete döndünüz. Kitap değişmedi.'],
+    },
+    {
+      teaches: 'interrupt', pic: 'l-int-stop', at: null,
+      say: ['The processor does the same. The program stops, another part runs, and the program goes on. This is an **interrupt**.',
+        'İşlemci de aynısını yapar. Program durur, başka bir parça çalışır, program sürer. Buna kesme, yani **interrupt** denir.'],
+    },
+    {
+      teaches: 'IRET', pic: 'l-int-flow', at: null,
+      say: ['The part that runs is the **handler**. It ends with **IRET**, which goes back to the mark.',
+        'Araya giren parçanın adı **handler**. Sonunda **IRET** durur, işarete geri döner.'],
+    },
+    {
+      teaches: 'not a CALL', pic: 'l-int-call', at: null,
+      say: ['It is like CALL and RET. But a CALL is a line of your program, and an interrupt can come between any two lines.',
+        'CALL ve RET\'e benzer. Ama CALL programınızın bir satırıdır, kesme ise herhangi iki satırın arasına gelebilir.'],
+    },
+    {
+      teaches: 'timer', kind: 'send', pic: 'l-int-timer', at: null, btn: ['Start', 'Başlat'],
+      say: ['Who calls the processor? A timer, for example. Press Start.',
+        'İşlemciyi kim çağırır? Örneğin bir timer. Başlat\'a basın.'],
+      then: ['The timer counted down. At zero it sent the interrupt.',
+        'Timer geriye saydı. Sıfıra inince kesmeyi gönderdi.'],
+    },
+    {
+      teaches: 'INT', pic: 'l-int-num', at: null,
+      say: ['A program can also start an interrupt itself, with **INT** and its number. Write the H too: 28 and 28H are different numbers.',
+        'Program bir kesmeyi **INT** ve bir numarayla kendisi de başlatabilir. H\'yi de yazın: 28 ile 28H ayrı sayılardır.'],
+    },
+    {
+      teaches: 'the monitor call', pic: 'l-int-n', at: null,
+      say: ['INT 28H asks the monitor for a job, such as writing a letter. Then your program goes on.',
+        'INT 28H monitor\'dan bir iş ister, örneğin bir harf yazmasını. Sonra programınız sürer.'],
+    },
+    {
+      teaches: 'vector table', pic: 'l-int-list', at: null,
+      say: ['Each interrupt has a number. In a list, the **vector table**, the place of its handler is beside the number.',
+        'Her kesmenin bir numarası vardır. **vector table** denen listede, numaranın yanında handler\'ının yeri yazar.'],
+    },
+    {
+      teaches: 'stepping at an interrupt', pic: 'l-int-step', at: null,
+      say: ['When an interrupt comes, Step goes into the handler and stops at its first line. Step over passes the whole handler in one step.',
+        'Kesme gelince Step handler\'a girer, ilk satırında durur. Step over bütün handler\'ı tek adımda geçer.'],
+    },
+    {
+      teaches: 'one step for the monitor', pic: 'l-int-n', at: null,
+      say: ['With INT 28H, Step does not go in. The job of the monitor is done in one step.',
+        'INT 28H\'de Step içeri girmez. Monitor\'ün işi tek adımda biter.'],
+    },
+    {
+      teaches: 'a place with no code', kind: 'send', pic: 'l-int-empty', at: null, sees: 'ERROR',
+      say: ['Here the list says 0080:0800, but there is no code there. Press Send to send interrupt 22H to the board.',
+        'Burada listede 0080:0800 yazıyor, ama orada kod yok. Gönder\'e basıp karta 22H kesmesini gönderin.'],
+      then: ['You know this one: ERROR 30. It also comes when there is no code at the place in the list.',
+        'Bunu biliyorsunuz: ERROR 30. Listedeki yerde kod yoksa da bu hata çıkar.'],
+    },
+    {
+      teaches: null, kind: 'last', pic: 'l-int-three', at: null,
+      say: ['An interrupt marks the place, the handler does the job, and IRET goes back to the mark.',
+        'Kesme gelince yer işaretlenir, handler işi yapar, IRET işarete döner.'],
+    },
+  ],
+}, {
+  id: 'keys',
+  title: ['Keys', 'Tuşlar'],
+  key: 'Seventeenth lesson',
+  file: 'seventeenth-lesson.asm',
+  program: 'AGAIN:  MOV     AH,0EH\n        INT     28H\n        JMP     AGAIN\n',
+  form: /^AGAIN: ?MOV AH ?, ?(?:0*EH|14)\nINT (?:28H|40)\nJMP AGAIN$/,
+  bytes: /^180,14\n205,40\n235,250$/,
+  steps: [
+    {
+      teaches: null, kind: 'open', at: 'program', text: 0, prog: 0, ic: [0, 0], look: 'line2',
+      say: ['A program can also take a key that you press. Press Open it here.',
+        'Program, bastığınız bir tuşu da alabilir. Buradaki Aç düğmesine basın.'],
+      then: ['You know the middle line: INT 28H asks the monitor for a job.',
+        'Ortadaki satırı biliyorsunuz: INT 28H monitor\'dan bir iş ister.'],
+    },
+    {
+      teaches: 'AH', at: 'line1', text: 0, prog: 0, ic: [0, 0],
+      say: ['**AH** is the left half of the AX box. The program writes there which job it wants.',
+        '**AH**, AX kutusunun sol yarısı. Program hangi işi istediğini oraya yazar.'],
+    },
+    {
+      teaches: 'the job of a key', at: 'line1', text: 0, prog: 0, ic: [0, 0],
+      say: ['Here it is 0EH. To the monitor that means: give me a key.',
+        'Burada 0EH yazıyor. Monitor için anlamı şu: bana bir tuş ver.'],
+    },
+    {
+      teaches: 'no key', at: 'step', sees: 'FF', text: 0, prog: 0, ic: [0, 2], look: 'al',
+      say: ['You have not pressed a key yet. Press **Step** two times.',
+        'Henüz bir tuşa basmadınız. İki kez **Step**\'e basın.'],
+      then: ['The answer came to AL: FF. It means that there is no key.',
+        'Cevap AL\'ye geldi: FF. Bu, tuş yok demektir.'],
+    },
+    {
+      teaches: 'the keypad', kind: 'keypad', at: 'keypad', text: 0, prog: 0, ic: [2, 2], look: 'keypad',
+      say: ['Click **Keypad**, lower in the panel.',
+        'Panelin aşağısındaki **Keypad**\'e tıklayın.'],
+      then: ['These are keys, like the ones on the board.',
+        'Bunlar tuşlar, karttakiler gibi.'],
+    },
+    {
+      teaches: 'a key waits', kind: 'key', key: 0x35, at: 'key5', text: 0, prog: 0, ic: [2, 2], look: 'queue',
+      say: ['Press the key **5** there.',
+        'Oradaki **5** tuşuna basın.'],
+      then: ['Beside Queue there is 35 now, the code of the key. It waits there until the program asks for it.',
+        'Queue\'nun yanında şimdi 35 var, tuşun kodu bu. Program isteyene kadar orada bekler.'],
+    },
+    {
+      teaches: 'the code of a key', at: 'queue', text: 0, prog: 0, ic: [2, 2],
+      say: ['Why 35 and not 5? Each key has a code. The key 0 is 30, the key 1 is 31, the key 5 is 35.',
+        'Neden 5 değil de 35? Her tuşun bir kodu vardır. 0 tuşu 30, 1 tuşu 31, 5 tuşu 35\'tir.'],
+    },
+    {
+      teaches: 'the program takes the key', key: 0x35, at: 'step', text: 0, prog: 0, ic: [2, 5], look: 'al',
+      say: ['Press **Step** three times: JMP, MOV, INT.',
+        'Üç kez **Step**\'e basın: JMP, MOV, INT.'],
+      then: ['The program asked again, and this time there was a key. AL is 35, and nothing waits any more.',
+        'Program yeniden istedi, bu kez tuş vardı. AL 35 oldu, artık bekleyen tuş yok.'],
+    },
+    {
+      teaches: 'the codes of the board', at: 'keypad', text: 0, prog: 0, ic: [5, 5],
+      say: ['These are the codes in the simulator. The keys of the board may have other codes.',
+        'Bunlar simülatördeki kodlar. Karttaki tuşların kodları başka olabilir.'],
+    },
+    {
+      teaches: null, kind: 'last', pic: 'l-key', at: null, text: 0, prog: 0, ic: null,
+      say: ['The whole way: you press, the code waits, the program asks, and the code comes to AL.',
+        'Yolun tamamı: siz basarsınız, kod bekler, program ister, kod AL\'ye gelir.'],
     },
   ],
 }];
@@ -1238,7 +1444,11 @@ function lessonNow(lesson, at, done, s) {
   let [from, to] = step.ic;
   let fix = s.ic < Math.min(from, to) ? 'step' : s.ic > Math.max(from, to) ? 'back' : null;
   if (step.kind === 'fwd' && s.ic === from && !s.fwd) fix = 'step';   // nothing to do again: Step gives the same
-  let reached = s.ic === to && (!step.did || s.did === step.did) && (step.kind !== 'memory' || s.memory);
+  if (step.kind === 'key' && s.ic === to && s.key !== undefined && s.key !== step.key) fix = 'clear';   // another key is in front of it
+  // The program asked and got no key, or another: the key again, from where it is pressed.
+  if (step.key && step.kind !== 'key' && s.ic === to && s.al !== step.key) return { at: steps.findIndex(x => x.kind === 'key'), done: false, away: false, fix: 'back' };
+  let reached = s.ic === to && (!step.did || s.did === step.did) && (step.kind !== 'memory' || s.memory) &&
+    (step.kind !== 'keypad' || s.keypad) && (step.kind !== 'key' || s.key === step.key);
   if (step.did && !reached && s.ic > from) fix = 'back';   // the same lines by Step: not what this step shows
   return { at, done: reached, away: false, fix };
 }

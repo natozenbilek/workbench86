@@ -53,6 +53,7 @@ const LESSON_FIXES = {
   pause: ['run', ['The program is running by itself. Press **Pause**.', 'Program kendiliğinden çalışıyor. **Pause**\'a basın.']],
   assemble: ['assemble', ['The processor has another program. Press **Assemble**.', 'İşlemcide başka bir program var. **Assemble**\'a basın.']],
   back: ['back', ['The program is ahead of the lesson. Press **← Back**.', 'Program dersin ilerisinde. **← Back**\'e basın.']],
+  clear: ['clear', ['Another key waits in front of it. Press **Clear**, below the keys.', 'Önünde başka bir tuş bekliyor. Tuşların altındaki **Clear**\'a basın.']],
   checks: ['settings', ['The page does not check while you type. Turn on Check while typing in **Settings**.', 'Sayfa siz yazarken denetlemiyor. **Settings**\'te Check while typing\'i açın.']],
   step: ['step', ['The program is behind the lesson. Press **Step**.', 'Program dersin gerisinde. **Step**\'e basın.']],
 };
@@ -85,6 +86,7 @@ function lessonState() {
     text: lessonNumber(ed.value, l), prog: lessonLoaded(asmLines, l),
     ic, running: !!running, spd, fwd: !document.getElementById('stepFwdBtn').disabled,
     memory: !!document.querySelector('#rpContent .cd[aria-label="Memory"]:not(.collapsed)'),
+    keypad: !!document.querySelector('#rpContent .cd[aria-label="Keypad"]:not(.collapsed)'), key: keyQueue[0], al: getAL(),
     did: (/^(.+): [\d,]+ instruction/.exec(document.getElementById('diffBox').textContent) || [])[1],
     error: !document.getElementById('errorBanner').hidden, assembled: /^Assembled /.test(document.getElementById('log').textContent),
     checks: liveCheck, marked: !!document.querySelector('.hl-err'), problems: lessonShown(document.querySelector('#probList .prob-row')),
@@ -108,6 +110,10 @@ const LESSON_PLACES = {
   run: () => document.getElementById('runBtn'),
   assemble: () => document.getElementById('asmBtn'),
   memory: () => document.querySelector('#rpContent .cd[aria-label="Memory"]'),
+  keypad: () => document.querySelector('#rpContent .cd[aria-label="Keypad"]'),
+  key5: () => [document.querySelector('#kpGrid [data-key="5"]'), LESSON_PLACES.keypad()].find(lessonShown),   // the card when it is closed
+  queue: () => [document.querySelector('.kp-queue-row'), LESSON_PLACES.keypad()].find(lessonShown),
+  clear: () => [document.getElementById('kpClear'), LESSON_PLACES.keypad()].find(lessonShown),
   cpu: () => document.querySelector('#rgGP'),
   al: () => document.querySelector('#rgGP .rv-split'),   // the AX card is the first: AH:AL
   current: () => document.querySelector('.cd-hero'),
@@ -121,6 +127,8 @@ const LESSON_PLACES = {
   line3: () => lns.querySelector('[data-line="3"]'),
   line4: () => lns.querySelector('[data-line="4"]'),
   line5: () => lns.querySelector('[data-line="5"]'),
+  line6: () => lns.querySelector('[data-line="6"]'),
+  line7: () => lns.querySelector('[data-line="7"]'),
   editor: () => document.querySelector('.ed-wrap'),
   debug: () => document.getElementById('rp'),
   banner: () => document.getElementById('errorBanner'),

@@ -513,7 +513,7 @@ workbench86 bu iş akışını değiştirmiyor, etrafına tam bir IDE kuruyor. N
 
 ## Dersler
 
-Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların sırasını izler. On dört ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
+Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların sırasını izler; sonlarına üç ders daha eklenmiştir. On yedi ders var; bir ders yalnız kendinden öncekilerin verdiklerini kullanır:
 
 1. Step ve Back: iki sayıyı toplayan iki satırlık bir programla simülatör, editör, AL ve Debug paneli.
 2. Assemble: makine kodunun ne olduğu, aynı programda bir değişiklik, durum çubuğu ve Explorer.
@@ -529,6 +529,9 @@ Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların s
 12. Error U01 ve ERROR 30: meşgul bir karta yükleme ve çıkış yolu, sayfanın her adımda ne kadar beklediği ve hangi kodla durduğu, `ORG`, `ERROR 30`'un anlamı ve sayfanın eski kopyası.
 13. Kart modu ve hata kodları: kilitlenen Debug paneli ve Simulate anyway, sol alttaki durum yazısı, kodların beş harfi ve Copy ile hata bildirmek.
 14. Önce simülatör, sonra kart: sayfadan karta giden yolun tamamı, kart yokken ve kartın başında yapılacaklar, yalnız kartta olanlar ve derslerde öğrenilenlerin listesi.
+15. Kendi adımınız: `;@step` ve `;@end`; Step ve Back'in tek adımda geçtiği bölüm.
+16. Kesmeler, çizimlerle: kesme nedir, handler ve `IRET`, timer, `INT` ve numarası, yerlerin listesi (vector table), kesmede Step ve Step over, listedeki yerde kod yoksa `ERROR 30`.
+17. Tuşlar: `INT 28H` ile tuş isteyen bir program, Keypad bölümü ve Queue'su, tuşun AL'ye gelen kodu.
 
 Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı, AL'deki sayı ya da sayfanın bir bölümü. Bazı adımlarda balonda bir çizim vardır; bir `JMP`, `CALL` ya da `RET`'in nereye gittiğini de programın yanındaki bir ok gösterir. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Önceki, yaptığınız bir adımı yeniden okumanız için getirir: programınız yerinde kalır, sayfa o zamandan beri değiştiyse balon bunu söyler, Sonraki sizi kaldığınız adıma döndürür. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
 

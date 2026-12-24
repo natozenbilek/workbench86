@@ -20,7 +20,7 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
   beside a ring that marks where, and the rest of the page is dimmed; when
   there is something to do, the balloon says what happened once it is done.
   Each step gives one new thing at most. They are the How to use page done
-  instead of read; fourteen in all. In the first the student runs a program that
+  instead of read, and three more; seventeen in all. In the first the student runs a program that
   adds two numbers and goes back, in the second changes a number and assembles
   it, and in the third a program that never ends shows Run, Pause, the speed
   and Reset. In the fourth the student makes a mistake on purpose, sees where
@@ -31,8 +31,10 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
   drawings how bits, and then a letter in its frame, go over the cable to the
   board, and in the next four the student connects a board that is drawn,
   uploads a program to it, meets Error U01 and `ERROR 30`, and learns to read
-  the status and the codes of the page. The last lesson puts the whole way into
-  one drawing. A drawing shows the browser and the board, another a text and
+  the status and the codes of the page. The fourteenth puts the whole way into
+  one drawing. The last three are new: a step of the student's own with
+  `;@step`, what an interrupt is, and a key from the Keypad card to AL. A
+  drawing shows the browser and the board, another a text and
   its machine code, a third the place of each line, and an arrow where a `JMP`,
   a `CALL` or a `RET` goes. A number flies from its line to AL when the line
   runs, and the text is shown beside the copy in the processor. Previous brings

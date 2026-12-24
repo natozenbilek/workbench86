@@ -17,7 +17,7 @@ function readFile(path) {
   try { return require('fs').readFileSync(path, 'utf8'); } catch (e) { return null; }
 }
 var L = new Function(readFile(TEST_ROOT + '/app/lessons/data.js') + '\nreturn { LESSONS: LESSONS, lessonNow: lessonNow, lessonNumber: lessonNumber, lessonLoaded: lessonLoaded, lessonFilesNow: lessonFilesNow, lessonStill: lessonStill, lessonAhead: lessonAhead };')();
-var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT + '/index.html'), PANELS = readFile(TEST_ROOT + '/app/panels/layout.js');
+var UI = readFile(TEST_ROOT + '/app/lessons/ui.js'), PAGE = readFile(TEST_ROOT + '/index.html'), PANELS = readFile(TEST_ROOT + '/app/panels/layout.js') + readFile(TEST_ROOT + '/app/panels/board.js');
 
 // What a sentence may name only once a step has taught it: every instruction,
 // register and flag, the buttons, and words with a meaning of their own here.
@@ -73,6 +73,9 @@ L.LESSONS.forEach(function (l) {
 });
 check('a button of the balloon with its own name is named in the sentence before it', L.LESSONS.map(function (l) { return l.steps.filter(function (s) { return s.btn && !s.say.every(function (t, i) { return t.indexOf(s.btn[i]) > 0; }); }).length; }).filter(Boolean), []);
 check('the names check sees an instruction, a register and a word', names('**SUB** takes BX, see memory'), ['SUB', 'BX', 'memory']);
+check('every line of a program is a place, for the ring around all of it', L.LESSONS.filter(function (l) {
+  return l.program && l.program.trim().split('\n').some(function (t, i) { return UI.indexOf('\n  line' + (i + 1) + ': ') < 0; });
+}).length, 0);
 var ids = (UI.match(/getElementById\('([^']+)'\)/g) || []).map(function (m) { return m.slice(16, -2); });
 check('the page has the elements the lesson uses', [ids.length > 5, ids.filter(function (id) { return (PAGE + PANELS).indexOf('id="' + id + '"') < 0; })], [true, []]);
 
@@ -83,14 +86,14 @@ check('the number on line 2', [P, P.replace('3', '4'), 'mov al, 5\n\n add al,04h
 
 // lessonState of ui.js, over the engine; the tab in front and the history are the page's.
 var first = L.LESSONS[0], lesson = first, spd = 20, at = 0, done = false, tab = null, past = [], future = [];
-var stateOf = new Function('lesson', 'activeTabKey', 'ed', 'asmLines', 'ic', 'running', 'spd', 'lessonNumber', 'lessonLoaded', 'liveCheck', 'lessonShown', 'document',
+var stateOf = new Function('lesson', 'activeTabKey', 'ed', 'asmLines', 'ic', 'running', 'spd', 'lessonNumber', 'lessonLoaded', 'liveCheck', 'lessonShown', 'document', 'keyQueue', 'getAL',
   UI.slice(UI.indexOf('function lessonState()'), UI.indexOf('// The places a ring')) + 'var lesson286 = { lesson: lesson }; return lessonState();');
 var runs = false;
 // The page beside the engine: the banner, the status bar, the check while typing and
 // whether the rows of Problems are shown. An Assemble that finds an error leaves the
 // program that is in the processor.
-var page = { card: '', banner: false, log: '', checks: true, rows: false, marked: false, memory: false };
-var paper = { getElementById: function (id) { return id === 'log' ? { textContent: page.log } : id === 'diffBox' ? { textContent: page.card } : id === 'stepFwdBtn' ? { disabled: !future.length } : { hidden: !page.banner }; }, querySelector: function (q) { return q === '.hl-err' ? page.marked : q === '#rpContent .cd[aria-label="Memory"]:not(.collapsed)' ? page.memory : page.rows; } };
+var page = { card: '', banner: false, log: '', checks: true, rows: false, marked: false, memory: false, keypad: false };
+var paper = { getElementById: function (id) { return id === 'log' ? { textContent: page.log } : id === 'diffBox' ? { textContent: page.card } : id === 'stepFwdBtn' ? { disabled: !future.length } : { hidden: !page.banner }; }, querySelector: function (q) { return q === '.hl-err' ? page.marked : q === '#rpContent .cd[aria-label="Memory"]:not(.collapsed)' ? page.memory : q === '#rpContent .cd[aria-label="Keypad"]:not(.collapsed)' ? page.keypad : page.rows; } };
 function edit(text) { __ed.value = text; page.banner = false; page.log = ''; page.marked = page.checks && assembleSource(text).errors.length > 0; }
 function pressAssemble() {
   var errors = assembleSource(__ed.value).errors;
@@ -105,7 +108,7 @@ function al() {
   return [getAL()].concat((s.then || s.say).map(function (t) { return parseInt((/\b0\d\b/.exec(t) || [])[0], 16); }));
 }
 function look() {
-  var now = L.lessonNow(lesson, at, done, stateOf(lesson, tab, __ed, asmLines, ic, runs, spd, L.lessonNumber, L.lessonLoaded, page.checks, Boolean, paper));
+  var now = L.lessonNow(lesson, at, done, stateOf(lesson, tab, __ed, asmLines, ic, runs, spd, L.lessonNumber, L.lessonLoaded, page.checks, Boolean, paper, keyQueue, getAL));
   at = now.at; done = now.done;
   return [at + 1, done, now.away ? 'away' : now.fix];
 }
@@ -456,6 +459,7 @@ begin(6);
 var tabs = [], front = null, shown = true;   // the open tabs, the one in front, whether the folder is closed
 var filesOf = new Function('lesson', 'openTabs', 'activeTabKey', 'document',
   UI.slice(UI.indexOf('function lessonFiles()'), UI.indexOf("// The page's state, as lessonNow")) + 'var lesson286 = { lesson: lesson }; return lessonFiles();');
+var lookRun = look;   // of a lesson with a program
 look = function () {
   var tree = { querySelector: function (q) { return q === '#fbTree .fb-folder[data-folder="hardware"] > .fb-folder-items' ? { classList: { contains: function () { return shown; } } } : null; } };
   var now = L.lessonNow(lesson, at, done, filesOf(lesson, tabs, front, tree));
@@ -701,7 +705,6 @@ check('n: each step in turn, and the one that sends waits for it', lesson.steps.
 check('n: every step shows a drawing, and only what is sent moves', lesson.steps.filter(function (s) {
   return !s.pic || s.at || ['en', 'tr'].some(function (l) { return (drawn(s.pic, l).indexOf('data-go=') > 0) !== (s.kind === 'send'); });
 }).length, 0);
-check('n: it is the last lesson', L.LESSONS[13] === L.LESSONS[L.LESSONS.length - 1], true);
 ['en', 'tr'].forEach(function (l) {
   var map = ['l-map-page', 'l-map-cable', 'l-map-board', 'l-map-all'].map(function (p) { return said(p, l); });
   check('n ' + l + ': each drawing of the way keeps all that the one before has', map.map(function (m, i) { return i ? map[i - 1].filter(function (t) { return m.indexOf(t) < 0; }).length + (m.length > map[i - 1].length ? '+' : '=') : '0+'; }), ['0+', '0+', '0+', '0+']);
@@ -715,5 +718,87 @@ check('n: it is the last lesson', L.LESSONS[13] === L.LESSONS[L.LESSONS.length -
     return L.LESSONS.findIndex(function (x) { return x.steps.some(function (s) { return (s.say || []).concat(s.then || []).some(function (t) { return t.indexOf(w) >= 0; }) || (s.pic && s.pic.indexOf('l-') === 0 && said(s.pic, l).join(' ').indexOf(w) >= 0); }); }) + 1;
   }));
 });
+
+// The fifteenth lesson: a region, the lines a Step runs as one.
+begin(14); look = lookRun;
+var G = lesson.program;
+check('its program, in the ways a student may write it', [G, G.replace(/;@\w+\n/g, ''), G.toLowerCase(), G.replace('AL,2', 'AL,3'), V, ''].map(function (t) { return L.lessonNumber(t, lesson); }), [0, 0, 0, NaN, NaN, NaN]);
+check('o1: waits for its program', look(), [1, false, null]);
+tab = lesson.key; load(G);
+check('o1: it puts and adds what it says', [look(), says(1, 'then', 1), says(1, 'then', 2), barLine()], [[1, true, null], true, true, 1]);
+check('o2, o3: the marks are read, on their lines', [next(), next(), lesson.steps[1].at, lesson.steps[2].at].concat(G.split('\n')[1], G.split('\n')[5]), [[2, true, null], [3, true, null], 'line2', 'line6', ';@step', ';@end']);
+check('o3: the assembler has the region, with the ADDs between the marks', [asmRegions.list.length, asmLines.filter(function (a) { return a.ln > 2 && a.ln < 6; }).length, asmLines.length], [1, 3, 5]);
+check('o4: waits for Step', next(), [4, false, null]);
+step();
+check('o4: done, at the start of the region', [look(), barLine(), hex(getAL(), 2)], [[4, true, null], 3, '01']);
+check('o5: waits for the Step of the region', next(), [5, false, null]);
+step(); step(); step();
+check('o5: the same by three Steps: back first', look(), [5, false, 'back']);
+back(); back(); back();
+var ran = fold('Region', function () { return barLine() === 7; });
+check('o5: done, and AL went as it says', [look(), ran, tells(5, 'then', ['01', hex(getAL(), 2)])], [[5, true, null], 3, true]);
+check('o6: the name and the count are those of the card', [next(), tells(6, 'say', ['**Region**', ran + ' instruction']), readFile(TEST_ROOT + '/app/panels/neteffect.js').indexOf("region: 'Region'") > 0], [[6, true, null], true, true]);
+check('o7: waits for Back', next(), [7, false, null]);
+back();
+check('o7: done, and AL is as it says', [look(), tells(7, 'then', [hex(getAL(), 2)])], [[7, true, null], true]);
+check('o8: the goodbye is there', next(), [8, true, null]);
+
+var SIM = readFile(TEST_ROOT + '/app/main/sim.js');
+// The sixteenth lesson: interrupts, all in drawings. What they say is what the engine does.
+begin(15); sentAt = null;
+look = function () { var now = L.lessonNow(lesson, at, done, { sent: sentAt === at }); at = now.at; done = now.done; return [at + 1, done, now.away ? 'away' : now.fix]; };
+check('p: each step in turn, and the ones that send wait for it', lesson.steps.map(function (s, i) {
+  at = i; done = false; var before = look(); sentAt = i; var after = look();
+  return before[1] === (s.kind !== 'send') && after[1] && before[2] === null;
+}).indexOf(false), -1);
+check('p: every step shows a drawing, and only what is sent moves', lesson.steps.filter(function (s) {
+  return !s.pic || s.at || ['en', 'tr'].some(function (l) { return (drawn(s.pic, l).indexOf('data-go=') > 0) !== (s.kind === 'send'); });
+}).length, 0);
+load(readFile(TEST_ROOT + '/examples/assignments/pa28-timer-piezo-1khz.asm'));
+for (var u = 0; u < 5000 && !irqPending; u++) execOne();
+var from = hex(CS, 4) + ':' + hex(IP, 4); checkInterrupts();
+var way = curDesc, mark = [hex(rw(pa(SS, (SP + 2) & 0xFFFF)), 4), hex(rw(pa(SS, SP)), 4)].join(':');
+check('p: the timer sends the interrupt, and the place is kept to come back to', [u < 5000, mark === from], [true, true]);
+var pa26 = readFile(TEST_ROOT + '/examples/assignments/pa26-irq2-counter.asm'); assemble(pa26);
+['en', 'tr'].forEach(function (l) {
+  check('p ' + l + ': Current instruction is named as at an interrupt', [said('l-int-step', l).indexOf('Interrupt') > 0, SIM.indexOf("curInstr = 'Interrupt'") > 0], [true, true]);
+  check('p ' + l + ': the list has its number and place', [said('l-int-list', l).indexOf('25H') > 0, said('l-int-list', l).filter(function (t) { return t === way.split(' → ')[2]; }).length], [true, 2]);
+  check('p ' + l + ': the empty place is empty in the example it comes from', [said('l-int-empty', l).indexOf('22H') > 0, /INT 22H/.test(pa26), /ES:\[0088H\],0800H/.test(pa26), said('l-int-empty', l).indexOf('0080:0800') > 0, asmLines.some(function (a) { return a.addr <= 0x800 && a.addr + a.bytes.length > 0x800; })], [true, true, true, true, false]);
+  check('p ' + l + ': ERROR 30 is written as in the lesson about it', said('l-int-empty', l).filter(function (t) { return /^ERROR/.test(t); })[0], said('l-e30', l).filter(function (t) { return /^ERROR/.test(t); })[0]);
+});
+
+// The seventeenth lesson: a key, from the card to AL.
+begin(16); look = lookRun; keyQueueClear();
+var K = lesson.program, KEY5 = '5'.charCodeAt(0);
+check('its program, in the ways a student may write it', [K, 'again: mov ah , 14\nint 40\njmp again', K.replace('0EH', '0CH'), K.replace('28H', '25H'), G, ''].map(function (t) { return L.lessonNumber(t, lesson); }), [0, 0, NaN, NaN, NaN, NaN]);
+check('q1: waits for its program', look(), [1, false, null]);
+tab = lesson.key; load(K); setAL(0);
+check('q1: the middle line is the one it says', [look(), asmLines.length, asmLines[1].bytes], [[1, true, null], 3, [0xCD, 0x28]]);
+check('q2: AH is read', next(), [2, true, null]);
+check('q3: the number is that of the call that gives a key', [next(), asmLines[0].bytes[1], tells(3, 'say', ['0' + hex(PATCALLS.GETIN, 2)[1] + 'H'])], [[3, true, null], PATCALLS.GETIN, true]);
+check('q4: waits for two Steps', next(), [4, false, null]);
+step(); step();
+check('q4: done, and AL is as it says', [look(), tells(4, 'then', [hex(getAL(), 2)])], [[4, true, null], true]);
+check('q5: waits for the card', next(), [5, false, null]);
+page.keypad = true;
+check('q5: done when it is open', look(), [5, true, null]);
+check('q6: waits for the key', next(), [6, false, null]);
+keyQueueAdd('3'.charCodeAt(0)); keyQueueAdd(KEY5);
+check('q6: another key in front of it: Clear first', look(), [6, false, 'clear']);
+keyQueueClear(); check('q6: and the key again', look(), [6, false, null]);
+keyQueueAdd(KEY5);
+check('q6: done, and what waits is as it says', [look(), tells(6, 'then', [hex(keyQueue[0], 2)])], [[6, true, null], true]);
+check('q7: the codes are those of the keys', [next(), tells(7, 'say', ['0', '1', '5'].map(function (c) { return hex(c.charCodeAt(0), 2); }))], [[7, true, null], true]);
+check('q8: waits for three Steps', next(), [8, false, null]);
+keyQueueClear(); step(); step(); step();
+check('q8: the key was cleared: back to where it is pressed', look(), [6, false, 'back']);
+back(); back(); back(); keyQueueAdd(KEY5);
+check('q8: pressed again', [look(), next(), next()], [[6, true, null], [7, true, null], [8, false, null]]);
+var went = []; for (var kk = 0; kk < 3; kk++) { went.push(K.split('\n')[barLine() - 1].replace(/^\w+:/, '').trim().split(' ')[0]); step(); }
+check('q8: done, by the instructions it says, and the key is in AL', [look(), tells(8, 'say', [went.join(', ')]), tells(8, 'then', [hex(getAL(), 2)]), keyQueue.length], [[8, true, null], true, true, 0]);
+check('q9, q10: the codes of the board, then the drawing', [next(), next()], [[9, true, null], [10, true, null]]);
+check('q10: the drawing has the key, its code twice and the call', ['en', 'tr'].map(function (l) { var t = said('l-key', l); return [t.indexOf('5') >= 0, t.filter(function (x) { return x === hex(KEY5, 2); }).length, t.indexOf('INT 28H') > 0]; }), [[true, 2, true], [true, 2, true]]);
+var BOARD = readFile(TEST_ROOT + '/app/panels/board.js');
+check('q: the card, its Queue and its Clear are on the page by those names', ['aria-label="Keypad"', '>Queue<', '>Clear<', 'id="kpClear"', 'id="kpQueue"', 'data-key="'].filter(function (x) { return BOARD.indexOf(x) < 0; }), []);
 
 report('lessons');

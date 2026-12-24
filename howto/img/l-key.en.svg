@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 146" width="680" height="146" role="img" aria-labelledby="l-key-en-t l-key-en-d" lang="en">
+<title id="l-key-en-t">The way of a key</title>
+<desc id="l-key-en-d">The key 5 is pressed, its code 35 waits in Queue, and it comes to AL when the program asks with INT 28H.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<rect class="f-bg s-blu" x="30" y="28" width="84" height="76" rx="10" stroke-width="3"/>
+<text class="tm f-blu m" x="72" y="80" font-size="38" font-weight="700">5</text>
+<text class="tx f-blu m" x="72" y="132" font-size="16" font-weight="700">you press a key</text>
+<path class="n s-blu" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M122,66 H214 m-10,-7 l10,7 l-10,7"/>
+<text class="tx f-amb m" x="320" y="24" font-size="16" font-weight="700">Queue</text>
+<rect class="f-amb-l s-amb" x="224" y="34" width="192" height="64" rx="8" stroke-width="3"/>
+<rect class="f-bg s-amb" x="238" y="46" width="52" height="40" rx="4" stroke-width="2"/>
+<text class="tm f-amb m" x="264" y="73" font-size="20" font-weight="700">35</text>
+<rect class="n s-text3" x="298" y="46" width="52" height="40" rx="4" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect class="n s-text3" x="358" y="46" width="46" height="40" rx="4" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text class="tx f-amb m" x="320" y="132" font-size="16" font-weight="700">its code waits here</text>
+<path class="n s-grn" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M424,66 H556 m-10,-7 l10,7 l-10,7"/>
+<text class="tm f-grn m" x="488" y="52" font-size="16" font-weight="700">INT 28H</text>
+<text class="tx f-grn m" x="488" y="94" font-size="15" font-weight="700">the program asks</text>
+<rect class="f-grn-l s-grn" x="566" y="34" width="84" height="64" rx="8" stroke-width="3"/>
+<text class="tm f-grn m" x="608" y="75" font-size="26" font-weight="700">35</text>
+<text class="tx f-grn m" x="608" y="24" font-size="16" font-weight="700">AL</text>
+<text class="tx f-grn m" x="600" y="132" font-size="16" font-weight="700">it comes to AL</text>
+</svg>

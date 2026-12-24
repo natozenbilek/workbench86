@@ -513,7 +513,7 @@ workbench86 builds a full IDE around the same way of working, without changing i
 
 ## Lessons
 
-The lessons are the How to use page done instead of read, in the order of its slides. There are fourteen, and a lesson uses only what the ones before it gave:
+The lessons are the How to use page done instead of read, in the order of its slides, and three more after them. There are seventeen, and a lesson uses only what the ones before it gave:
 
 1. Step and Back: the simulator, the editor, AL and the Debug panel, with a program of two lines that adds two numbers.
 2. Assemble: what machine code is, a change in the same program, the status bar and the Explorer.
@@ -529,6 +529,9 @@ The lessons are the How to use page done instead of read, in the order of its sl
 12. Error U01 and ERROR 30: an upload to a busy board and the way out, how long the page waits at each step and with which code it stops, `ORG`, what `ERROR 30` means, and an old copy of the page.
 13. Board mode and error codes: the locked Debug panel and Simulate anyway, the status at the lower left, the five letters of the codes, and how to report a problem with Copy.
 14. Simulator first, then the board: the whole way from the page to the board, what to do with and without a board, what only the board has, and a list of what the lessons taught.
+15. A step of your own: `;@step` and `;@end`, a [region](#regions) that Step and Back pass in one step.
+16. Interrupts, in drawings: what an interrupt is, its handler and `IRET`, the timer, `INT` and its number, the list of places (the vector table), Step and Step over at an interrupt, and `ERROR 30` when there is no code at the place in the list.
+17. Keys: a program that asks for a key with `INT 28H`, the Keypad card and its Queue, and the code of a key in AL.
 
 A lesson runs on the page itself, with the real buttons. A balloon says one thing, and the amber ring beside it marks where: a button, a line of the program, the number in AL or a whole part of the page. Some steps show a drawing in the balloon, and an arrow beside the program shows where a `JMP`, a `CALL` or a `RET` goes. The rest of the page is dimmed, but it still works. When there is something to do, the balloon turns green once you have done it and says what happened. When a line runs, its number flies from the line to AL. When you change the program, the balloon shows your text beside the copy in the processor. On a narrow screen the balloon is a strip under the header. Next goes to the next step. Previous brings a step you have done, to read it again: your program stays where it is, the balloon says when the page has moved on since, and Next brings you back. Each step gives one new thing and uses only what the steps before it gave.
 

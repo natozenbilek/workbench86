@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 182" width="680" height="182" role="img" aria-labelledby="l-int-phone-en-t l-int-phone-en-d" lang="en">
+<title id="l-int-phone-en-t">The phone rings</title>
+<desc id="l-int-phone-en-d">Someone reads a book. The phone beside them rings.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<path class="n s-text3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14,146 H666"/>
+<circle class="f-bg s-blu" cx="80" cy="78" r="17" stroke-width="3"/>
+<path class="n s-text" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M74,75 v2 M86,75 v2 M73,84 q7,6 14,0"/>
+<path class="f-blu-l s-blu" stroke-width="3" stroke-linejoin="round" d="M60,144 v-26 q0,-20 20,-20 q20,0 20,20 v26 z"/>
+<path class="f-bg s-blu" stroke-width="3" stroke-linejoin="round" d="M130,74 q26,-14 52,0 q26,-14 52,0 v62 q-26,-14 -52,0 q-26,-14 -52,0 z M182,74 v62"/>
+<path class="n s-text3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M140,84 q16,-6 32,0 M140,98 q16,-6 32,0 M140,112 q16,-6 32,0 M192,84 q16,-6 32,0 M192,98 q16,-6 32,0"/>
+<rect class="f-bg s-amb" x="520" y="62" width="44" height="76" rx="8" stroke-width="3"/>
+<rect class="f-amb-l" x="526" y="72" width="32" height="48" rx="2" stroke-width="0"/>
+<circle class="f-amb" cx="542" cy="129" r="4"/>
+<path class="n s-amb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M506,82 q-12,18 0,36 M494,74 q-18,26 0,52 M578,82 q12,18 0,36 M590,74 q18,26 0,52"/>
+<text class="tx f-blu m" x="150" y="172" font-size="17" font-weight="700">you are reading</text>
+<text class="tx f-amb m" x="542" y="172" font-size="17" font-weight="700">the phone rings</text>
+</svg>
