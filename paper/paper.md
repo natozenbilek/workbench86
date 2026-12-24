@@ -26,7 +26,7 @@ bibliography: paper.bib
 
 workbench86 is an open-source development environment for the DIGIAC 2000 microprocessor training system with its 80286 CPU card, the board used in the Microprocessors Lab of the Department of Computer Engineering at Hacettepe University. It runs in the browser. Students write 8086 real-mode assembly, assemble it, run it in a simulator whose debugger steps backwards as well as forwards, watch the trainer's I/O ports and peripherals react, and upload the assembled bytes to the physical board over WebSerial. The byte stream that the simulator executes is the byte stream that the upload sends, so the simulator is where a program is made correct before it goes to hardware.
 
-The tool is a single page application with no build step, no backend and no framework: about 18.5 thousand lines of JavaScript in 63 files, released under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). A headless test harness checks the engine against hand-computed 8086 results and flags, keeps a regression test for every fixed defect, and assembles and runs the whole example corpus.
+The tool is a single page application with no build step, no backend and no framework: about 20.5 thousand lines of JavaScript in 65 files, released under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). A headless test harness checks the engine against hand-computed 8086 results and flags, keeps a regression test for every fixed defect, and assembles and runs the whole example corpus.
 
 # Statement of need
 

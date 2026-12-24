@@ -31,8 +31,8 @@ let termShownConnected = false;   // the connection state the terminal last foll
 // of CHANGELOG.md in place of Unreleased. tests/html.test.js checks that all of them
 // agree and that no number is shown. A fix between two releases keeps both: only the
 // files it changes get ?v=N.1, and CHANGELOG.md gives it a heading of its own.
-const WB_VERSION = 'v7';
-const WB_DATE = '2026-12-23';
+const WB_VERSION = 'v8';
+const WB_DATE = '2026-12-24';
 // An earlier version (date, the day it went live) and its copy next to this page: the note
 // editor links to it, so that work that goes wrong here can go on there, with the same
 // files (they are kept in the browser, for every build of this site). The dated copy is
@@ -698,7 +698,7 @@ if (!('serial' in navigator)) {
 
 // New version note
 // Shown until it is closed in this browser for this version (workbench86_version_note).
-function versionDay(d) {   // 2026-12-23 as 23 December 2026
+function versionDay(d) {   // 2026-12-24 as 24 December 2026
   let [y, m, n] = d.split('-').map(Number);
   return n + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + y;
 }

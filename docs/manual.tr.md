@@ -1078,6 +1078,6 @@ Tam liste [docs/KNOWN_ISSUES.md](KNOWN_ISSUES.md) dosyasında.
 
 ## Bu sürüm hakkında
 
-Bu kılavuz 23 Aralık 2026 sürümünü anlatıyor. Editörün üstündeki bir not bu tarihi söyler ve daha eski bir sürüme, 14 Kasım 2026 sürümünün bu sayfanın yanındaki kopyasına bağlantı verir. O kopya aynı dosyaları açar. Notun × düğmesi notu o tarayıcıda bir sonraki sürüme kadar kapatır.
+Bu kılavuz 24 Aralık 2026 sürümünü anlatıyor. Editörün üstündeki bir not bu tarihi söyler ve daha eski bir sürüme, 14 Kasım 2026 sürümünün bu sayfanın yanındaki kopyasına bağlantı verir. O kopya aynı dosyaları açar. Notun × düğmesi notu o tarayıcıda bir sonraki sürüme kadar kapatır.
 
 workbench86 tek sayfalık bir uygulama: tarayıcının olduğu gibi yüklediği düz JavaScript ve CSS dosyaları. Herhangi bir statik sunucudan çalışır; büyük kısmı `file://` üzerinden de çalışır. Sayfa başka bir sunucuya istek göndermez: iki web fontu, Atkinson Hyperlegible Next ve JetBrains Mono, `fonts/` klasöründe; How to use sayfası da aynı klasörü kullanıyor.

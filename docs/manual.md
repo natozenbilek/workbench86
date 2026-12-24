@@ -1078,6 +1078,6 @@ The full list is in [docs/KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## About this version
 
-This manual describes the version of 23 December 2026. A note above the editor gives that date and links to an earlier version, that of 14 November 2026, at its copy next to this page. That copy opens the same files. The note's × closes the note in that browser until the next version.
+This manual describes the version of 24 December 2026. A note above the editor gives that date and links to an earlier version, that of 14 November 2026, at its copy next to this page. That copy opens the same files. The note's × closes the note in that browser until the next version.
 
 workbench86 is a single page application of plain JavaScript and CSS files, which the browser loads as they are. It runs from any static host, and most of it runs from `file://`. The page makes no request to another host: its two web fonts, Atkinson Hyperlegible Next and JetBrains Mono, are in `fonts/`, which the How to use page shares.

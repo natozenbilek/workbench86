@@ -11,7 +11,7 @@ workbench86 is a web page for the microprocessor lab. It has a code editor, an a
 
 Live site: <https://natozenbilek.github.io/workbench86/>. Step by step slides: <https://natozenbilek.github.io/workbench86/howto/>.
 
-In the lab, programs are written for Merlin, the assembler that comes with the board. A Merlin program with `INCLUDE PATCALLS.INC` assembles here unchanged. The simulator runs the same bytes that the upload sends to the board. This README describes the version of 23 December 2026.
+In the lab, programs are written for Merlin, the assembler that comes with the board. A Merlin program with `INCLUDE PATCALLS.INC` assembles here unchanged. The simulator runs the same bytes that the upload sends to the board. This README describes the version of 24 December 2026.
 
 ## Quick start
 

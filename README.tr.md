@@ -11,7 +11,7 @@ workbench86, mikroişlemciler laboratuvarı için bir web sayfasıdır. İçinde
 
 Site: <https://natozenbilek.github.io/workbench86/>. Adım adım anlatım (slaytlar): <https://natozenbilek.github.io/workbench86/howto/?lang=tr>.
 
-Labda programlar Merlin için, yani kartla birlikte gelen assembler için yazılır. `INCLUDE PATCALLS.INC` ile yazılmış bir Merlin programı burada da değişmeden assemble olur. Simülatörün çalıştırdığı byte'lar, karta gönderilen byte'ların aynısıdır. Bu README 23 Aralık 2026 sürümünü anlatıyor.
+Labda programlar Merlin için, yani kartla birlikte gelen assembler için yazılır. `INCLUDE PATCALLS.INC` ile yazılmış bir Merlin programı burada da değişmeden assemble olur. Simülatörün çalıştırdığı byte'lar, karta gönderilen byte'ların aynısıdır. Bu README 24 Aralık 2026 sürümünü anlatıyor.
 
 ## Hızlı başlangıç
 
