@@ -13,12 +13,6 @@ public commits of the same days, but for the first, committed on 2026-08-14.
 the copy kept in the folder `2026-12-10/`, and the release of that day. The builds before 2026-08-13 are not in the public history. Until
 2026-12-23 the releases had numbers too, which the older entries used.
 
-## Unreleased
-
-### Changed
-- How to use in the ⋮ menu opens the lessons. The slides are one link away:
-  Slides, on the first step of a lesson.
-
 ## 2026-12-24
 
 ### Page
@@ -46,8 +40,8 @@ the copy kept in the folder `2026-12-10/`, and the release of that day. The buil
   runs, and the text is shown beside the copy in the processor. Previous brings
   an earlier step back to read. The finished lessons are marked in the list of
   the lessons, and the welcome screen opens the next. In English and Turkish,
-  from the welcome screen, and from Lessons in the ⋮ menu and the command
-  palette.
+  from the welcome screen, and from How to use in the ⋮ menu and the command
+  palette. The slides are one link away: Slides, on the first step of a lesson.
 - In Safari, Run at 500 Hz ran about 250 instructions a second and at 100 Hz
   about 83, because Safari fires a page's timers less often. Both keep their
   speed now.
