@@ -1033,6 +1033,11 @@ const LESSONS = [{
         'Bir programda birden çok ORG olabilir. Her parça kendi C komutuyla gider, G de ilk instruction\'ın olduğu parçaya.'],
     },
     {
+      teaches: 'not tried on a board yet', pic: 'l-two-org', at: null, sees: 'komut',
+      say: ['Programs at 0100 were seen running on the board. Another place, or two ORGs, has not been tried on a board yet.',
+        '0100\'e yazılan programların kartta çalıştığı görüldü. Başka bir yer ya da iki ORG henüz kartta denenmedi.'],
+    },
+    {
       teaches: 'a command of your own', pic: 'l-type', at: null, sees: 'komut',
       say: ['You can type a command in the Terminal yourself, for example **G 0080:0100**.',
         'Terminal\'e komutu siz de yazabilirsiniz, örneğin **G 0080:0100**.'],

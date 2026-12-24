@@ -17,5 +17,5 @@
 <text class="tm f-amb" x="40" y="72" font-size="15" font-weight="700">workbench86 ... | last code: U03 | last upload: ...</text>
 <text class="tm f-text2" x="40" y="96" font-size="14" font-weight="600">=== UPLOAD: 6B @ 100H (C + ESC exit) ===</text>
 <text class="tm f-text2" x="40" y="116" font-size="14" font-weight="600">[WARN] No PAT: prompt after segment</text>
-<text class="tx f-amb m" x="340" y="150" font-size="16" font-weight="700">&#8593; Copy adds this line</text>
+<text class="tx f-amb m" x="340" y="150" font-size="16" font-weight="700">Copy adds the first line</text>
 </svg>

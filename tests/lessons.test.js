@@ -677,8 +677,9 @@ assemble('ORG 0500H\nMOV AL,5\nORG 0600H\nMOV AL,1');
 check('l: a command of your own is written after a >, as the drawing shows it', /serialRxLog \+= '> ' \+ cmd/.test(core), true);
 check('l: G goes to the first instruction, not to data before it', (function () { load('ORG 0500H\nX DB 1\nORG 0600H\nMOV AL,1'); return hex(progOrg, 4); })(), '0600');
 assemble('ORG 0500H\nMOV AL,5\nORG 0600H\nMOV AL,1');
+check('l: what has not been seen on a board is what the hardware guide says', [/tried on a board yet/.test(lesson.steps[7].say[0]), /Uploads at other ORGs have been checked against the model only/.test(readFile(TEST_ROOT + '/docs/hardware-guide.md'))], [true, true]);
 check('l: ORG puts the program where the drawings say', asmLines.filter(function (a) { return a.bytes.length; }).map(function (a) { return hex(a.addr, 4); }), ['0500', '0600']);
-check('l: an error of the board has the code it says', [RESULTS.error[0], tells(10, 'say', [RESULTS.error[0]]), readFile(TEST_ROOT + '/docs/hardware-guide.md').indexOf(said('l-e30', 'en').filter(function (t) { return /^ERROR/.test(t); })[0]) > 0], ['B01', true, true]);
+check('l: an error of the board has the code it says', [RESULTS.error[0], tells(11, 'say', [RESULTS.error[0]]), readFile(TEST_ROOT + '/docs/hardware-guide.md').indexOf(said('l-e30', 'en').filter(function (t) { return /^ERROR/.test(t); })[0]) > 0], ['B01', true, true]);
 
 // The thirteenth lesson: board mode, the label and the codes.
 begin(12); sentAt = null;

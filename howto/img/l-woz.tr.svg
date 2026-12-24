@@ -13,7 +13,7 @@
 </style></defs>
 <rect class="f-bg s-blu" x="50" y="14" width="250" height="120" rx="12" stroke-width="4"/>
 <text class="tm f-text" x="76" y="60" font-size="28" font-weight="700">\</text>
-<rect class="f-text" x="97" y="38" width="13" height="27" rx="0" stroke-width="0"/>
+<rect class="f-text" x="76" y="76" width="13" height="27" rx="0" stroke-width="0"/>
 <text class="tx f-blu m" x="175" y="164" font-size="19" font-weight="700">Apple I, 1976</text>
 <rect class="f-bg s-grn" x="380" y="14" width="250" height="120" rx="12" stroke-width="4"/>
 <text class="tm f-text" x="406" y="60" font-size="28" font-weight="700">PAT:</text>

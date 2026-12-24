@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 184" width="680" height="184" role="img" aria-labelledby="l-go-en-t l-go-en-d" lang="en">
 <title id="l-go-en-t">The G command</title>
-<desc id="l-go-en-d">In the terminal TX: G 0080:0100. The program starts to loop on the board, and the label becomes BOARD RUNNING.</desc>
+<desc id="l-go-en-d">In the terminal TX: G 0080:0100. The program starts to loop on the board, and the label goes from UPLOADING to BOARD RUNNING.</desc>
 <defs><style>
 .wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
 .wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
@@ -24,8 +24,8 @@
 <text class="tm f-amb m" x="608" y="130" font-size="13" font-weight="700">EB</text>
 <text class="tm f-amb m" x="635" y="130" font-size="13" font-weight="700">FA</text>
 <rect class="f-bg s-text3" x="20" y="152" width="186" height="28" rx="5" stroke-width="1.5"/>
-<circle class="f-text3" cx="34" cy="166" r="6"/>
-<text class="tm f-text2" x="48" y="172" font-size="16" font-weight="700">BOARD</text>
+<circle class="f-blu" cx="34" cy="166" r="6"/>
+<text class="tm f-blu" x="48" y="172" font-size="16" font-weight="700">UPLOADING</text>
 <g data-go="0,0" data-at="0" data-dur="200" opacity="0"><text class="tm f-blu" x="36" y="72" font-size="20" font-weight="700">TX: G 0080:0100</text></g>
 <g data-go="0,0" data-at="300" data-dur="200" opacity="0"><path class="n s-amb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M589,90 A22,22 0 1 1 567,68 m-7,-7 l7,7 l-7,7"/></g>
 <g data-go="0,0" data-at="300" data-dur="200" opacity="0"><rect class="f-bg" x="23" y="155" width="180" height="22" rx="0" stroke-width="0"/>
