@@ -20,7 +20,8 @@ Bağlantılar ve tarayıcı:
   bir web sayfasının seri portu kullanmasını sağlayan tarayıcı özelliğidir. WebSerial
   olmayan bir tarayıcıda **Device** ve **Upload and Run** düğmeleri gri kalır.
 - **Adım adım anlatım (57 slayt):** https://natozenbilek.github.io/workbench86/howto/?lang=tr
-  Sayfanın üst çubuğundaki ⋮ menüsünde bulunan **How to use** da bu sayfayı açar.
+  Aynı anlatımın sayfa üzerinde yapılan hali derslerdir: üst çubuktaki ⋮ menüsünde
+  **How to use**.
 
 ---
 

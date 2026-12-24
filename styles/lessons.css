@@ -19,6 +19,8 @@
 .lesson-hd { font-size: var(--fs-xs); line-height: 1.4; color: var(--text2); }
 .lesson-hd b { margin-right: var(--sp-3); font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
 #lessonAt { white-space: nowrap; }
+#lessonSlides:not([hidden]) { display: inline-block; margin-left: var(--sp-3); padding: var(--sp-2) 0; color: inherit; text-decoration: underline; }
+#lessonSlides:hover { color: var(--text); }
 #lessonPick {
   max-width: 180px;
   margin-right: var(--sp-2);
@@ -99,7 +101,7 @@
 @media (max-width: 768px) {
   .lesson {
     position: relative;
-    grid-template-columns: 1fr auto auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
     width: auto;
     flex-shrink: 0;
     padding: var(--sp-3) var(--sp-4);
@@ -108,6 +110,7 @@
     box-shadow: none;
   }
   .lesson.pic { width: auto; }
+  #lessonPick { max-width: min(180px, 100%); }
   #lessonPic svg { min-width: calc(var(--w) * .52); }   /* the words stay readable: a wide drawing scrolls sideways */
   #lessonSay { font-size: var(--fs-sm); min-height: 3em; }
   #lessonGo { grid-column: 3; grid-row: 1; }

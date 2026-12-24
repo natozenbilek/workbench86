@@ -9,8 +9,8 @@ cabling, browser requirements, the first connection, what the terminal output
 means, and what to do when a step fails.
 
 For a step-by-step walkthrough with screenshots, see the How to use page,
-<https://natozenbilek.github.io/workbench86/howto/>, which the app's ⋮ menu
-also links to (Turkish: add `?lang=tr`).
+<https://natozenbilek.github.io/workbench86/howto/> (Turkish: add
+`?lang=tr`). How to use in the app's ⋮ menu opens the same guide as lessons.
 
 Everything below was checked against the code in `app/serial/core.js`,
 `app/serial/upload.js`, `app/editor/features.js`, `core/cpu/core.js`,

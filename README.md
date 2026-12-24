@@ -74,7 +74,7 @@ Each address keeps its own files. The files you made on the live site do not app
 ## Documentation
 
 - [docs/manual.md](docs/manual.md): everything the page does, and how: files, the editor, the debugger and its steps, the ports, the upload, the transpiler, the grader, the keyboard shortcuts and the tests.
-- The How to use page: 57 slides in Turkish and English, from working in the simulator to the board's error codes. Open it from How to use in the ⋮ menu of the top bar, or at <https://natozenbilek.github.io/workbench86/howto/>.
+- The How to use page: 57 slides in Turkish and English, from working in the simulator to the board's error codes. Open it from Slides on the first step of a lesson, or at <https://natozenbilek.github.io/workbench86/howto/>.
 - [docs/hardware-guide.md](docs/hardware-guide.md): connecting the board, uploading and what to do when it goes wrong.
 - [docs/lab-hizli-kullanim.md](docs/lab-hizli-kullanim.md): the lab handout, in Turkish.
 - [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md): what is still open, or not yet seen on a board.

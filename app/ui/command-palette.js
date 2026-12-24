@@ -29,7 +29,7 @@ function liveGoCmd(dir) {
     { label: 'ISA Guide',          key: 'F1',         run: () => openGuide() },
     { label: 'Connect Device',     key: '',           run: () => serialConnect() },
     { label: 'Upload Program',     key: '',           run: () => uploadProgram() },
-    { label: 'Lessons',            key: '',           run: () => lessonStart() },   // app/lessons/ui.js
+    { label: 'How to use: lessons', key: '',           run: () => lessonStart() },   // app/lessons/ui.js
     { label: 'New File',           key: '',           run: () => newEmptyFile() },
     { label: 'Open File from Computer', key: '',      run: () => document.getElementById('openFile').click() },
     { label: 'Download Current File',   key: 'Ctrl+S', run: () => downloadCurrent() },

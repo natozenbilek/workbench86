@@ -74,7 +74,7 @@ Her adres kendi dosyalarını tutar. Canlı sitede açtığınız dosyalar `loca
 ## Belgeler
 
 - [docs/lab-hizli-kullanim.md](docs/lab-hizli-kullanim.md): laba gelmeden önce okunacak kısa kılavuz.
-- How to use sayfası: simülatörde çalışmaktan kartın hata kodlarına kadar 57 slayt, Türkçe ve İngilizce. Üst çubuktaki ⋮ menüsünün How to use maddesi onu açar; adresi <https://natozenbilek.github.io/workbench86/howto/?lang=tr>.
+- How to use sayfası: simülatörde çalışmaktan kartın hata kodlarına kadar 57 slayt, Türkçe ve İngilizce. Bir dersin ilk adımındaki Slaytlar bağlantısı onu açar; adresi <https://natozenbilek.github.io/workbench86/howto/?lang=tr>.
 - [docs/manual.tr.md](docs/manual.tr.md): sayfanın yaptığı her şey ve nasıl yaptığı: dosyalar, editör, debugger ve adımları, portlar, yükleme, transpiler, notlandırıcı, kısayollar ve testler.
 - [docs/hardware-guide.md](docs/hardware-guide.md): kartı bağlamak, yüklemek ve bir şey ters gidince yapılacaklar (İngilizce).
 - [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md): açık kalanlar ve kartta henüz denenmemiş olanlar (İngilizce).

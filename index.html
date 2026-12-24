@@ -107,8 +107,7 @@
     <span class="hd-overflow">
       <button class="b b-out hd-overflow-btn" onclick="toggleOverflowMenu()" data-tip="How to use, Guide, theme, source code" aria-label="More actions">&#8942;</button>
       <div class="hd-overflow-menu" id="overflowMenu">
-        <button class="b" onclick="toggleOverflowMenu();lessonStart()">Lessons</button>
-        <a href="howto/" class="b hd-home-link">How to use</a>
+        <button class="b" onclick="toggleOverflowMenu();lessonStart()">How to use</button>
         <button class="b" onclick="openGuide();toggleOverflowMenu()">ISA Guide <span class="menu-key">F1</span></button>
         <button class="b" id="themeBtn" onclick="toggleTheme();toggleOverflowMenu();document.querySelector('.hd-overflow-btn').focus()">Theme: Dark</button>
         <a href="https://github.com/natozenbilek/workbench86" class="b" target="_blank" rel="noopener noreferrer" onclick="toggleOverflowMenu();document.querySelector('.hd-overflow-btn').focus()">Source code (AGPL)</a>
@@ -120,7 +119,7 @@
 </header>
 <!-- A lesson: what to do next, on the page itself (app/lessons/ui.js) -->
 <section class="lesson" id="lesson" tabindex="-1" aria-label="Lesson" hidden>
-  <div class="lesson-hd"><b id="lessonTitle"></b><select id="lessonPick" onchange="lessonStart(this.value)" hidden></select><span id="lessonAt"></span></div>
+  <div class="lesson-hd"><b id="lessonTitle"></b><select id="lessonPick" onchange="lessonStart(this.value)" hidden></select><span id="lessonAt"></span><a id="lessonSlides" href="howto/"></a></div>
   <div id="lessonPic" aria-hidden="true" hidden></div>
   <p id="lessonSay" aria-live="polite"></p>
   <dl id="lessonPair" hidden><dt></dt><dd></dd><dt></dt><dd></dd></dl>

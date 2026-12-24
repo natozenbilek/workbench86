@@ -820,4 +820,8 @@ check('the speed a reload of the page goes back to is the one the third lesson s
 check('q: with the 0 in front it is a number, without it the box', ['0AH', 'AH'].map(function (n) { load('MOV AH,' + n); return asmLines[0].bytes; }), [[0xB4, 0x0A], [0x8A, 0xE4]]);
 check('q: the card, its Queue and its Clear are on the page by those names', ['aria-label="Keypad"', '>Queue<', '>Clear<', 'id="kpClear"', 'id="kpQueue"', 'data-key="'].filter(function (x) { return BOARD.indexOf(x) < 0; }), []);
 
+var MENU = readFile(TEST_ROOT + '/index.html').split('id="overflowMenu"')[1].split('</div>')[0];
+check('How to use in the menu opens the lessons, and nothing else there does', [/lessonStart\(\)">How to use</.test(MENU), MENU.split('lessonStart').length, MENU.indexOf('howto/')], [true, 2, -1]);
+check('the slides are one link away, in the lesson', /<a [^>]*id="lessonSlides" href="howto\/"/.test(readFile(TEST_ROOT + '/index.html')), true);
+
 report('lessons');

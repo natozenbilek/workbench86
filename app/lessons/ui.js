@@ -40,7 +40,7 @@ function lessonWelcome() {
   if (done.length) to.textContent = done.length < LESSONS.length ? 'Next lesson: ' + lessonAhead(done).title[0] : 'Lessons: open one again';
 }
 const LESSON_WORDS = {
-  next: ['Next', 'Sonraki'], prev: ['Previous', 'Önceki'], open: ['Open it', 'Aç'], send: ['Send', 'Gönder'], more: ['Next lesson', 'Sonraki ders'], end: ['End the lesson', 'Dersi bitir'], pick: ['Choose a lesson', 'Ders seçin'], close: ['Close the lesson', 'Dersi kapat'],
+  next: ['Next', 'Sonraki'], prev: ['Previous', 'Önceki'], open: ['Open it', 'Aç'], send: ['Send', 'Gönder'], more: ['Next lesson', 'Sonraki ders'], end: ['End the lesson', 'Dersi bitir'], pick: ['Choose a lesson', 'Ders seçin'], close: ['Close the lesson', 'Dersi kapat'], slides: ['Slides', 'Slaytlar'],
   mine: ['Your text', 'Metniniz'], theirs: ['In the processor', 'İşlemcide'],
   away: ['The lesson goes on in its own program. Open it to continue.', 'Ders kendi programında sürüyor. Devam etmek için onu açın.'],
   locked: ['A board is connected, so the simulator is paused. Press **Disconnect** or **Simulate anyway** to go on with the lesson.',
@@ -300,6 +300,8 @@ function lessonLook() {
     go.hidden = !btn; go.textContent = btn;
     let prev = document.getElementById('lessonPrev');
     prev.hidden = !L.at; prev.lastElementChild.textContent = LESSON_WORDS.prev[tr]; prev.setAttribute('aria-label', LESSON_WORDS.prev[tr]);
+    let slides = document.getElementById('lessonSlides');   // the same course to read: the How to use page, in the same language
+    slides.hidden = L.at > 0; slides.textContent = LESSON_WORDS.slides[tr];
     document.getElementById('lessonLangBtn').hidden = L.at > 0;   // chosen once, on the first step, and remembered
     document.getElementById('lessonLangBtn').textContent = tr ? 'EN' : 'TR';
     document.getElementById('lessonLangBtn').setAttribute('aria-label', tr ? 'Read the lesson in English' : 'Dersi Türkçe oku');
