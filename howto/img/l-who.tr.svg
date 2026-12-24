@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 186" width="680" height="186" role="img" aria-labelledby="l-who-tr-t l-who-tr-d" lang="tr">
 <title id="l-who-tr-t">Hatayı kim yazar</title>
-<desc id="l-who-tr-d">Error U01'i sayfa yazar, ERROR 30'u kart. Sayfa, ERROR 30'u görünce Error B01 yazar.</desc>
+<desc id="l-who-tr-d">Error U01'i sayfa yazar, ERROR 30'u kart. Upload and Run'dan sonra ERROR 30 gelirse sayfa da Error B01 yazar.</desc>
 <defs><style>
 .wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
 .wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}

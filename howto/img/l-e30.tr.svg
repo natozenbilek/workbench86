@@ -30,7 +30,7 @@
 <rect class="f-bg s-text3" x="24" y="92" width="632" height="92" rx="8" stroke-width="3"/>
 <path class="n s-text3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M24,122 h632"/>
 <text class="tx f-text2" x="38" y="113" font-size="15" font-weight="700">Terminal</text>
-<g data-go="0,0" data-at="0" data-dur="200" opacity="0"><text class="tm f-blu" x="40" y="142" font-size="16" font-weight="700">TX: G 0080:0500</text>
+<g data-go="0,0" data-at="0" data-dur="200" opacity="0"><text class="tm f-blu" x="40" y="142" font-size="16" font-weight="700">&gt; G 0080:0500</text>
 <path class="n s-red" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M500,108 V84 m-7,9 l7,-9 l7,9"/></g>
 <g data-go="0,0" data-at="1100" data-dur="200" opacity="0"><text class="tm f-red" x="40" y="170" font-size="18" font-weight="700">ERROR 30 : Invalid Opcode Exception</text></g>
 </svg>

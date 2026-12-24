@@ -671,8 +671,11 @@ var WAIT_G = +/'G 0080:' \+ addrStr \+ '\\r\\n', PAT_PROMPT, (\d+), gen/.exec(co
   check('l ' + l + ': the lines of U01 are those of the page', [up.indexOf('[WARN] No PAT: prompt.') > 0 && said('l-u01', l).indexOf('[WARN] No PAT: prompt.') > 0, said('l-u01', l).some(function (t) { return t === '[Error ' + RESULTS['no-prompt'][0] + '] ' + RESULTS['no-prompt'][1].split('. ')[0] + '.'; }), said('l-code', l).slice(-3).filter(function (t) { return RESULTS['no-prompt'][1].indexOf(t.replace(' ...', '').slice(0, 30)) > 0; }).length], [true, true, 2]);
   check('l ' + l + ': and the line of the fix', core.indexOf(said('l-u01-fix', l).filter(function (t) { return /^\[OK\]/.test(t); })[0]) > 0, true);
   check('l ' + l + ': the marked byte and its warning', [said('l-mark', l).filter(function (t) { return t === '[!]'; }).length, up.indexOf(" byte(s) got no reply from the board.") > 0 && said('l-mark', l).some(function (t) { return t === '[Warning W02] 1 byte(s) got no reply from the board.'; }), said('l-mark', l).join(' ').replace('[!] ', '').indexOf(CODES.join(' ')) > 0, drawn('l-mark', l).indexOf(' ' + CODES.join(' ').replace('05', '05 [!]') + '.') > 0], [1, true, true, true]);
-  check('l ' + l + ': the program is at 0100, and G goes elsewhere', [said('l-e30', l).slice(0, 7).join(' '), said('l-e30', l).indexOf('TX: G 0080:0500') > 0], [CODES.join(' ') + ' ' + START, true]);
+  check('l ' + l + ': the program is at 0100, and G goes elsewhere', [said('l-e30', l).slice(0, 7).join(' '), said('l-e30', l).indexOf('&gt; G 0080:0500') > 0], [CODES.join(' ') + ' ' + START, true]);
 });
+assemble('ORG 0500H\nMOV AL,5\nORG 0600H\nMOV AL,1');
+check('l: a command of your own is written after a >, as the drawing shows it', /serialRxLog \+= '> ' \+ cmd/.test(core), true);
+check('l: G goes to the first instruction, not to data before it', (function () { load('ORG 0500H\nX DB 1\nORG 0600H\nMOV AL,1'); return hex(progOrg, 4); })(), '0600');
 assemble('ORG 0500H\nMOV AL,5\nORG 0600H\nMOV AL,1');
 check('l: ORG puts the program where the drawings say', asmLines.filter(function (a) { return a.bytes.length; }).map(function (a) { return hex(a.addr, 4); }), ['0500', '0600']);
 check('l: an error of the board has the code it says', [RESULTS.error[0], tells(10, 'say', [RESULTS.error[0]]), readFile(TEST_ROOT + '/docs/hardware-guide.md').indexOf(said('l-e30', 'en').filter(function (t) { return /^ERROR/.test(t); })[0]) > 0], ['B01', true, true]);
@@ -766,6 +769,9 @@ check('p: the timer sends the interrupt, and the place is kept to come back to',
 check('p: with the door closed the request waits, and STI lets it in', (function () {
   irqPending = 4; sf(IF_, 0); checkInterrupts(); var shut = irqPending; sf(IF_, 1); checkInterrupts(); return [shut, irqPending];
 })(), [4, 0]);
+check('p: an INT of the program does not wait at the door, so the step speaks of the timer', (function () {
+  load('CLI\nINT 28H\n'); execOne(); var shut = gf(IF_); execOne(); return [shut, tells(11, 'say', ['timer'])];
+})(), [0, true]);
 check('p: STI and CLI are what the drawings say, and the example closes, writes and opens', [['l-int-sti', 'STI', 'en'], ['l-int-cli', 'CLI', 'en'], ['l-int-sti', 'STI', 'tr'], ['l-int-cli', 'CLI', 'tr']].filter(function (d) { return said(d[0], d[2]).indexOf(d[1]) < 0; }).concat(/\n\s+CLI\b[\s\S]*ES:\[0094H\][\s\S]*\n\s+STI\b/.test(readFile(TEST_ROOT + '/examples/assignments/pa28-timer-piezo-1khz.asm'))), [true]);
 var pa26 = readFile(TEST_ROOT + '/examples/assignments/pa26-irq2-counter.asm'); assemble(pa26);
 ['en', 'tr'].forEach(function (l) {
@@ -783,31 +789,34 @@ check('q1: waits for its program', look(), [1, false, null]);
 tab = lesson.key; load(K); setAL(0);
 check('q1: the middle line is the one it says', [look(), asmLines.length, asmLines[1].bytes], [[1, true, null], 3, [0xCD, 0x28]]);
 check('q2: AH is read', next(), [2, true, null]);
-check('q3: the number is that of the call that gives a key', [next(), asmLines[0].bytes[1], tells(3, 'say', ['0' + hex(PATCALLS.GETIN, 2)[1] + 'H'])], [[3, true, null], PATCALLS.GETIN, true]);
-check('q4: waits for two Steps', next(), [4, false, null]);
+check('q3: the 0 in front is read', next(), [3, true, null]);
+check('q4: the number is that of the call that gives a key', [next(), asmLines[0].bytes[1], tells(4, 'say', ['0' + hex(PATCALLS.GETIN, 2)[1] + 'H'])], [[4, true, null], PATCALLS.GETIN, true]);
+check('q5: waits for two Steps', next(), [5, false, null]);
 step(); step();
-check('q4: done, and AL is as it says', [look(), tells(4, 'then', [hex(getAL(), 2)])], [[4, true, null], true]);
-check('q5: waits for the card', next(), [5, false, null]);
+check('q5: done, and AL is as it says', [look(), tells(5, 'then', [hex(getAL(), 2)])], [[5, true, null], true]);
+check('q6: waits for the card', next(), [6, false, null]);
 page.keypad = true;
-check('q5: done when it is open', look(), [5, true, null]);
-check('q6: waits for the key', next(), [6, false, null]);
+check('q6: done when it is open', look(), [6, true, null]);
+check('q7: waits for the key', next(), [7, false, null]);
 keyQueueAdd('3'.charCodeAt(0)); keyQueueAdd(KEY5);
-check('q6: another key in front of it: Clear first', look(), [6, false, 'clear']);
-keyQueueClear(); check('q6: and the key again', look(), [6, false, null]);
+check('q7: another key in front of it: Clear first', look(), [7, false, 'clear']);
+keyQueueClear(); check('q7: and the key again', look(), [7, false, null]);
 keyQueueAdd(KEY5);
-check('q6: done, and what waits is as it says', [look(), tells(6, 'then', [hex(keyQueue[0], 2)])], [[6, true, null], true]);
-check('q7: the codes are those of the keys', [next(), tells(7, 'say', ['0', '1', '5'].map(function (c) { return hex(c.charCodeAt(0), 2); }))], [[7, true, null], true]);
-check('q8: waits for three Steps', next(), [8, false, null]);
+check('q7: done, and what waits is as it says', [look(), tells(7, 'then', [hex(keyQueue[0], 2)])], [[7, true, null], true]);
+check('q8: the codes are those of the keys', [next(), tells(8, 'say', ['0', '1', '5'].map(function (c) { return hex(c.charCodeAt(0), 2); }))], [[8, true, null], true]);
+check('q9: waits for three Steps', next(), [9, false, null]);
 keyQueueClear(); step(); step(); step();
-check('q8: the key was cleared: back to where it is pressed', look(), [6, false, 'back']);
+check('q9: the key was cleared: back to where it is pressed', look(), [7, false, 'back']);
 back(); back(); back(); keyQueueAdd(KEY5);
-check('q8: pressed again', [look(), next(), next()], [[6, true, null], [7, true, null], [8, false, null]]);
+check('q9: pressed again', [look(), next(), next()], [[7, true, null], [8, true, null], [9, false, null]]);
 var went = []; for (var kk = 0; kk < 3; kk++) { went.push(K.split('\n')[barLine() - 1].replace(/^\w+:/, '').trim().split(' ')[0]); step(); }
-check('q8: done, by the instructions it says, and the key is in AL', [look(), tells(8, 'say', [went.join(', ')]), tells(8, 'then', [hex(getAL(), 2)]), keyQueue.length], [[8, true, null], true, true, 0]);
-check('q9 to q11: the codes of the board, the end, then the drawing', [next(), next(), next()], [[9, true, null], [10, true, null], [11, true, null]]);
-check('q10: the job of the end has the number it says', tells(10, 'say', [' ' + hex(PATCALLS.EXIT, 2) + 'H']), true);
-check('q11: the drawing has the key, its code twice and the call', ['en', 'tr'].map(function (l) { var t = said('l-key', l); return [t.indexOf('5') >= 0, t.filter(function (x) { return x === hex(KEY5, 2); }).length, t.indexOf('INT 28H') > 0]; }), [[true, 2, true], [true, 2, true]]);
+check('q9: done, by the instructions it says, and the key is in AL', [look(), tells(9, 'say', [went.join(', ')]), tells(9, 'then', [hex(getAL(), 2)]), keyQueue.length], [[9, true, null], true, true, 0]);
+check('q10 to q12: the codes of the board, the end, then the drawing', [next(), next(), next()], [[10, true, null], [11, true, null], [12, true, null]]);
+check('q11: the job of the end has the number it says', tells(11, 'say', [' ' + hex(PATCALLS.EXIT, 2) + 'H']), true);
+check('q12: the drawing has the key, its code twice and the call', ['en', 'tr'].map(function (l) { var t = said('l-key', l); return [t.indexOf('5') >= 0, t.filter(function (x) { return x === hex(KEY5, 2); }).length, t.indexOf('INT 28H') > 0]; }), [[true, 2, true], [true, 2, true]]);
 var BOARD = readFile(TEST_ROOT + '/app/panels/board.js');
+check('the speed a reload of the page goes back to is the one the third lesson says', [/<option value="20" selected/.test(readFile(TEST_ROOT + '/index.html')), L.LESSONS[2].steps[10].say.every(function (t) { return / 20 Hz/.test(t); })], [true, true]);
+check('q: with the 0 in front it is a number, without it the box', ['0AH', 'AH'].map(function (n) { load('MOV AH,' + n); return asmLines[0].bytes; }), [[0xB4, 0x0A], [0x8A, 0xE4]]);
 check('q: the card, its Queue and its Clear are on the page by those names', ['aria-label="Keypad"', '>Queue<', '>Clear<', 'id="kpClear"', 'id="kpQueue"', 'data-key="'].filter(function (x) { return BOARD.indexOf(x) < 0; }), []);
 
 report('lessons');

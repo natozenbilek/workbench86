@@ -272,8 +272,8 @@ const LESSONS = [{
     },
     {
       teaches: null, kind: 'last', at: 'speed', text: 0, prog: 0, ic: null,
-      say: ['Run goes on until the program ends or you press Pause. Its speed stays at Max until you choose another.',
-        'Run, program bitene ya da siz Pause\'a basana kadar sürer. Hızı, siz değiştirene kadar Max kalır.'],
+      say: ['Run goes on until the program ends or you stop it. Its speed stays at Max, and a reload of the page makes it 20 Hz again.',
+        'Run, program bitene ya da siz durdurana kadar sürer. Hızı Max kalır, sayfayı yenilerseniz 20 Hz\'e döner.'],
     },
   ],
 }, {
@@ -707,8 +707,8 @@ const LESSONS = [{
     },
     {
       teaches: 'baud', pic: 'l-baud', at: null,
-      say: ['The number of bits in a second is called **baud**. In step 4 the bits went at 4 baud, and the line of the board is 9600 baud.',
-        'Bir saniyede giden bit sayısına **baud** denir. 4. adımda bitler 4 baud hızla gitti, kartın hattı ise 9600 baud.'],
+      say: ['On this line the number of bits in a second is called **baud**. In step 4 the bits went at 4 baud, and the line of the board is 9600 baud.',
+        'Bu hatta bir saniyede giden bit sayısına **baud** denir. 4. adımda bitler 4 baud hızla gitti, kartın hattı ise 9600 baud.'],
     },
     {
       teaches: 'how long a bit is', pic: 'l-bit-time', at: null,
@@ -787,8 +787,8 @@ const LESSONS = [{
     },
     {
       teaches: 'same settings', pic: 'l-match', at: null,
-      say: ['Both sides must use the same speed and the same 8N2. If not, the letters read make no sense.',
-        'İki tarafta da hız ve 8N2 aynı olmalı. Yoksa anlamsız harfler okunur.'],
+      say: ['Both sides must use the same speed and the same 8N2. If the speeds differ, the letters read make no sense.',
+        'İki tarafta da hız ve 8N2 aynı olmalı. Hızlar farklıysa anlamsız harfler okunur.'],
     },
     {
       teaches: 'how long a letter is', pic: 'l-frame-time', at: null,
@@ -856,8 +856,8 @@ const LESSONS = [{
     },
     {
       teaches: 'state', at: 'state', sees: 'BOARD',
-      say: ['On the page the word BOARD comes here. It stays as long as the board is connected.',
-        'BOARD yazısı sayfada burada çıkar. Kart bağlı olduğu sürece kalır.'],
+      say: ['On the page the word BOARD comes here. It says that the board is connected.',
+        'BOARD yazısı sayfada burada çıkar. Kartın bağlı olduğunu söyler.'],
     },
     {
       teaches: 'monitor', pic: 'l-monitor', at: null, sees: ['komut', 'PAT'],   // a command of the monitor, not an instruction
@@ -871,8 +871,8 @@ const LESSONS = [{
     },
     {
       teaches: 'PAT', kind: 'send', pic: 'l-pat', at: null, btn: ['PAT RESET', 'PAT RESET'], sees: ['RESET', 'komut'],
-      say: ['Connecting does not start the monitor. A button on the board does, not the Reset of the page: press PAT RESET.',
-        'Bağlanmak monitor\'ü başlatmaz. Onu sayfadaki Reset değil, karttaki bir düğme başlatır: PAT RESET\'e basın.'],
+      say: ['When you connect, the monitor writes nothing. The button that starts it again is on the board, not the Reset of the page: press PAT RESET.',
+        'Bağlanınca monitor bir şey yazmaz. Onu baştan başlatan düğme kartta, sayfadaki Reset değil: PAT RESET\'e basın.'],
       then: ['The board wrote **PAT:**. The monitor is ready and waits for a command.',
         'Kart **PAT:** yazdı. Monitor hazır, komut bekliyor.'],
     },
@@ -905,8 +905,8 @@ const LESSONS = [{
   steps: [
     {
       teaches: 'Upload and Run', at: 'upload',
-      say: ['**Upload and Run** sends your program to the board. It can be pressed once a board is connected.',
-        '**Upload and Run** programınızı karta gönderir. Kart bağlanınca basılabilir olur.'],
+      say: ['**Upload and Run** sends your program to the board. Connect the board with Device first.',
+        '**Upload and Run** programınızı karta gönderir. Önce kartı Device ile bağlayın.'],
     },
     {
       teaches: 'three jobs', pic: 'l-up3', at: null,
@@ -1002,8 +1002,8 @@ const LESSONS = [{
     },
     {
       teaches: 'error codes', pic: 'l-code', at: null,
-      say: ['Every error of the page has a code like this. U is for upload, and the sentence beside the code says what to do.',
-        'Sayfanın yazdığı her hatanın böyle bir kodu var. U yükleme demektir, kodun yanındaki cümle de ne yapacağınızı söyler.'],
+      say: ['Every error the page writes about the board has a code like this. U is for upload, and the sentence beside the code says what to do.',
+        'Sayfanın kartla ilgili yazdığı her hatanın böyle bir kodu var. U yükleme demektir, kodun yanındaki cümle de ne yapacağınızı söyler.'],
     },
     {
       teaches: 'back at PAT', kind: 'send', pic: 'l-u01-fix', at: null, btn: ['PAT RESET', 'PAT RESET'], sees: 'RESET',
@@ -1029,8 +1029,8 @@ const LESSONS = [{
     },
     {
       teaches: 'two pieces', pic: 'l-two-org', at: null, sees: 'komut',
-      say: ['A program may have more than one ORG. Each piece goes with a C of its own, and G goes to the first one in the text.',
-        'Bir programda birden çok ORG olabilir. Her parça kendi C komutuyla gider, G de metinde ilk yazılan parçaya.'],
+      say: ['A program may have more than one ORG. Each piece goes with a C of its own, and G goes to the piece with the first instruction.',
+        'Bir programda birden çok ORG olabilir. Her parça kendi C komutuyla gider, G de ilk instruction\'ın olduğu parçaya.'],
     },
     {
       teaches: 'a command of your own', pic: 'l-type', at: null, sees: 'komut',
@@ -1038,16 +1038,16 @@ const LESSONS = [{
         'Terminal\'e komutu siz de yazabilirsiniz, örneğin **G 0080:0100**.'],
     },
     {
-      teaches: 'ERROR', kind: 'send', pic: 'l-e30', at: null, btn: ['G', 'G'], sees: 'komut',
-      say: ['Now name a place with no program to the board, 0500: press G.',
-        'Şimdi karta programın olmadığı bir yer söyleyin, 0500: G düğmesine basın.'],
+      teaches: 'ERROR', kind: 'send', pic: 'l-e30', at: null, btn: ['Enter', 'Enter'], sees: 'komut',
+      say: ['Say you typed a place with no program, 0500. Press Enter.',
+        'Diyelim programın olmadığı bir yer yazdınız, 0500. Enter\'a basın.'],
       then: ['Your program is not there, only odd bytes. The board met one it does not know and wrote **ERROR 30**.',
         'Orada programınız yok, rastgele byte\'lar var. Kart tanımadığı birine rastladı ve **ERROR 30** yazdı.'],
     },
     {
       teaches: 'who writes it', pic: 'l-who', at: null,
-      say: ['Error U01 is written by the page, ERROR 30 by the board. When the page sees an error of the board it writes Error B01.',
-        'Error U01\'i sayfa yazar, ERROR 30\'u kart. Sayfa, kartın bir hatasını görünce Error B01 yazar.'],
+      say: ['Error U01 is written by the page, ERROR 30 by the board. If the board writes one after Upload and Run, the page adds Error B01.',
+        'Error U01\'i sayfa yazar, ERROR 30\'u kart. Upload and Run\'dan sonra kart hata yazarsa sayfa da Error B01 yazar.'],
     },
     {
       teaches: 'the same place', pic: 'l-same-place', at: null,
@@ -1080,8 +1080,8 @@ const LESSONS = [{
       teaches: 'board mode', kind: 'send', pic: 'l-lock', at: null, btn: ['Connect', 'Bağlan'],
       say: ['When a board connects, one more thing changes on the page. Press Connect.',
         'Kart bağlanınca sayfada bir şey daha değişir. Bağlan\'a basın.'],
-      then: ['The Debug panel is locked. What you upload runs on the board, and the board does not send back what is in its boxes.',
-        'Debug paneli kilitlendi. Yüklediğiniz program kartta çalışır, kart da kendi kutularındaki sayıları geri göndermez.'],
+      then: ['The Debug panel is locked. What you upload runs on the board. While it runs, the board does not send what is in its boxes.',
+        'Debug paneli kilitlendi. Yüklediğiniz program kartta çalışır. O sırada kart, kutularındaki sayıları göndermez.'],
     },
     {
       teaches: 'what stays open', pic: 'l-open-shut', at: null,
@@ -1097,13 +1097,13 @@ const LESSONS = [{
     },
     {
       teaches: 'the label with no board', pic: 'l-pill-sim', at: null, sees: ['READY', 'RUNNING'],
-      say: ['You know the word at the lower left. With no board it tells about the simulator: READY or RUNNING.',
-        'Sol alttaki durum yazısını biliyorsunuz. Kart yokken simülatörü anlatır: READY ya da RUNNING.'],
+      say: ['You know the word at the lower left. With no board it tells about the simulator, for example READY or RUNNING.',
+        'Sol alttaki durum yazısını biliyorsunuz. Kart yokken simülatörü anlatır, örneğin READY ya da RUNNING.'],
     },
     {
       teaches: 'the label with a board', kind: 'send', pic: 'l-pill-board', at: null, btn: ['Upload and Run', 'Upload and Run'], sees: ['BOARD', 'RUNNING', 'RESET'],
-      say: ['With a board it shows what the board is doing. Press Upload and Run and watch it.',
-        'Kart bağlıyken kartın ne yaptığını gösterir. Upload and Run\'a basıp yazıyı izleyin.'],
+      say: ['While the panel is locked it shows what the board is doing. Press Upload and Run and watch it.',
+        'Panel kilitliyken kartın ne yaptığını gösterir. Upload and Run\'a basıp yazıyı izleyin.'],
       then: ['While it says BOARD RUNNING the board does not listen. Press PAT RESET before the next upload.',
         'BOARD RUNNING yazarken kart dinlemez. Bir sonraki yüklemeden önce PAT RESET\'e basın.'],
     },
@@ -1114,13 +1114,13 @@ const LESSONS = [{
     },
     {
       teaches: 'codes with C', pic: 'l-c-codes', at: null,
-      say: ['C is for the connection. With C01 another tab of the browser or another program holds the port.',
+      say: ['C is for the connection. With C01 another tab of the browser or another program is probably holding the port.',
         'C, bağlantı demektir. C01\'de portu tarayıcının başka bir sekmesi ya da başka bir program tutuyordur.'],
     },
     {
       teaches: 'codes with A', pic: 'l-a-codes', at: null,
-      say: ['With an A code nothing went to the board. The most common is A02: Assemble found an error in your program.',
-        'A kodunda karta hiçbir şey gitmemiştir. En sık görüleni A02: Assemble programınızda hata bulmuştur.'],
+      say: ['With an A code nothing went to the board. For example A02: Assemble found an error in your program.',
+        'A kodunda karta hiçbir şey gitmemiştir. Örneğin A02: Assemble programınızda hata bulmuştur.'],
     },
     {
       teaches: 'codes with W', pic: 'l-noise', at: null,
@@ -1166,13 +1166,13 @@ const LESSONS = [{
     },
     {
       teaches: 'the way on the map', pic: 'l-map-cable', at: null, sees: ['USB', 'RS'],
-      say: ['Then comes the way to the board: USB, the converter and the RS-232 cable. The bits go this way as 9600 8N2.',
-        'Sonra karta giden yol gelir: USB, çevirici ve RS-232 kablosu. Bitler bu yoldan 9600 8N2 ile gider.'],
+      say: ['Then comes the way to the board: USB, the converter and the RS-232 cable. On the RS-232 cable the bits go as 9600 8N2.',
+        'Sonra karta giden yol gelir: USB, çevirici ve RS-232 kablosu. RS-232 kablosunda bitler 9600 8N2 ile gider.'],
     },
     {
       teaches: 'the board on the map', pic: 'l-map-board', at: null, sees: ['PAT', 'RESET'],
-      say: ['At the end is the board. The monitor waits in it, and after PAT RESET it always writes PAT:.',
-        'Yolun sonunda kart var. İçinde monitor bekler, PAT RESET\'e basınca hep PAT: yazar.'],
+      say: ['At the end is the board. The monitor waits in it, and after PAT RESET it writes PAT:.',
+        'Yolun sonunda kart var. İçinde monitor bekler, PAT RESET\'e basınca PAT: yazar.'],
     },
     {
       teaches: 'the whole map', kind: 'send', pic: 'l-map-all', at: null, btn: ['Upload and Run', 'Upload and Run'],
@@ -1203,8 +1203,8 @@ const LESSONS = [{
     },
     {
       teaches: 'back to the simulator', pic: 'l-back-sim', at: null,
-      say: ['If the result on the board is wrong, press **Simulate anyway** and follow it with Step. The board does not show boxes like AL, the simulator does.',
-        'Karttaki sonuç yanlışsa **Simulate anyway**\'e basıp Step ile izleyin. Kart, AL gibi kutuları göstermez, simülatör gösterir.'],
+      say: ['If the result on the board is wrong, press **Simulate anyway** and follow it with Step. While a program runs, the board does not show boxes like AL, the simulator does.',
+        'Karttaki sonuç yanlışsa **Simulate anyway**\'e basıp Step ile izleyin. Program çalışırken kart AL gibi kutuları göstermez, simülatör gösterir.'],
     },
     {
       teaches: 'what you can do now', pic: 'l-abilities', at: null,
@@ -1342,8 +1342,8 @@ const LESSONS = [{
     },
     {
       teaches: 'CLI', pic: 'l-int-cli', at: null,
-      say: ['**CLI** closes the door. An interrupt that comes then waits at the door.',
-        'Kapıyı **CLI** kapatır. O sırada gelen kesme kapıda bekler.'],
+      say: ['**CLI** closes the door. The interrupt of the timer then waits at the door.',
+        'Kapıyı **CLI** kapatır. O zaman timer\'ın kesmesi kapıda bekler.'],
     },
     {
       teaches: 'why the door is closed', pic: 'l-int-list', at: null,
@@ -1395,9 +1395,14 @@ const LESSONS = [{
         '**AH**, AX kutusunun sol yarısı. Program hangi işi istediğini oraya yazar.'],
     },
     {
+      teaches: 'the 0 in front', at: 'line1', text: 0, prog: 0, ic: [0, 0],
+      say: ['The number there is 0EH. A hex number that begins with a letter takes a 0 in front: 0AH is a number, AH is the box.',
+        'Oradaki sayı 0EH. Harfle başlayan hex sayının önüne 0 konur: 0AH bir sayıdır, AH ise kutunun adı.'],
+    },
+    {
       teaches: 'the job of a key', at: 'line1', text: 0, prog: 0, ic: [0, 0],
-      say: ['Here it is 0EH. To the monitor that means: give me a key.',
-        'Burada 0EH yazıyor. Monitor için anlamı şu: bana bir tuş ver.'],
+      say: ['To the monitor, 0EH means: give me a key.',
+        '0EH\'nin monitor için anlamı şu: bana bir tuş ver.'],
     },
     {
       teaches: 'no key', at: 'step', sees: 'FF', text: 0, prog: 0, ic: [0, 2], look: 'al',

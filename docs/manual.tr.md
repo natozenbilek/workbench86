@@ -531,7 +531,7 @@ Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların s
 14. Önce simülatör, sonra kart: sayfadan karta giden yolun tamamı, kart yokken ve kartın başında yapılacaklar, yalnız kartta olanlar ve derslerde öğrenilenlerin listesi.
 15. Kendi adımınız: `;@step` ve `;@end`; Step ve Back'in tek adımda geçtiği bölüm.
 16. Kesmeler, çizimlerle: kesme nedir, handler ve `IRET`, timer, `STI` ve `CLI`, `INT` ve numarası, yerlerin listesi (vector table), kesmede Step ve Step over, listedeki yerde kod yoksa `ERROR 30`.
-17. Tuşlar: `INT 28H` ile tuş isteyen bir program, Keypad bölümü ve Queue'su, tuşun AL'ye gelen kodu ve AH'de programı bitiren sayı.
+17. Tuşlar: `INT 28H` ile tuş isteyen bir program, `0EH`'nin başındaki 0, Keypad bölümü ve Queue'su, tuşun AL'ye gelen kodu ve AH'de programı bitiren sayı.
 
 Ders sayfanın kendisinde, gerçek düğmelerle yürür. Bir balon tek bir şey söyler, yanındaki sarı halka da yerini gösterir: bir düğme, programın bir satırı, AL'deki sayı ya da sayfanın bir bölümü. Bazı adımlarda balonda bir çizim vardır; bir `JMP`, `CALL` ya da `RET`'in nereye gittiğini de programın yanındaki bir ok gösterir. Sayfanın geri kalanı soluklaşır ama çalışmaya devam eder. Yapılacak bir iş varsa, yaptığınızda balon yeşile döner ve ne olduğunu söyler. Bir satır çalışınca sayısı satırdan AL'ye uçar. Programı değiştirdiğinizde balon, metninizi işlemcideki kopyanın yanında gösterir. Dar ekranda balon, üst çubuğun altında bir şerittir. Sonraki düğmesi sıradaki adıma geçirir. Önceki, yaptığınız bir adımı yeniden okumanız için getirir: programınız yerinde kalır, sayfa o zamandan beri değiştiyse balon bunu söyler, Sonraki sizi kaldığınız adıma döndürür. Her adım tek bir yeni şey verir ve yalnız önceki adımların verdiklerini kullanır.
 
