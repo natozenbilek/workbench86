@@ -84,6 +84,7 @@ function lessonState() {
     onFile: activeTabKey === l.key || new RegExp('^' + copy + '$').test(activeTabKey),
     text: lessonNumber(ed.value, l), prog: lessonLoaded(asmLines, l),
     ic, running: !!running, spd, fwd: !document.getElementById('stepFwdBtn').disabled,
+    memory: !!document.querySelector('#rpContent .cd[aria-label="Memory"]:not(.collapsed)'),
     did: (/^(.+): [\d,]+ instruction/.exec(document.getElementById('diffBox').textContent) || [])[1],
     error: !document.getElementById('errorBanner').hidden, assembled: /^Assembled /.test(document.getElementById('log').textContent),
     checks: liveCheck, marked: !!document.querySelector('.hl-err'), problems: lessonShown(document.querySelector('#probList .prob-row')),
@@ -106,6 +107,7 @@ const LESSON_PLACES = {
   iteration: () => lessonItem('stepIterBtn'),
   run: () => document.getElementById('runBtn'),
   assemble: () => document.getElementById('asmBtn'),
+  memory: () => document.querySelector('#rpContent .cd[aria-label="Memory"]'),
   cpu: () => document.querySelector('#rgGP'),
   al: () => document.querySelector('#rgGP .rv-split'),   // the AX card is the first: AH:AL
   current: () => document.querySelector('.cd-hero'),

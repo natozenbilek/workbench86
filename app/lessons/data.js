@@ -250,8 +250,13 @@ const LESSONS = [{
       teaches: 'Max', kind: 'speed', hz: 9999, at: 'speed', text: 0, prog: 0, ic: null, look: 'al',
       say: ['Choose **Max** in the same list. Run then goes as fast as it can.',
         'Aynı listeden **Max** seçin. Run olabildiğince hızlı çalışır.'],
-      then: ['AL changes too fast for the eye. Some programs wait a long time: at Max the wait is short.',
-        'AL gözün izleyemeyeceği kadar hızlı değişiyor. Bazı programlar uzun süre bekler: Max\'ta o bekleyiş kısa sürer.'],
+      then: ['AL changes too fast for the eye.',
+        'AL gözün izleyemeyeceği kadar hızlı değişiyor.'],
+    },
+    {
+      teaches: 'waiting programs', kind: 'start', pic: 'l-wait', at: null,
+      say: ['Some programs wait on purpose, for example to blink a light. At the slower speeds the wait can take minutes. If the status bar says **use Max speed**, choose Max.',
+        'Bazı programlar bilerek bekler, örneğin bir ışığı yakıp söndürmek için. Max\'tan yavaş hızlarda bu bekleyiş dakikalar sürebilir. Durum çubuğu **use Max speed** derse Max\'ı seçin.'],
     },
     {
       teaches: 'Reset', kind: 'reset', at: 'reset', text: 0, prog: 0, ic: null, look: 'line1',
@@ -387,6 +392,13 @@ const LESSONS = [{
       teaches: 'place', pic: 'd-instruction-places', at: null, text: 0, prog: 0, ic: [1, 1],
       say: ['The program starts at 0100. Line 1 has two codes and takes two places, so line 2 is at 0102.',
         'Program 0100\'den başlar. İlk satırın iki kodu iki yer tutar, bu yüzden ikinci satır 0102\'de.'],
+    },
+    {
+      teaches: 'the Memory section', kind: 'memory', at: 'memory', text: 0, prog: 0, ic: [1, 1], look: 'memory',
+      say: ['You can see these codes on the page too. Click **Memory**, lower in the panel.',
+        'Bu kodları ekranda da görebilirsiniz. Panelin aşağısındaki **Memory**\'ye tıklayın.'],
+      then: ['The first row starts at 0100: B0 is there, 05 at 0101 and 04 at 0102. The green one is at the place in IP.',
+        'İlk satır 0100\'den başlar: B0 orada, 05 0101\'de, 04 0102\'de. Yeşil olan, IP\'nin gösterdiği yerdedir.'],
     },
     {
       teaches: 'the place goes back', at: 'step', also: 'ip', text: 0, prog: 0, ic: [1, 3], look: 'ip',
@@ -531,6 +543,11 @@ const LESSONS = [{
         'Kendi dosyalarınız My files\'ta durur. Ondan sonraki klasörlerde hazır örnekler var.'],
     },
     {
+      teaches: 'the five folders', pic: 'l-folders', at: null,
+      say: ['After My files there are five more. Each has another kind of example.',
+        'My files\'tan sonra beş klasör daha var. Her birinde başka türden örnekler durur.'],
+    },
+    {
       teaches: 'hardware', kind: 'folder', at: 'folder', look: 'folder',
       say: ['Click the **hardware** folder.',
         '**hardware** klasörüne tıklayın.'],
@@ -539,8 +556,8 @@ const LESSONS = [{
     },
     {
       teaches: 'tab', kind: 'example', at: 'example', look: 'tab',
-      say: ['Click **hw-led-all-on.asm**. It is a program for the lights of the board. You need not read it now.',
-        '**hw-led-all-on.asm** dosyasına tıklayın. Kartın ışıkları için bir program, içini şimdi okumanız gerekmez.'],
+      say: ['Click **hw-led-all-on.asm**. This program turns on the lights of the board. You need not read it now.',
+        '**hw-led-all-on.asm** dosyasına tıklayın. Bu program kartın ışıklarını yakar. İçini şimdi okumanız gerekmez.'],
       then: ['It opened in a tab of its own. Hold the mouse over the tab to see its folder.',
         'Dosya kendi sekmesinde açıldı. Fareyi sekmenin üstünde tutunca klasörü de görünür.'],
     },
@@ -1199,7 +1216,7 @@ function lessonNow(lesson, at, done, s) {
   if (lesson.files) return lessonFilesNow(steps, at, done, s);
   if (lesson.drawn) return { at, done: done || step.kind !== 'send' || s.sent, away: false, fix: null };
   let ready = s.onFile && s.text === step.text && s.prog === step.prog && !s.running;
-  if (step.kind === 'start') return { at, done: true, away: false, fix: null };   // only a picture: nothing is open yet
+  if (step.kind === 'start') return { at, done: true, away: false, fix: null };   // only a picture: true whatever the program does
   if (step.kind === 'last') return { at, done: true, away: false, fix: null };   // the goodbye: true whatever the student does now
   if (step.kind === 'open') return { at, done: done || (ready && s.ic === 0), away: false, fix: null };
   if (!s.onFile) return { at, done: done && !read, away: true, fix: null };
@@ -1221,7 +1238,7 @@ function lessonNow(lesson, at, done, s) {
   let [from, to] = step.ic;
   let fix = s.ic < Math.min(from, to) ? 'step' : s.ic > Math.max(from, to) ? 'back' : null;
   if (step.kind === 'fwd' && s.ic === from && !s.fwd) fix = 'step';   // nothing to do again: Step gives the same
-  let reached = s.ic === to && (!step.did || s.did === step.did);
+  let reached = s.ic === to && (!step.did || s.did === step.did) && (step.kind !== 'memory' || s.memory);
   if (step.did && !reached && s.ic > from) fix = 'back';   // the same lines by Step: not what this step shows
   return { at, done: reached, away: false, fix };
 }

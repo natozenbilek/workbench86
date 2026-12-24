@@ -517,11 +517,11 @@ The lessons are the How to use page done instead of read, in the order of its sl
 
 1. Step and Back: the simulator, the editor, AL and the Debug panel, with a program of two lines that adds two numbers.
 2. Assemble: what machine code is, a change in the same program, the status bar and the Explorer.
-3. Run and its speed: Run, Pause, the speed, Max and Reset, with a program of three lines that starts over with a `JMP`.
+3. Run and its speed: Run, Pause, the speed, Max, the programs that need it, and Reset, with a program of three lines that starts over with a `JMP`.
 4. Errors: you write a label wrong on purpose, see the marked line, Problems and the banner of Assemble, and put it right. Then `Ctrl+Enter` and `Ctrl+click`.
-5. Current instruction and IP: what the last Step did and changed, the place of the next instruction in the machine code, and Fwd, with a program of three lines that adds and starts over.
+5. Current instruction and IP: what the last Step did and changed, the place of the next instruction in the machine code, the Memory section, and Fwd, with a program of three lines that adds and starts over.
 6. The Step menu: Step out, Back out, Step over and Next iteration, with a program that does its adding in a `CALL`, inside a loop.
-7. The Explorer and saving: an example of the `hardware` folder, the copy its first edit makes, where your files are kept, Download, Open and New. Nothing runs in this lesson.
+7. The Explorer and saving: the five folders of examples, an example of the `hardware` folder, the copy its first edit makes, where your files are kept, Download, Open and New. Nothing runs in this lesson.
 8. Serial and RS-232: what a bit is, serial and parallel, TX, RX and GND, baud. This lesson is all drawings, and in four of them you press Send and watch the bits go.
 9. The frame: how one letter goes over the wire, with its start bit, data bits and stop bits, what 8N2 means, how long it takes, and the voltages of RS-232. All drawings, like the eighth.
 10. Device and PAT:: the converter and its driver, the port list, the Terminal, PAT RESET and the prompt of the board. No board is needed: you connect one in the drawings, and the real buttons are marked on the page.

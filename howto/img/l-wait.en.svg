@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wbfig" viewBox="0 0 680 216" width="680" height="216" role="img" aria-labelledby="l-wait-en-t l-wait-en-d" lang="en">
+<title id="l-wait-en-t">A program that waits</title>
+<desc id="l-wait-en-d">The same wait is a long bar at 20 Hz and a very short one at Max. The bottom line says Tip: use Max speed.</desc>
+<defs><style>
+.wbfig .tx{font-family:'Atkinson Hyperlegible Next','Source Sans 3','Segoe UI',Arial,sans-serif}
+.wbfig .tm{font-family:'JetBrains Mono','IBM Plex Mono',Consolas,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.wbfig .m{text-anchor:middle}
+.wbfig .f-text{fill:var(--text,#1a1a1a)}.wbfig .f-text2{fill:var(--text2,#4a4a4a)}.wbfig .f-text3{fill:var(--text3,#6b6b6b)}.wbfig .f-bg{fill:var(--bg,#fff)}
+.wbfig .f-blu{fill:var(--blu,#2471a3)}.wbfig .f-grn{fill:var(--grn,#1d7a45)}.wbfig .f-amb{fill:var(--amb,#7d6608)}.wbfig .f-red{fill:var(--red,#c0392b)}
+.wbfig .f-blu-l{fill:var(--blu-l,rgba(36,113,163,.08))}.wbfig .f-grn-l{fill:var(--grn-l,rgba(39,174,96,.08))}.wbfig .f-amb-l{fill:var(--amb-l,rgba(125,102,8,.08))}
+.wbfig .n{fill:none}
+.wbfig .s-blu{stroke:var(--blu,#2471a3)}.wbfig .s-grn{stroke:var(--grn,#1d7a45)}.wbfig .s-amb{stroke:var(--amb,#7d6608)}.wbfig .s-red{stroke:var(--red,#c0392b)}.wbfig .s-text{stroke:var(--text,#1a1a1a)}.wbfig .s-text3{stroke:var(--text3,#6b6b6b)}
+</style></defs>
+<text class="tx f-text m" x="340" y="24" font-size="17" font-weight="700">the same wait, in another program</text>
+<text class="tm f-amb m" x="64" y="65" font-size="19" font-weight="700">20 Hz</text>
+<rect class="f-amb-l s-amb" x="120" y="44" width="520" height="34" rx="6" stroke-width="3"/>
+<text class="tx f-amb m" x="380" y="67" font-size="17" font-weight="700">can take minutes</text>
+<text class="tm f-grn m" x="64" y="113" font-size="19" font-weight="700">Max</text>
+<rect class="f-grn-l s-grn" x="120" y="92" width="30" height="34" rx="6" stroke-width="3"/>
+<text class="tx f-grn" x="164" y="115" font-size="17" font-weight="700">much shorter</text>
+<rect class="f-bg s-text3" x="16" y="146" width="648" height="34" rx="6" stroke-width="2"/>
+<circle class="f-grn" cx="36" cy="163" r="6"/>
+<text class="tm f-grn" x="50" y="169" font-size="15" font-weight="700">RUNNING</text>
+<text class="tm f-text" x="142" y="169" font-size="15" font-weight="700">Tip: use Max speed (this program uses WTNMS)</text>
+<text class="tx f-text2 m" x="340" y="206" font-size="15.5" font-weight="600">WTNMS and the timer: two ways to make a program wait</text>
+</svg>

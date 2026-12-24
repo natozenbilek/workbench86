@@ -517,11 +517,11 @@ Dersler, How to use sayfasının okunan değil yapılan halidir ve slaytların s
 
 1. Step ve Back: iki sayıyı toplayan iki satırlık bir programla simülatör, editör, AL ve Debug paneli.
 2. Assemble: makine kodunun ne olduğu, aynı programda bir değişiklik, durum çubuğu ve Explorer.
-3. Run ve hızı: `JMP` ile başa dönen üç satırlık bir programla Run, Pause, hız, Max ve Reset.
+3. Run ve hızı: `JMP` ile başa dönen üç satırlık bir programla Run, Pause, hız, Max, onu gerektiren programlar ve Reset.
 4. Hatalar: bir label'ı bilerek yanlış yazar, işaretli satırı, Problems'ı ve Assemble'ın kırmızı şeridini görür, hatayı düzeltirsiniz. Ardından `Ctrl+Enter` ve `Ctrl+tık`.
-5. Current instruction ve IP: toplayıp başa dönen üç satırlık bir programla son Step'in ne yaptığı ve neyi değiştirdiği, sıradaki instruction'ın makine kodundaki yeri ve Fwd.
+5. Current instruction ve IP: toplayıp başa dönen üç satırlık bir programla son Step'in ne yaptığı ve neyi değiştirdiği, sıradaki instruction'ın makine kodundaki yeri, Memory bölümü ve Fwd.
 6. Step'in menüsü: toplamayı bir `CALL`'da, bir loop içinde yapan bir programla Step out, Back out, Step over ve Next iteration.
-7. Explorer ve kaydetme: `hardware` klasöründen bir örnek, ilk değişiklikte oluşan kopyası, dosyalarınızın nerede durduğu, Download, Open ve New. Bu derste program çalışmaz.
+7. Explorer ve kaydetme: beş örnek klasörü, `hardware` klasöründen bir örnek, ilk değişiklikte oluşan kopyası, dosyalarınızın nerede durduğu, Download, Open ve New. Bu derste program çalışmaz.
 8. Seri iletim ve RS-232: bit nedir, seri ve paralel iletim, TX, RX ve GND, baud. Bu ders baştan sona çizimdir; dördünde Gönder'e basar, bitlerin gidişini izlersiniz.
 9. Frame: bir harf telden nasıl gider; start bit, data bitler ve stop bitler, 8N2'nin anlamı, ne kadar sürdüğü ve RS-232 voltajları. Sekizinci ders gibi baştan sona çizimdir.
 10. Device ve PAT:: çevirici ve sürücüsü, port listesi, Terminal, PAT RESET ve kartın istemi. Kart gerekmez: çizimde bir kart bağlarsınız, gerçek düğmelerin yeri de sayfada gösterilir.
